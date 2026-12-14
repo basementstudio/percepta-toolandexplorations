@@ -17,9 +17,9 @@
     clear: SVG('<path d="M5 7h12"/><path d="M9 7V5h4v2"/><path d="M7 7l.8 11h6.4L15 7"/>'),
   };
   const TOOLS = [
-    ['move', 'Mover la forma (H)', 'h'], ['zoom', 'Lupa (Z): clic acerca, Alt+clic aleja', 'z'], null,
-    ['paint', 'Pincel (B): agregar puntos · clic derecho: ajustes', 'b'], ['erase', 'Goma (E): sacar puntos · clic derecho: ajustes', 'e'],
-    ['smudge', 'Dedo (D): arrastrá para dispersar · clic derecho: ajustes', 'd'], ['blur', 'Gota (G): desenfocar · clic derecho: ajustes', 'g'],
+    ['move', 'Move the shape (H)', 'h'], ['zoom', 'Zoom (Z): click zooms in, Alt+click zooms out', 'z'], null,
+    ['paint', 'Brush (B): add dots · right click: settings', 'b'], ['erase', 'Eraser (E): remove dots · right click: settings', 'e'],
+    ['smudge', 'Smudge (D): drag to scatter · right click: settings', 'd'], ['blur', 'Drop (G): blur · right click: settings', 'g'],
   ];
   const css = document.createElement('style');
   css.textContent = `
@@ -51,17 +51,17 @@
   window.RetouchTools = function (o) {
     const { stage, frame } = o, extra = o.extra || [];
     const BR = {
-      paint: { name: 'Pincel', size: .05, str: .5 },
-      erase: { name: 'Goma', size: .06, str: .5 },
-      smudge: { name: 'Dedo', size: .08, str: .6, scatter: .35 },
-      blur: { name: 'Gota', size: .1, str: .5 },
+      paint: { name: 'Brush', size: .05, str: .5 },
+      erase: { name: 'Eraser', size: .06, str: .5 },
+      smudge: { name: 'Smudge', size: .08, str: .6, scatter: .35 },
+      blur: { name: 'Drop', size: .1, str: .5 },
     }; // size: brush radius as a share of the artboard height
-    const bar = document.createElement('div'); bar.className = 'rt-bar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Herramientas');
+    const bar = document.createElement('div'); bar.className = 'rt-bar'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Tools');
     const list = [...TOOLS];
     if (extra.length) list.push(null, ...extra.map(x => [x.id, x.title, x.key]));
     bar.innerHTML = list.map(t => t ? `<button data-tool="${t[0]}" title="${t[1]}" aria-label="${t[1].split(' (')[0]}">${ICON[t[0]] || extra.find(x => x.id === t[0]).icon}</button>` : '<i></i>').join('') +
-      `<i></i><button data-act="undo" title="Deshacer (⌘Z)" aria-label="Deshacer">${ICON.undo}</button><button data-act="clear" title="Borrar retoques" aria-label="Borrar retoques">${ICON.clear}</button>` +
-      `<i></i><button class="rt-zoom" data-act="fit" title="Ajustar a la vista (0)">100%</button>`;
+      `<i></i><button data-act="undo" title="Undo (⌘Z)" aria-label="Undo">${ICON.undo}</button><button data-act="clear" title="Clear touch-ups" aria-label="Clear touch-ups">${ICON.clear}</button>` +
+      `<i></i><button class="rt-zoom" data-act="fit" title="Fit to view (0)">100%</button>`;
     stage.append(bar);
     const ring = document.createElement('div'); ring.className = 'rt-brush'; ring.hidden = true; stage.append(ring);
     const pop = document.createElement('div'); pop.className = 'rt-pop'; pop.hidden = true; document.body.append(pop);
@@ -164,11 +164,11 @@
       e.preventDefault();
       pop.innerHTML = '';
       const b = BR[tool];
-      if (!b) pop.innerHTML = '<h3>Herramientas</h3><p>Elegí el pincel, la goma, el dedo o la gota en la barra de abajo; con clic derecho ajustás la que esté activa.</p>';
+      if (!b) pop.innerHTML = '<h3>Tools</h3><p>Pick the brush, eraser, smudge or drop in the bar below; right-click to adjust the active one.</p>';
       else {
         const h = document.createElement('h3'); h.textContent = b.name; pop.append(h);
-        pop.append(field('Tamaño', b, 'size', .01, .3, .005), field(tool === 'erase' ? 'Cuánto saca' : 'Fuerza', b, 'str', .05, 1, .01));
-        if (tool === 'smudge') pop.append(field('Dispersión', b, 'scatter', 0, 1, .01));
+        pop.append(field('Size', b, 'size', .01, .3, .005), field(tool === 'erase' ? 'Amount' : 'Strength', b, 'str', .05, 1, .01));
+        if (tool === 'smudge') pop.append(field('Scatter', b, 'scatter', 0, 1, .01));
       }
       pop.hidden = false;
       pop.style.left = Math.min(innerWidth - pop.offsetWidth - 8, e.clientX + 4) + 'px';

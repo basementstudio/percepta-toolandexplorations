@@ -9,7 +9,16 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
 - **Rama:** todo el trabajo vive en `claude/vigilant-turing-t6sljd` (no en `main`). Partí de ahí; para juntar trabajo,
   pull requests hacia esa rama. Antes de empezar, `git fetch` y traé lo nuevo: varias personas trabajan en paralelo.
 - **Idioma:** hablá con la persona en el idioma en que escribe (en general, español rioplatense). La **interfaz** de las
-  herramientas va **en español**. Los **comentarios del código**, en inglés, en prosa (explican el porqué).
+  herramientas va **en inglés** (se tradujo toda a pedido: Pixel, Halftone, Bonsai, la barra de arriba y lo compartido;
+  Transiciones y Photo Preset, sin enlaces, quedaron en español). **Este archivo nombra los controles por su nombre en
+  español de antes**: Fuente → Source, Partícula → Particle, Lupa → Loupe, Aumento → Magnification, Plana → Flat,
+  Un color → One color, Monocromática → Monochrome, Paleta → Palette, Gradientes → Gradients, Por luz → By light,
+  Morph desde / hasta → Morph from / to, Giro de la grilla → Grid rotation, Subdivisiones → Subdivisions, Escala → Scale,
+  Profundidad → Depth, Cortar saltos → Cut jumps, Tamaño de la celda → Cell size, Desorden → Jitter, Suavizado →
+  Smoothing, Grano → Grain, curvas Suave / Lineal / Entrada suave / Salida suave / Constante → Smooth / Linear / Ease in /
+  Ease out / Constant, Previsualización → Preview, Guardar preset / animación → Save preset / animation, etc. Algunas
+  teclas de los menús de keyframes siguen la palabra en español (F Forma, T Todas, A Aumento, E Espacio, U lupa).
+  Los **comentarios del código**, en inglés, en prosa (explican el porqué).
 - **Commits:** mensajes en español, que describan el cambio para quien usa la herramienta. Commit y push al terminar.
 - **Probar:** servir el repo y abrirlo en el navegador. `npm run dev` (scripts/dev.mjs, http://localhost:5173) o
   `python3 -m http.server`. Probá con Playwright (ya instalado en las sesiones en la nube) mirando capturas: los cambios

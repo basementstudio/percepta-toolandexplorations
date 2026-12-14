@@ -346,6 +346,6 @@
     }
     return out;
   }
-  const NAMES = [['hortensia', 'Hortensia'], ['florecilla', 'Florecilla'], ['orquidea', 'Orquídea'], ['rosa', 'Rosa'], ['clavel', 'Clavel'], ['jazmin', 'Jazmín'], ['petunia', 'Petunia'], ['cala', 'Cala'], ['margarita', 'Margarita'], ['suculenta', 'Suculenta']];
+  const NAMES = [['hortensia', 'Hydrangea'], ['florecilla', 'Small flower'], ['orquidea', 'Orchid'], ['rosa', 'Rose'], ['clavel', 'Carnation'], ['jazmin', 'Jasmine'], ['petunia', 'Petunia'], ['cala', 'Calla lily'], ['margarita', 'Daisy'], ['suculenta', 'Succulent']];
   window.Flora3D = { hydrangea, MODELS, NAMES, view, distort, patch, tube, blade, floret };
 })();
