@@ -26,7 +26,13 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   **D**, `bridge-d.fbx`; cada uno de costado a 0° (A y C, girados un cuarto); los glTF van empaquetados en .glb, solo la
   geometría; `BRIDGES`, `S.bridge`, créditos y licencias en `models/CREDITS.md`: la C es CC-BY-NC-ND, sin uso comercial; **Array** (toggle, como el de Blender) y **Repeticiones** (1 a 4): copias del puente pegadas una tras otra a lo
   largo, desplazadas por su largo, para un puente más largo; otro modelo, así que se reencuadra; `bridgeTris`), Procedural Building, Manzanas, Formas, o un archivo .obj/.fbx/.glb/.gltf). Una
-  **imagen** también es un modelo: un relieve levantado por su mapa de profundidad ("Imagen"). Videos y GIFs también.
+  **imagen** también es un modelo: un relieve levantado por su mapa de profundidad ("Imagen"). Videos y GIFs también. **Plana** (toggle en
+  Fuente, apagado por defecto, `S.rlFlat`): la imagen **sin profundidad**: no corre la IA de profundidad (ni la descarga),
+  no se descarta nada por "lejano", las filas van rectas y los puntos salen **más densos donde la imagen es más oscura**
+  (probabilidad = oscuridad ^ Contraste, todos del mismo tamaño), con la luz de la imagen sola (sin la de la escena);
+  el blanco queda vacío. Se ocultan Profundidad y Cortar saltos. Se hizo porque una imagen sin foto (un círculo blanco
+  con su sombra) salía rara: la IA veía una esfera sobre un fondo lejano, cortaba la sombra como "fondo" y curvaba las
+  líneas alrededor del círculo (`flat` en `reliefMesh`, `flatPic` en `linePick`, `relief({ flat })` en `pixel-image`).
 - `pixel-image/index.html` — oculto: lee las fotos y calcula su profundidad (Depth Anything V2 en el navegador, WebGPU
   si hay; la profundidad se guarda en IndexedDB; la de la imagen por defecto viene en `default-depth.png`).
 - `prism/` — solo redirige a Pixel: **Prism ya no es una herramienta aparte**, es la **Partícula** de Pixel (ver Prism).

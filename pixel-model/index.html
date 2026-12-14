@@ -324,6 +324,7 @@ main.kf-open .crop-hud { bottom: calc(72px + var(--kfh)); }
         <div class="presets" id="presets" aria-label="Fuente"></div>
         <div id="relief-controls">
           <button class="btn" id="relief-upload" title="Una imagen o un video: se convierte en un relieve 3D">Subir imagen, video o GIF</button>
+          <label class="check" id="rlFlat-row" title="La imagen tal cual, sin profundidad: los puntos en filas rectas, más densos donde la imagen es más oscura; donde es blanca, nada"><input type="checkbox" data-check="rlFlat"> Plana</label>
           <div id="sl-rlDepth"></div>
           <div id="sl-rlCut"></div>
           <p class="hint" id="relief-status" hidden></p>
@@ -552,7 +553,7 @@ const DEFAULTS = {
   anim: 'none', fps: 8, boil: .35, floatAmp: 6, floatSpeed: .4, floatScale: 1, hoverRadius: 140, hoverForce: 1,
   ttDur: 6, ttFps: '24', ttDir: '1', ttFixed: true, turn: false, vidFmt: 'mp4',
   monoPalette: 0, grad: 'healthcare', gradHow: 'linear', gradA: [.2, .5], gradB: [.8, .5], colorMode: 'random', colorSrc: 'pal', colorHow: 'random', pType: 'oh', eLevels: 2, eRot: 45, eGap: .12, eSize: 1, gRefr: 1, gDepth: .62, gDisp: 1, gLight: 1, gBlur: .4, pMode: 'zoom', pSpread: .5, gRows: 15, gSize: 1, mFrom: 17, mTo: 285, oBlur: false, oBlurShare: .4, oBlurAmt: 10, oRound: true, oWarp: false, oWarpAmt: .3, oWarpScale: 1, oWarpSpeed: .5, gTrans: 'blur', pMove: .35, pSpeed: .6, pTurb: 1.2, bloom: 0, bloomSel: false, dof: false, dofA: [.3, .25], dofB: [.7, .8], imgRot: false, ink: '#111111', palette: window.PERCEPTA_PALETTES[0].colors.slice(), bg: '#FAFAFA', bgExport: false, stroke: false, strokeW: .5,
-  rlDepth: 0, rlCut: 0, pbType: 'auto', bridge: 'a', bArray: false, bArrayN: 1, mzCount: '1', mzHeight: 1.5, shape: 'torus', bKind: 'auto', bW: 1, bD: .85, bH: 7, bFloors: 40, bTiers: 4, bTaper: .6, bTwist: 1.2, bFins: 3, bSlab: .4, bCrown: true, aspect: '16:9', orient: 'h', expScale: '1', lines: true, lineGap: 5, lineFollow: 1, lineAM: true, lineDot: 0, snap: false, cell: 6, cellGap: 1, onlyPal: false, square: false, round1a: false, dir: '1b', blend: false, blendA: [.25, .5], blendB: [.75, .5], chaos: 0, handJit: 1,
+  rlDepth: 0, rlCut: 0, rlFlat: false, pbType: 'auto', bridge: 'a', bArray: false, bArrayN: 1, mzCount: '1', mzHeight: 1.5, shape: 'torus', bKind: 'auto', bW: 1, bD: .85, bH: 7, bFloors: 40, bTiers: 4, bTaper: .6, bTwist: 1.2, bFins: 3, bSlab: .4, bCrown: true, aspect: '16:9', orient: 'h', expScale: '1', lines: true, lineGap: 5, lineFollow: 1, lineAM: true, lineDot: 0, snap: false, cell: 6, cellGap: 1, onlyPal: false, square: false, round1a: false, dir: '1b', blend: false, blendA: [.25, .5], blendB: [.75, .5], chaos: 0, handJit: 1,
   paintRate: 2500, paintDur: 1.4, paintRand: true, revDir: 'up', revSoft: .12, revOrg: .7, revScale: true, revHold: .25, ease: 'inOut', entDir: 'left', entSpread: .5, entStagger: .6, entInf: false, entStay: .6,
 };
 const S = structuredClone(DEFAULTS);
@@ -919,7 +920,7 @@ function shapeMesh(kind, seed) {
   return { P: Float32Array.from(P), I: Uint32Array.from(I) };
 }
 // What the current preset is made from: its seed, and Building's settings or the shape.
-const presetSig = () => preset + ':' + (preset === 'relief' ? [reliefSrc?.id, reliefSrc?.revision, S.rlDepth, S.rlCut].join() : preset === 'pbuild' ? [S.seed, S.pbType].join() : preset === 'bridge' ? bridgeId(S.bridge) + ':' + bridgeReps() : preset === 'blocks' ? [S.seed, S.mzCount, S.mzHeight].join() : preset === 'shapes' ? S.shape + ':' + S.seed : preset === 'building' ? JSON.stringify([S.seed, S.bKind, S.bW, S.bD, S.bH, S.bFloors, S.bTiers, S.bTaper, S.bTwist, S.bFins, S.bSlab, S.bCrown]) : S.seed);
+const presetSig = () => preset + ':' + (preset === 'relief' ? [reliefSrc?.id, reliefSrc?.revision, S.rlDepth, S.rlCut, S.rlFlat].join() : preset === 'pbuild' ? [S.seed, S.pbType].join() : preset === 'bridge' ? bridgeId(S.bridge) + ':' + bridgeReps() : preset === 'blocks' ? [S.seed, S.mzCount, S.mzHeight].join() : preset === 'shapes' ? S.shape + ':' + S.seed : preset === 'building' ? JSON.stringify([S.seed, S.bKind, S.bW, S.bD, S.bH, S.bFloors, S.bTiers, S.bTaper, S.bTwist, S.bFins, S.bSlab, S.bCrown]) : S.seed);
 // ---------- Imagen ----------
 // Every picture becomes a 3D model, a relief: a sheet the size of the picture, each point pushed towards the viewer by its depth (the
 // image half's depth map, near = high), so it turns like a model. Where the depth jumps (an edge in front of what is
@@ -931,7 +932,7 @@ function stopVideo() { videoSource?.dispose(); videoSource = null; $('#source-vi
 // shown: in Pixel it is the page's other frame; alone, a hidden frame of its own.
 let svcP = null;
 function imageSvc() {
-  if (window.PERCEPTA_EMBED) return Promise.resolve({ relief: () => window.parent.PixelShell.imageRelief(), load: f => window.parent.PixelShell.loadImage(f) });
+  if (window.PERCEPTA_EMBED) return Promise.resolve({ relief: o => window.parent.PixelShell.imageRelief(o), load: f => window.parent.PixelShell.loadImage(f) });
   return svcP ||= new Promise(ok => {
     const f = document.createElement('iframe'); f.src = '../pixel-image/'; f.tabIndex = -1; f.setAttribute('aria-hidden', 'true');
     f.style.cssText = 'position:fixed;left:-2000px;top:0;width:1200px;height:800px;border:0;visibility:hidden;pointer-events:none';
@@ -940,7 +941,7 @@ function imageSvc() {
   });
 }
 async function reliefImage() {
-  try { const r = await (await imageSvc()).relief(); if (r) return r; } catch (e) { console.warn(e); }
+  try { const r = await (await imageSvc()).relief({ flat: S.rlFlat }); if (r) return r; } catch (e) { console.warn(e); }
   // alone (or no picture there yet): the picture Pixel opens with, and its depth
   const load = src => new Promise((ok, no) => { const el = new Image(); el.onload = () => ok(el); el.onerror = no; el.src = src; });
   const [pic, dep] = await Promise.all([load('../pixel-image/default.jpg'), load('../pixel-image/default-depth.png')]);
@@ -957,8 +958,11 @@ function reliefMesh(R) {
     return (A[j * R.gw + i] * (1 - fx) + A[j * R.gw + i1] * fx) * (1 - fy) + (A[j1 * R.gw + i] * (1 - fx) + A[j1 * R.gw + i1] * fx) * fy; };
   const near = (A, u, v) => A[Math.round(v * (R.gh - 1)) * R.gw + Math.round(u * (R.gw - 1))];
   const P = new Float32Array(cols * rows * 3), D = new Float32Array(cols * rows), Lm = new Float32Array(cols * rows), Al = new Float32Array(cols * rows), H = S.rlDepth * .45;
+  // Plana: the picture as it is, a flat sheet with no depth at all (none worked out, none cut away as "far", lines
+  // straight), so the pixels follow only how dark the picture is
+  const flat = S.rlFlat || !R.depth;
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-    const u = i / (cols - 1), v = j / (rows - 1), k = j * cols + i, d = at(R.depth, u, v);
+    const u = i / (cols - 1), v = j / (rows - 1), k = j * cols + i, d = flat ? .5 : at(R.depth, u, v);
     D[k] = d; Lm[k] = at(R.lum, u, v); Al[k] = R.alpha ? at(R.alpha, u, v) : 1;
     P[k * 3] = (u - .5) * R.ar; P[k * 3 + 1] = .5 - v; P[k * 3 + 2] = (d - .5) * H;
   }
@@ -966,7 +970,7 @@ function reliefMesh(R) {
   const tri = (a, b, c) => {
     if (Al[a] < .5 || Al[b] < .5 || Al[c] < .5) return;
     if (!R.video && Lm[a] > .93 && Lm[b] > .93 && Lm[c] > .93) return; // the paper
-    if (D[a] < .05 && D[b] < .05 && D[c] < .05) return; // the farthest: the sky, the wall at the back
+    if (!flat && D[a] < .05 && D[b] < .05 && D[c] < .05) return; // the farthest: the sky, the wall at the back
     if (Math.max(D[a], D[b], D[c]) - Math.min(D[a], D[b], D[c]) > jump) return; // torn where the depth jumps
     I.push(a, b, c);
     const u = ((a % cols) + (b % cols) + (c % cols)) / 3 / (cols - 1), v = (Math.floor(a / cols) + Math.floor(b / cols) + Math.floor(c / cols)) / 3 / (rows - 1);
@@ -979,7 +983,7 @@ const reliefStatus = t => { const el = $('#relief-status'); if (el) { el.textCon
 function loadRelief() {
   if (reliefLoading || videoSource) return;
   const version = inputVersion;
-  const slow = setTimeout(() => reliefStatus('Calculando la profundidad de la imagen… (la primera vez descarga el modelo de profundidad)'), 400);
+  const slow = S.rlFlat ? 0 : setTimeout(() => reliefStatus('Calculando la profundidad de la imagen… (la primera vez descarga el modelo de profundidad)'), 400);
   reliefLoading = reliefImage().then(R => {
     clearTimeout(slow); reliefStatus('');
     reliefLoading = null; if (preset !== 'relief' || videoSource) return;
@@ -1000,6 +1004,9 @@ function withAlbedo(buf) {
   // and the picture's own depth for the lines to follow (as in a photo laid out by its depth), whatever the Relieve:
   // near rises by up to an eighth of the picture's height
   if (modelDep && fitAt) { const h = .125 / fitAt[3], L = buf.ldep = new Float32Array(lit.length); for (let i = 0; i < L.length; i++) { const t = tid[i]; if (t >= 0) L[i] = modelDep[t] * h; } }
+  // Plana: the picture's own light and nothing else (no scene light, no stretching to a render's range), so the dark
+  // the pixels follow is the picture's: black 1, white 0
+  if (preset === 'relief' && S.rlFlat) { for (let i = 0; i < lit.length; i++) { const t = tid[i]; if (t >= 0) lit[i] = modelAlb[t]; } return buf; }
   for (let i = 0; i < lit.length; i++) { const t = tid[i]; if (t < 0) continue; const v = modelAlb[t] * (.8 + .2 * lit[i]); lit[i] = v; hist[Math.min(255, Math.floor(v * 255))]++; n++; }
   if (!n) return buf;
   const at = f => { let c = 0; for (let b = 0; b < 256; b++) { c += hist[b]; if (c >= f * n) return b / 255; } return 1; };
@@ -1011,6 +1018,7 @@ function loadPreset() {
   const sig = presetSig(), which = preset;
   if (which === 'relief') {
     // the picture as fetched: only the sheet again (Relieve, Cortar saltos); none yet (or chosen again): fetched first
+    if (reliefSrc && !reliefSrc.video && !reliefSrc.depth && !S.rlFlat) reliefSrc = null; // (fetched flat: now with its depth)
     if (reliefSrc) { const m = reliefMesh(reliefSrc); if (m.I.length) setModelTris(indexedTris(m.P, m.I), reliefSrc.video ? (videoSource?.kind || 'Video') : 'Imagen', m.col, m.alb, m.dep); presetSeed = sig; return; }
     return loadRelief();
   }
@@ -1131,14 +1139,16 @@ function contour(buf, cp, spn, fo, gap, pitch) {
 // Each is a circle, and none comes closer to another than Espacio entre píxeles (the darkest are placed first; on a
 // line the pitch already keeps them apart, between lines this check does).
 function linePick(raw, kA, r, at) {
+  // (Plana: as many pixels as the picture is dark, all one size, rather than evenly spaced and sized by the dark)
+  const flatPic = preset === 'relief' && S.rlFlat && !modelName.includes('.');
   const out = [], t = S.threshold, dens = clamp(count() / 40000, .03, 1), tone = dark => t ? (dark < t ? 0 : (dark - t) / (1 - t)) : dark;
   // (the candidates in flat arrays, and the placed circles in flat cells: this runs on every frame of a video, and
   // an array for each of tens of thousands of candidates was much of its time)
   const n = raw.length / 4, ci = [], cs = new Float64Array(n), ct = new Float64Array(n);
   for (let i = 0; i < raw.length; i += 4) {
     const tn = tone(raw[i + 3]), q = i / 4;
-    if (S.lineAM) { const sc = Math.pow(tn, .75 * S.contrast / 1.6); if (sc >= .08) { ci.push(q); cs[q] = (S.sizeMin + (S.sizeMax - S.sizeMin) * sc) / S.sizeMax; ct[q] = tn; } }
-    else if (r() < Math.min(1, (Math.pow(tn, S.contrast * .55) * 1.7 + .03) * dens)) { ci.push(q); cs[q] = NaN; ct[q] = tn; } // FM: dark lines nearly full, light ones broken
+    if (S.lineAM && !flatPic) { const sc = Math.pow(tn, .75 * S.contrast / 1.6); if (sc >= .08) { ci.push(q); cs[q] = (S.sizeMin + (S.sizeMax - S.sizeMin) * sc) / S.sizeMax; ct[q] = tn; } }
+    else if (r() < (flatPic ? Math.pow(tn, S.contrast) : Math.min(1, (Math.pow(tn, S.contrast * .55) * 1.7 + .03) * dens))) { ci.push(q); cs[q] = NaN; ct[q] = tn; } // FM: dark lines nearly full, light ones broken
   }
   ci.sort((a, b) => ct[b] - ct[a] || a - b); // (the darkest first; ties in their order)
   const gap = S.lineDot, cell = S.size + gap, grid = new Map(), key = (cx, cy) => cx * 100003 + cy, sq = S.square;
@@ -1780,6 +1790,7 @@ function sync(fast) {
   $('#bridge-controls').hidden = preset !== 'bridge' || modelName.includes('.'); if ($('#bridge').value !== bridgeId(S.bridge)) $('#bridge').value = bridgeId(S.bridge); if ($('#sl-bArrayN').hidden === S.bArray) $('#sl-bArrayN').hidden = !S.bArray;
   $('#pbuild-controls').hidden = preset !== 'pbuild' || modelName.includes('.');
   $('#relief-controls').hidden = preset !== 'relief' || modelName.includes('.');
+  $('#sl-rlDepth').hidden = $('#sl-rlCut').hidden = S.rlFlat; // (Plana: nothing to raise or tear)
   if (S.pType !== 'dot' && !PTYPES.includes(S.pType)) S.pType = 'oh'; // (a preset of a particle not offered now shows Option A, the halftone one)
   if ($('#pMode').value !== S.pMode) $('#pMode').value = S.pMode; { const h = S.pMode !== 'stagger'; if ($('#sl-pSpread').hidden !== h) $('#sl-pSpread').hidden = h; }
   { const off = !prismOn(), ng = S.pType !== 'e', nglass = ng && S.pType !== 'i'; if ($('#prism-rows').hidden !== off) $('#prism-rows').hidden = off; if ($('#glass-rows').hidden !== nglass) $('#glass-rows').hidden = nglass; /* (Imágenes: the orbs' glass, a photo inside) */ if ($('#sl-pTurb').hidden !== ng) $('#sl-pTurb').hidden = ng; const nr = S.pType !== 'g', nt = S.pType !== 'g'; if ($('#sl-gRows').hidden !== nr) $('#sl-gRows').hidden = nr; if ($('#sl-gSize').hidden !== nr) $('#sl-gSize').hidden = nr; if ($('#gtrans-row').hidden !== nt) $('#gtrans-row').hidden = nt; if ($('#gTrans').value !== S.gTrans) $('#gTrans').value = S.gTrans; for (const id of ['#sl-pMove', '#sl-pSpeed']) { const h = PTYPES.includes(S.pType); if ($(id).hidden !== h) $(id).hidden = h; } /* (Options: still, as in Figma) */
@@ -3315,7 +3326,7 @@ $('#preset-dl').addEventListener('click', () => {
 // had, so it lands where it was), never as its triangles: those are made again on loading. A picture goes inside
 // (its colours and its depth, as PNGs), since the image half may hold another one by then; a 3D file goes inside as its
 // triangles; a video does not fit, and is asked for again.
-const SRC_KEYS = ['seed', 'shape', 'pbType', 'bridge', 'bArray', 'bArrayN', 'mzCount', 'mzHeight', 'bKind', 'bW', 'bD', 'bH', 'bFloors', 'bTiers', 'bTaper', 'bTwist', 'bFins', 'bSlab', 'bCrown', 'rlDepth', 'rlCut'];
+const SRC_KEYS = ['seed', 'shape', 'pbType', 'bridge', 'bArray', 'bArrayN', 'mzCount', 'mzHeight', 'bKind', 'bW', 'bD', 'bH', 'bFloors', 'bTiers', 'bTaper', 'bTwist', 'bFins', 'bSlab', 'bCrown', 'rlDepth', 'rlCut', 'rlFlat'];
 function srcNow() {
   if (videoSource || reliefSrc?.video) return { kind: 'video', name: videoSource?.kind || 'Video' };
   if (modelName.includes('.')) return { kind: 'file', name: modelName, model, col: modelCol };
@@ -3330,7 +3341,7 @@ function packR(R) {
   const im = x.createImageData(R.gw, R.gh), d = im.data;
   for (let k = 0; k < n; k++) { const v = R.rgb[k]; d[k * 4] = v >> 16 & 255; d[k * 4 + 1] = v >> 8 & 255; d[k * 4 + 2] = v & 255; d[k * 4 + 3] = 255; }
   x.putImageData(im, 0, 0); const rgb = c.toDataURL('image/png');
-  for (let k = 0; k < n; k++) { const z = Math.round(clamp(R.depth[k]) * 65535); d[k * 4] = z >> 8; d[k * 4 + 1] = z & 255; d[k * 4 + 2] = Math.round(clamp(R.lum[k]) * 255); d[k * 4 + 3] = 255; }
+  for (let k = 0; k < n; k++) { const z = Math.round(clamp(R.depth ? R.depth[k] : .5) * 65535); d[k * 4] = z >> 8; d[k * 4 + 1] = z & 255; d[k * 4 + 2] = Math.round(clamp(R.lum[k]) * 255); d[k * 4 + 3] = 255; }
   x.putImageData(im, 0, 0); const dat = c.toDataURL('image/png');
   let alpha = null;
   if (R.alpha) { for (let k = 0; k < n; k++) { d[k * 4] = d[k * 4 + 1] = d[k * 4 + 2] = Math.round(clamp(R.alpha[k]) * 255); d[k * 4 + 3] = 255; } x.putImageData(im, 0, 0); alpha = c.toDataURL('image/png'); }
