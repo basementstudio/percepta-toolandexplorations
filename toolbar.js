@@ -27,7 +27,7 @@
 `;
   document.head.appendChild(style);
   const nav = document.createElement('nav');
-  nav.className = 'toolbar'; nav.setAttribute('aria-label', 'Exploraciones');
+  nav.className = 'toolbar'; nav.setAttribute('aria-label', 'Explorations');
   const link = path => new URL(path, root).href + (isFile ? 'index.html' : '');
   const isHere = path => norm(new URL(path, root).pathname) === here;
   nav.innerHTML = `<span class="tb-brand">Percepta</span><div class="tb-tabs">${EXPLORATIONS.map(e => `<a href="${link(e.path)}"${isHere(e.path) || (e.also || []).some(isHere) ? ' aria-current="page"' : ''}>${e.name}</a>`).join('')}</div>`;
@@ -46,15 +46,15 @@
   ];
   // Figma brand palettes, dark → light (Section 3, 5869:1289).
   window.PERCEPTA_MONO_PALETTES = [
-    { name: 'Violeta', colors: ['#3C1E7B', '#6333CC', '#7B52D4'] },
-    { name: 'Azul', colors: ['#0075F5', '#4CA2FF', '#84BFFF'] },
-    { name: 'Amarillo', colors: ['#976E07', '#E0A40A', '#F5B921'] },
-    { name: 'Verde', colors: ['#26735B', '#40BF97', '#6BCDAE'] },
+    { name: 'Violet', colors: ['#3C1E7B', '#6333CC', '#7B52D4'] },
+    { name: 'Blue', colors: ['#0075F5', '#4CA2FF', '#84BFFF'] },
+    { name: 'Yellow', colors: ['#976E07', '#E0A40A', '#F5B921'] },
+    { name: 'Green', colors: ['#26735B', '#40BF97', '#6BCDAE'] },
     // complementary colours, outside the brand palette (each its three tones, dark → light); shown apart in the menu
-    { name: 'Turquesa', colors: ['#22A3AF', '#39C8D5', '#A0E5EB'], group: 'Complementarios' },
-    { name: 'Lima', colors: ['#6AA21A', '#9FD94E', '#DAF2B9'], group: 'Complementarios' },
-    { name: 'Rojo', colors: ['#B01926', '#E75A66', '#F7C7CB'], group: 'Complementarios' },
-    { name: 'Cobalto', colors: ['#2D47C3', '#6378DE', '#CBD2F6'], group: 'Complementarios' },
+    { name: 'Turquoise', colors: ['#22A3AF', '#39C8D5', '#A0E5EB'], group: 'Complementary' },
+    { name: 'Lime', colors: ['#6AA21A', '#9FD94E', '#DAF2B9'], group: 'Complementary' },
+    { name: 'Red', colors: ['#B01926', '#E75A66', '#F7C7CB'], group: 'Complementary' },
+    { name: 'Cobalt', colors: ['#2D47C3', '#6378DE', '#CBD2F6'], group: 'Complementary' },
   ];
   window.PerceptaMono = {
     // Palettes are ordered shadow → midtone → highlight. Keep the exact brand shades.
@@ -70,7 +70,7 @@
     },
   };
   window.PERCEPTA_PALETTES = PALETTES;
-  window.PERCEPTA_BACKGROUNDS = [['#FAFAFA', 'Blanco'], ['#111111', 'Negro']];
+  window.PERCEPTA_BACKGROUNDS = [['#FAFAFA', 'White'], ['#111111', 'Black']];
   style.textContent += `
 .pal-sets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .pal-sets button { display: flex; height: 22px; padding: 0; border: 0; border-radius: 5px; overflow: hidden; cursor: pointer; box-shadow: 0 0 0 1px var(--line); background: none; }
@@ -119,13 +119,13 @@
         const pal = palette(), k = pal.join();
         if (k !== keyP) {
           keyP = k;
-          select.innerHTML = [[WHITE, 'Blanco · ' + WHITE], [INK, 'Negro · ' + INK], ...pal.map(c => [c, c])].map(([h, n]) => `<option value="${h}">${n}</option>`).join('');
+          select.innerHTML = [[WHITE, 'White · ' + WHITE], [INK, 'Black · ' + INK], ...pal.map(c => [c, c])].map(([h, n]) => `<option value="${h}">${n}</option>`).join('');
           if (![WHITE, INK, ...pal].some(c => same(c, get()))) { set(WHITE); return; }
         }
         const bg = get(); select.value = [...select.options].find(o => same(o.value, bg))?.value ?? WHITE; chip.style.background = bg;
         const onPal = !same(bg, WHITE) && !same(bg, INK);
         flipBtn.hidden = !onPal;
-        if (onPal) { const c = this.pick(bg, flipped); flipBtn.querySelector('i').style.background = c; flipBtn.title = `Los píxeles del color del fondo van en ${same(c, WHITE) ? 'blanco' : 'negro'}: clic para cambiar`; }
+        if (onPal) { const c = this.pick(bg, flipped); flipBtn.querySelector('i').style.background = c; flipBtn.title = `Pixels in the background colour turn ${same(c, WHITE) ? 'white' : 'black'}: click to change`; }
       };
       return update;
     },
@@ -136,7 +136,7 @@
     const sun = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></svg>';
     const moon = '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M13.2 10.1A5.6 5.6 0 0 1 5.9 2.8a5.6 5.6 0 1 0 7.3 7.3z"/></svg>';
     const box = document.createElement('div'); box.className = 'pth';
-    box.innerHTML = `<div class="pth-tg" role="group" aria-label="Modo"><button data-dark="0" title="Modo claro: píxeles oscuros sobre blanco" aria-label="Modo claro">${sun}</button><button data-dark="1" title="Modo oscuro: píxeles claros sobre negro" aria-label="Modo oscuro">${moon}</button></div>`;
+    box.innerHTML = `<div class="pth-tg" role="group" aria-label="Mode"><button data-dark="0" title="Light mode: dark pixels on white" aria-label="Light mode">${sun}</button><button data-dark="1" title="Dark mode: light pixels on black" aria-label="Dark mode">${moon}</button></div>`;
     stage.appendChild(box);
     const tab = stage.querySelector('.kf-tab'); if (tab) box.appendChild(tab); // the timeline's tab beside it
     box.querySelector('.pth-tg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setDark(b.dataset.dark === '1'); });
@@ -157,9 +157,9 @@
 .bg-flip i { width: 14px; height: 14px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .25); display: block; }
 `;
   window.palettePicker = (host, get, set, palettes = PALETTES) => {
-    host.classList.add('pal-sets'); host.setAttribute('aria-label', host.getAttribute('aria-label') || 'Paletas');
+    host.classList.add('pal-sets'); host.setAttribute('aria-label', host.getAttribute('aria-label') || 'Palettes');
     // (the first palette of a group carries its title: the menu shows it apart, under that title)
-    host.innerHTML = palettes.map((p, i) => `<button data-set="${i}" title="${p.name}" aria-label="Paleta ${p.name}"${p.group && p.group !== palettes[i - 1]?.group ? ` data-group="${p.group}"` : ''}>${p.colors.map(c => `<i style="background:${c}"></i>`).join('')}</button>`).join('');
+    host.innerHTML = palettes.map((p, i) => `<button data-set="${i}" title="${p.name}" aria-label="Palette ${p.name}"${p.group && p.group !== palettes[i - 1]?.group ? ` data-group="${p.group}"` : ''}>${p.colors.map(c => `<i style="background:${c}"></i>`).join('')}</button>`).join('');
     host.addEventListener('click', e => { const b = e.target.closest('[data-set]'); if (b) set(palettes[+b.dataset.set].colors.slice()); });
     const mark = () => { const cur = get().join().toLowerCase(); host.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', palettes[+b.dataset.set].colors.join().toLowerCase() === cur)); };
     if (palettes.length < 2) host.hidden = true; // one palette: nothing to choose
@@ -246,7 +246,7 @@
     }
     const el = document.createElement('div'); el.innerHTML = html;
     // in the right panel, at the top of Píxeles (the panel's dials show them); floating over the picture only without it
-    const sec = [...document.querySelectorAll('aside section')].find(x => x.querySelector('h2')?.textContent.trim() === 'Píxeles');
+    const sec = [...document.querySelectorAll('aside section')].find(x => ['Píxeles', 'Pixels'].includes(x.querySelector('h2')?.textContent.trim()));
     if (sec) { el.className = 'pmode-in'; sec.querySelector('h2').after(el); } else { el.className = 'pmode'; stage.appendChild(el); }
     for (const t of ['pointerdown', 'pointermove', 'pointerup', 'click', 'dblclick', 'wheel', 'mousedown']) el.addEventListener(t, e => e.stopPropagation());
     return el;
@@ -274,7 +274,7 @@
       document.head.appendChild(st);
     }
     const el = document.createElement('div'); el.className = 'pbh';
-    el.innerHTML = '<svg aria-hidden="true"><line stroke="#3d7bff" stroke-width="1.5" stroke-dasharray="5 4"/></svg><div class="h a" title="Desde acá empieza el orden (antes, todo caos). Shift: ángulos de 15°"></div><div class="h m" title="Mover el pasaje (Shift: en un eje)"></div><div class="h b" title="Desde acá todo ordenado. Shift: ángulos de 15°"></div><span class="lab la">Caos</span><span class="lab lb">Orden</span>';
+    el.innerHTML = '<svg aria-hidden="true"><line stroke="#3d7bff" stroke-width="1.5" stroke-dasharray="5 4"/></svg><div class="h a" title="Order starts here (before it, all chaos). Shift: 15° angles"></div><div class="h m" title="Move the blend (Shift: along one axis)"></div><div class="h b" title="All ordered from here. Shift: 15° angles"></div><span class="lab la">Chaos</span><span class="lab lb">Order</span>';
     // other uses name their ends (and say what they do)
     if (o.labels) { el.querySelector('.la').textContent = o.labels[0]; el.querySelector('.lb').textContent = o.labels[1]; }
     if (o.titles) { const hs = el.querySelectorAll('.h'); hs[0].title = o.titles[0]; hs[1].title = o.titles[1]; hs[2].title = o.titles[2]; }
@@ -391,8 +391,8 @@
 .ptl .tm { flex: none; min-width: 84px; text-align: right; font: 12px var(--mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; color: var(--text, #1a1714); }`;
       document.head.appendChild(st);
     }
-    const bar = document.createElement('div'); bar.className = 'ptl'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Línea de tiempo');
-    bar.innerHTML = '<button type="button" class="pp" aria-label="Reproducir"></button><div class="trk" role="slider" tabindex="0" aria-label="Tiempo"><div class="fill"></div><div class="knob"></div></div><span class="tm"></span>';
+    const bar = document.createElement('div'); bar.className = 'ptl'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Timeline');
+    bar.innerHTML = '<button type="button" class="pp" aria-label="Play"></button><div class="trk" role="slider" tabindex="0" aria-label="Time"><div class="fill"></div><div class="knob"></div></div><span class="tm"></span>';
     o.frame.appendChild(bar);
     const pp = bar.querySelector('.pp'), trk = bar.querySelector('.trk'), fill = bar.querySelector('.fill'), knob = bar.querySelector('.knob'), tm = bar.querySelector('.tm');
     const PLAY = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg>';
@@ -418,7 +418,7 @@
       fill.style.width = f + '%'; knob.style.left = f + '%';
       tm.textContent = `${t.toFixed(1)} / ${d.toFixed(1)} s`;
       trk.classList.toggle('ro', !o.seek); trk.setAttribute('aria-valuenow', t.toFixed(2)); trk.setAttribute('aria-valuemax', d.toFixed(2));
-      if (shownPlay !== playing) { shownPlay = playing; pp.innerHTML = playing ? PAUSE : PLAY; pp.setAttribute('aria-label', playing ? 'Pausa' : 'Reproducir'); pp.title = playing ? 'Pausa' : 'Reproducir'; }
+      if (shownPlay !== playing) { shownPlay = playing; pp.innerHTML = playing ? PAUSE : PLAY; pp.setAttribute('aria-label', playing ? 'Pause' : 'Play'); pp.title = playing ? 'Pause' : 'Play'; }
     }
     (function tick() { paint(); requestAnimationFrame(tick); })();
     return { paint };
@@ -447,13 +447,12 @@
     const shown = el => !el.closest('[hidden], .gone');
     const clean = t => (t || '').replace(/\s+/g, ' ').replace(/[.]/g, '\u2024').trim(); // a dot would split the dial's path: a look-alike
     // short names, so name and value fit in a dial's pill; anything else loses a trailing (…)
-    const SHORT = { 'Desplazamiento turbulento': 'Turbulencia', 'Tamaño de los caracteres': 'Tamaño car.', 'Tamaño mínimo en la grilla': 'Tamaño mín', 'Tamaño máximo en la grilla': 'Tamaño máx', 'Líneas de caracteres': 'Líneas', 'Invertir luces y sombras': 'Invertir', 'Espacio entre líneas': 'Entre líneas', 'Espacio entre píxeles': 'Entre píxeles',
-      'Separación de las líneas': 'Entre líneas', 'Tamaño mínimo': 'Tamaño mín', 'Tamaño máximo': 'Tamaño máx', 'Subir imagen o modelo 3D': 'Subir',
-      'Subir modelo 3D o imagen': 'Subir', 'Color de los cubos': 'Color', 'Sombras proyectadas': 'Sombras', 'Luz ambiente': 'Ambiente',
-      'Orden de los píxeles': 'Orden', 'Seguir la forma': 'Seguir forma', 'Resolución al exportar': 'Resolución', 'Comportamiento': 'Modo',
-      'Comportamiento del color': 'Modo', 'Llevar a la paleta (luz y saturación)': 'A la paleta', 'Solo la paleta (sin blanco ni negro)': 'Solo paleta', 'Bloom solo en amarillo, blanco y lavanda': 'Bloom selectivo', 'Profundidad del vidrio': 'Prof. vidrio', 'Desenfoque del vidrio': 'Desenf. vidrio', 'Solo los 3 colores (sin blanco ni negro)': 'Solo 3 colores',
-      'Cantidad de manzanas': 'Manzanas', 'Tipo de edificio': 'Tipo', 'Retiros (escalonado)': 'Retiros', 'Torsión (torcido)': 'Torsión',
-      'Coronamiento y aguja': 'Aguja', 'Afinado arriba': 'Afinado', 'Losas salientes': 'Losas', 'Altura de las manzanas': 'Altura' };
+    const SHORT = { 'Turbulent displacement': 'Turbulence', 'Min size on the grid': 'Min size', 'Max size on the grid': 'Max size', 'Invert lights and shadows': 'Invert',
+      'Line separation': 'Line spacing', 'Minimum size': 'Min size', 'Maximum size': 'Max size', 'Upload image or 3D model': 'Upload',
+      'Upload 3D model or image': 'Upload', 'Upload image, video or 3D model': 'Upload', 'Cube color': 'Color', 'Cast shadows': 'Shadows', 'Ambient light': 'Ambient',
+      'Follow the shape': 'Follow shape', 'Export resolution': 'Resolution', 'Behavior': 'Mode',
+      'Color behavior': 'Mode', 'Map to palette (lightness and saturation)': 'Map to palette', 'Palette only (no white or black)': 'Palette only', 'Bloom only on yellow, white and lavender': 'Selective bloom', 'Only the 3 colors (no white or black)': '3 colors only',
+      'Number of blocks': 'Blocks', 'Building type': 'Type', 'Crown and spire': 'Spire', 'Taper at the top': 'Taper', 'Projecting slabs': 'Slabs', 'Block height': 'Height' };
     const short = t => { t = (t || '').replace(/\s+/g, ' ').trim(); return SHORT[t] || t.replace(/\s*\([^)]*\)$/, ''); };
     const labelOf = el => clean(el.closest('.slider, label, .row')?.querySelector('label, span')?.textContent || el.getAttribute('aria-label') || el.title || el.id);
     let links = [], kit = null, sig = '';
@@ -461,7 +460,7 @@
       const out = [], scopes = [...host.querySelectorAll(':scope > section')], foot = aside.querySelector('footer');
       if (foot) scopes.push(foot);
       for (const sc of scopes) {
-        const g = clean(sc.querySelector('h2')?.textContent) || (sc === foot ? 'Exportar' : 'General');
+        const g = clean(sc.querySelector('h2')?.textContent) || (sc === foot ? 'Export' : 'General');
         const add = (el, row, k, def, link) => { if (!shown(el)) return; k = clean(short(k)) || 'Control'; if (def?.type === 'action') def.label = k; out.push({ g, k, def, row, el, ...link }); };
         for (const el of sc.querySelectorAll('input[type=range], input[type=checkbox], input[type=color], input.text, select, .seg, .presets, .inks, .levels, #monosets, button')) {
           if (el.closest('.pdk')) continue;
@@ -496,8 +495,8 @@
             const swm = new Map(); btns.forEach((b, i) => { const c = swOf(b); if (c.length) swm.set(opts[i].label, c); });
             const heads = new Map(); btns.forEach((b, i) => { if (b.dataset.group) heads.set(opts[i].label, b.dataset.group); });
             if (heads.size) GROUPS.set(clean(el.getAttribute('aria-label') || el.dataset.key) || g, heads);
-            if (swm.size) SWATCH.set(el.matches('.inks, .levels') ? 'Tinta' : clean(el.getAttribute('aria-label') || el.dataset.key) || g, () => { const m = new Map(); btns.forEach((b, i) => { const c = swOf(b); if (c.length) m.set(opts[i].label, c); }); return m; });
-            add(el, el.closest('.row') && !el.closest('.row').querySelector('input, select:not(.seg *)') ? el.closest('.row') : el, el.matches('.inks, .levels') ? 'Tinta' : clean(el.getAttribute('aria-label') || el.dataset.key) || g, { type: 'select', options: opts, default: val(cur()) }, { get: () => val(cur()), set: v => btns.find(b => val(b) === v)?.click() });
+            if (swm.size) SWATCH.set(el.matches('.inks, .levels') ? 'Ink' : clean(el.getAttribute('aria-label') || el.dataset.key) || g, () => { const m = new Map(); btns.forEach((b, i) => { const c = swOf(b); if (c.length) m.set(opts[i].label, c); }); return m; });
+            add(el, el.closest('.row') && !el.closest('.row').querySelector('input, select:not(.seg *)') ? el.closest('.row') : el, el.matches('.inks, .levels') ? 'Ink' : clean(el.getAttribute('aria-label') || el.dataset.key) || g, { type: 'select', options: opts, default: val(cur()) }, { get: () => val(cur()), set: v => btns.find(b => val(b) === v)?.click() });
           } else if (el.matches('button') && !el.closest('.seg, .presets, .inks, .levels, .palette, #palsets, .pal-sets, .swatch') && !el.matches('.kf-dia, .icon') && clean(el.textContent)) {
             add(el, el, clean(el.textContent) || clean(el.title), { type: 'action', label: clean(el.textContent) || clean(el.title) }, { action: true, get: () => null, set: () => el.click() });
           }

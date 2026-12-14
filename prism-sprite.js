@@ -467,7 +467,7 @@ void main() {
       locE1 = {}; for (const n of ['uRes', 'uScale', 'uN', 'uB', 'uG', 'uS', 'uSR', 'uM', 'uBlur', 'uGl', 'uAl']) locE1[n] = gl.getUniformLocation(progE1, n);
       locE.uTex = gl.getUniformLocation(progE, 'uTex'); locE.uBl = gl.getUniformLocation(progE, 'uBl'); locE.uBC = gl.getUniformLocation(progE, 'uBC'); locE.uPan = gl.getUniformLocation(progE, 'uPan');
       return true;
-    } catch (e) { console.warn('Prism: sin WebGL, vidrio aproximado', e); gl = null; glFailed = true; return false; }
+    } catch (e) { console.warn('Prism: no WebGL, approximate glass', e); gl = null; glFailed = true; return false; }
   }
   const rgb01 = h => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
   // B keeps a margin for its glow: its sphere is this share of the drawing (drawn that much bigger, see extent)
@@ -1263,7 +1263,7 @@ void main() {
         progL = gl.createProgram(); gl.attachShader(progL, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(progL, sh(gl.FRAGMENT_SHADER, FS_LOUPE)); gl.bindAttribLocation(progL, 0, 'p'); gl.linkProgram(progL);
         if (!gl.getProgramParameter(progL, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(progL));
         locL = {}; for (const n of ['uTex', 'uRes', 'uDepth', 'uDisp', 'uOff']) locL[n] = gl.getUniformLocation(progL, n);
-      } catch (e) { console.warn('Lupa: sin vidrio', e); progL = null; return null; }
+      } catch (e) { console.warn('Loupe: no glass', e); progL = null; return null; }
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     if (!lensT) {

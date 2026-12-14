@@ -22,20 +22,20 @@ window.PixelVideo = {
     const video = document.createElement('video');
     video.controls = true; video.loop = true; video.muted = true; video.playsInline = true;
     video.preload = 'auto'; video.style.cssText = 'width:100%;max-height:160px;margin-top:8px';
-    video.setAttribute('aria-label', 'Video subido: reproducción y posición');
+    video.setAttribute('aria-label', 'Uploaded video: playback and position');
     const url = URL.createObjectURL(file);
     let disposed = false, raf = 0, last = -1, lastDraw = 0;
     const waitFor = (event, action) => new Promise((resolve, reject) => {
       const done = error => { clearTimeout(timer); video.removeEventListener(event, ok); video.removeEventListener('error', fail); error ? reject(error) : resolve(); };
-      const ok = () => done(), fail = () => done(new Error('No se pudo decodificar el video.'));
-      const timer = setTimeout(() => done(new Error('El video tardó demasiado en cargar.')), 15000);
+      const ok = () => done(), fail = () => done(new Error('Could not decode the video.'));
+      const timer = setTimeout(() => done(new Error('The video took too long to load.')), 15000);
       video.addEventListener(event, ok, { once: true }); video.addEventListener('error', fail, { once: true });
       action();
     });
     const dispose = () => { disposed = true; cancelAnimationFrame(raf); video.pause(); video.removeAttribute('src'); video.load(); URL.revokeObjectURL(url); video.remove(); };
     try {
       await waitFor('loadeddata', () => { video.src = url; });
-      if (!video.videoWidth || !Number.isFinite(video.duration) || video.duration <= 0) throw new Error('Video vacío o no compatible.');
+      if (!video.videoWidth || !Number.isFinite(video.duration) || video.duration <= 0) throw new Error('Empty or unsupported video.');
     } catch (error) { dispose(); throw error; }
     const readFrame = PixelVideo.sampler(video.videoWidth, video.videoHeight, onFrame, url);
     const sample = () => {

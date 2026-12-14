@@ -2,28 +2,28 @@
 window.PixelGif = {
   accepts: file => !!file && (file.type === 'image/gif' || /\.gif$/i.test(file.name)),
   async open(file, onFrame, onError) {
-    if (file.size > 50 * 1024 * 1024) throw new Error('El GIF debe pesar menos de 50 MB.');
+    if (file.size > 50 * 1024 * 1024) throw new Error('The GIF must be under 50 MB.');
     const reader = new GifReader(new Uint8Array(await file.arrayBuffer()));
     const { width, height } = reader, count = reader.numFrames();
-    if (!count || width * height > 4000000 || count > 2000) throw new Error('El GIF es demasiado grande (máximo 4 MP y 2000 cuadros).');
+    if (!count || width * height > 4000000 || count > 2000) throw new Error('The GIF is too large (max 4 MP and 2000 frames).');
     const infos = Array.from({ length: count }, (_, i) => reader.frameInfo(i));
-    if (infos.some(f => f.x + f.width > width || f.y + f.height > height)) throw new Error('GIF inválido.');
+    if (infos.some(f => f.x + f.width > width || f.y + f.height > height)) throw new Error('Invalid GIF.');
     let duration = 0;
     const ends = infos.map(f => duration += Math.max(.02, (f.delay || 10) / 100));
     const element = document.createElement('div'), canvas = document.createElement('canvas');
     canvas.width = width; canvas.height = height;
     canvas.style.cssText = 'width:100%;max-height:140px;object-fit:contain';
-    canvas.setAttribute('aria-label', 'Vista previa del GIF');
+    canvas.setAttribute('aria-label', 'GIF preview');
     element.appendChild(canvas);
     const toggle = document.createElement('button'), scrub = document.createElement('input'), label = document.createElement('output');
     toggle.className = 'btn'; toggle.type = 'button';
-    scrub.type = 'range'; scrub.min = '0'; scrub.max = String(duration); scrub.step = '.01'; scrub.style.width = '100%'; scrub.setAttribute('aria-label', 'Posición del GIF');
+    scrub.type = 'range'; scrub.min = '0'; scrub.max = String(duration); scrub.step = '.01'; scrub.style.width = '100%'; scrub.setAttribute('aria-label', 'GIF position');
     element.append(toggle, scrub, label);
     const ctx = canvas.getContext('2d'), pixels = new Uint8ClampedArray(width * height * 4);
     const sample = PixelVideo.sampler(width, height, onFrame);
     let index = -1, restore = null, held = 0, anchor = 0, paused = true, disposed = false, raf = 0, lastTick = 0;
     const currentTime = () => paused ? held : ((performance.now() / 1000 - anchor) % duration);
-    const updateUI = () => { toggle.textContent = paused ? 'Reproducir GIF' : 'Pausar GIF'; scrub.value = currentTime(); label.textContent = `${currentTime().toFixed(1)} / ${duration.toFixed(1)} s`; };
+    const updateUI = () => { toggle.textContent = paused ? 'Play GIF' : 'Pause GIF'; scrub.value = currentTime(); label.textContent = `${currentTime().toFixed(1)} / ${duration.toFixed(1)} s`; };
     function draw(force = false) {
       if (disposed) return;
       const time = currentTime(), next = Math.max(0, ends.findIndex(end => end > Math.min(time, duration - .0001)));

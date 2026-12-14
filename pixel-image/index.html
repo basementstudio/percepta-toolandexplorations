@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -138,23 +138,23 @@ footer { border-top: 1px solid var(--line); padding: 16px; display: flex; flex-d
 <div class="app">
   <main id="stage">
     <div class="frame" id="frame">
-      <canvas id="cv" role="img" aria-label="Olas o imagen formadas por cubos"></canvas>
+      <canvas id="cv" role="img" aria-label="Waves or image made of cubes"></canvas>
     </div>
-    <div class="drop" id="drop" hidden>Soltá una imagen, un video o un modelo 3D</div>
-    <div class="crop-hud" id="crop-hud" hidden><b id="crop-label">Recorte</b><button id="crop-back" title="Vuelve al recorte anterior">Vista anterior</button><button id="crop-clear" title="Muestra la imagen entera">Quitar recorte</button></div>
-    <div class="hud"><span id="stats">—</span><span class="dim"><kbd>R</kbd> nueva semilla</span></div>
+    <div class="drop" id="drop" hidden>Drop an image, a video or a 3D model</div>
+    <div class="crop-hud" id="crop-hud" hidden><b id="crop-label">Crop</b><button id="crop-back" title="Back to the previous crop">Previous view</button><button id="crop-clear" title="Shows the whole image">Remove crop</button></div>
+    <div class="hud"><span id="stats">—</span><span class="dim"><kbd>R</kbd> new seed</span></div>
   </main>
 
   <aside>
     <div class="controls">
       <section>
-        <h2>Fuente</h2>
-        <div class="seg" data-key="source" aria-label="Fuente" style="flex-wrap: wrap">
-          <button data-v="image" title="Una foto: se dibuja con su profundidad (mapa de profundidad)">Imagen</button><button data-v="m:relief" title="Experimental: la foto hecha un relieve 3D (su profundidad la levanta) que gira como un modelo">Imagen experimental</button><button data-v="m:rascacielos" title="Un modelo 3D: gira">Rascacielos</button><button data-v="m:building" title="Un modelo 3D: gira">Building</button><button data-v="m:blocks" title="Un modelo 3D: gira">Manzanas</button><button data-v="m:shapes" title="Un modelo 3D: gira">Formas</button>
+        <h2>Source</h2>
+        <div class="seg" data-key="source" aria-label="Source" style="flex-wrap: wrap">
+          <button data-v="image" title="A photo: drawn with its depth (depth map)">Image</button><button data-v="m:relief" title="Experimental: the photo as a 3D relief (raised by its depth) that turns like a model">Experimental image</button><button data-v="m:rascacielos" title="A 3D model: it turns">Skyscraper</button><button data-v="m:building" title="A 3D model: it turns">Building</button><button data-v="m:blocks" title="A 3D model: it turns">Blocks</button><button data-v="m:shapes" title="A 3D model: it turns">Shapes</button>
         </div>
         <button class="btn" id="upload">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10.5V2.5M4.5 6 8 2.5 11.5 6"/><path d="M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2"/></svg>
-          Subir imagen, video o modelo 3D
+          Upload image, video or 3D model
         </button>
         <input type="file" id="file" accept="image/*,video/*,.mp4,.webm,.mov,.m4v,.ogv,.obj,.fbx,.glb,.gltf" hidden>
         <p class="hint" id="source-hint"></p>
@@ -166,7 +166,7 @@ footer { border-top: 1px solid var(--line); padding: 16px; display: flex; flex-d
           <div id="sl-persp"></div>
           <div id="sl-thickness"></div>
           <div id="sl-fade"></div>
-          <label class="check" title="La ola sigue un eje horizontal recto y queda centrada en el cuadro"><input type="checkbox" data-check="waveCenter"> Eje recto y centrado</label>
+          <label class="check" title="The wave follows a straight horizontal axis, centred in the frame"><input type="checkbox" data-check="waveCenter"> Straight, centred axis</label>
         </div>
         <div id="refract-controls" class="gone">
           <div id="sl-rfChannels"></div>
@@ -179,8 +179,8 @@ footer { border-top: 1px solid var(--line); padding: 16px; display: flex; flex-d
           <div id="sl-rfWaist"></div>
         </div>
         <div id="bloom-controls" class="gone">
-          <button class="btn" id="bl-reseed" title="Nueva semilla (R)">Otra composición</button>
-          <div class="row" style="grid-template-columns:56px 1fr"><span>Flor</span><select class="text" id="blModel" aria-label="Flor"></select></div>
+          <button class="btn" id="bl-reseed" title="New seed (R)">Another composition</button>
+          <div class="row" style="grid-template-columns:56px 1fr"><span>Flower</span><select class="text" id="blModel" aria-label="Flower"></select></div>
           <div id="sl-blYaw"></div>
           <div id="sl-blPitch"></div>
           <div id="sl-blLength"></div>
@@ -194,54 +194,54 @@ footer { border-top: 1px solid var(--line); padding: 16px; display: flex; flex-d
         <div id="image-controls">
           <div id="sl-contrast"></div>
           <div id="sl-threshold"></div>
-          <label class="check"><input type="checkbox" data-check="invert"> Invertir luces y sombras</label>
+          <label class="check"><input type="checkbox" data-check="invert"> Invert lights and shadows</label>
           <div id="depth-controls">
             <p class="hint" id="depth-status"></p>
             <div id="sl-dGap"></div>
             <div id="sl-dRelief"></div>
-            <div class="gone"><label class="check" title="Los píxeles se achican con la luz hasta desaparecer; apagado, se juntan más en lo oscuro"><input type="checkbox" data-check="dAM"> Modular el tamaño con la luz</label></div>
+            <div class="gone"><label class="check" title="Pixels shrink with the light until they vanish; off, they gather more in the dark"><input type="checkbox" data-check="dAM"> Size follows light</label></div>
           </div>
           <div class="gone"><div id="sl-rotX"></div></div>
           <div class="gone"><div id="sl-rotY"></div></div>
           <div class="gone"><div id="sl-rotZ"></div></div>
         </div>
         <div class="row">
-          <span>Semilla</span>
-          <input class="text" id="seed" inputmode="numeric" aria-label="Semilla">
-          <button class="btn icon" id="reseed" title="Nueva semilla (R)" aria-label="Nueva semilla">
+          <span>Seed</span>
+          <input class="text" id="seed" inputmode="numeric" aria-label="Seed">
+          <button class="btn icon" id="reseed" title="New seed (R)" aria-label="New seed">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M13.5 8A5.5 5.5 0 1 1 11.6 3.8"/><path d="M13.5 2.5v3h-3"/></svg>
           </button>
         </div>
       </section>
 
       <section id="motion-sec" class="gone">
-        <h2>Movimiento</h2>
-        <div class="seg tall" data-key="motion" aria-label="Movimiento">
-          <button data-v="still">Quieta</button><button data-v="horiz" id="mv-horiz">Desplazamiento</button>
+        <h2>Motion</h2>
+        <div class="seg tall" data-key="motion" aria-label="Motion">
+          <button data-v="still">Still</button><button data-v="horiz" id="mv-horiz">Displacement</button>
         </div>
-        <div class="seg" data-key="flowDir" id="flowdir-row" aria-label="Dirección del desplazamiento"><button data-v="r" title="Hacia la derecha">→</button><button data-v="l" title="Hacia la izquierda">←</button><button data-v="d" title="Hacia abajo">↓</button><button data-v="u" title="Hacia arriba">↑</button></div>
+        <div class="seg" data-key="flowDir" id="flowdir-row" aria-label="Displacement direction"><button data-v="r" title="To the right">→</button><button data-v="l" title="To the left">←</button><button data-v="d" title="Down">↓</button><button data-v="u" title="Up">↑</button></div>
         <p class="hint" id="motion-hint"></p>
         <div id="sl-wThresh"></div>
         <div id="motion-controls">
-          <div class="seg" data-key="flowStyle" id="flowstyle-row" aria-label="Movimiento" title="Suave: un movimiento continuo a la velocidad de la pantalla (60 fps), las mismas partículas deslizándose sin saltos. A mano: dibujos por segundo, con saltito"><button data-v="smooth">Suave (60 fps)</button><button data-v="hand">A mano</button></div>
-          <label class="check" id="hand-check"><input type="checkbox" data-check="handJit"> A mano: mientras avanzan, un saltito en cada dibujo</label>
+          <div class="seg" data-key="flowStyle" id="flowstyle-row" aria-label="Motion" title="Smooth: continuous motion at the screen rate (60 fps), the same particles gliding without jumps. By hand: drawings per second, with a little hop"><button data-v="smooth">Smooth (60 fps)</button><button data-v="hand">By hand</button></div>
+          <label class="check" id="hand-check"><input type="checkbox" data-check="handJit"> By hand: a little hop on each drawing as they move</label>
           <div id="sl-jitter"></div>
-          <span class="hint" id="fps-hint">Dibujos por segundo</span>
-          <div class="seg fps" data-key="vidFps" aria-label="Dibujos por segundo"><button data-v="8">8</button><button data-v="9">9</button><button data-v="12">12</button><button data-v="15">15</button><button data-v="24">24</button><button data-v="30">30</button><button data-v="60">60</button></div>
+          <span class="hint" id="fps-hint">Drawings per second</span>
+          <div class="seg fps" data-key="vidFps" aria-label="Drawings per second"><button data-v="8">8</button><button data-v="9">9</button><button data-v="12">12</button><button data-v="15">15</button><button data-v="24">24</button><button data-v="30">30</button><button data-v="60">60</button></div>
           <div id="sl-loopDur"></div>
-          <button class="btn" id="motion-play" aria-pressed="true">Pausa</button>
-          <div class="seg" data-key="expScale" aria-label="Tamaño"><button data-v="1">×1</button><button data-v="2">@2x</button></div>
-          <div class="seg" data-key="vidFmt" aria-label="Formato"><button data-v="mp4">MP4</button><button data-v="png" title="Cada cuadro como PNG, en un .zip">PNG (.zip)</button></div>
-          <button class="btn primary" id="motion-export">Exportar video</button>
+          <button class="btn" id="motion-play" aria-pressed="true">Pause</button>
+          <div class="seg" data-key="expScale" aria-label="Size"><button data-v="1">×1</button><button data-v="2">@2x</button></div>
+          <div class="seg" data-key="vidFmt" aria-label="Format"><button data-v="mp4">MP4</button><button data-v="png" title="Each frame as a PNG, in a .zip">PNG (.zip)</button></div>
+          <button class="btn primary" id="motion-export">Export video</button>
         </div>
       </section>
 
       <section>
-        <h2>Píxeles</h2>
+        <h2>Pixels</h2>
         <div id="sl-sizeMin"></div>
         <div id="sl-sizeMax"></div>
-        <div class="seg gone" data-key="style" aria-label="Estilo">
-          <button data-v="mono">Mono</button><button data-v="variation">Variación</button>
+        <div class="seg gone" data-key="style" aria-label="Style">
+          <button data-v="mono">Mono</button><button data-v="variation">Variation</button>
         </div>
         <div class="gone"><div id="sl-count"></div></div>
         <div class="gone"><div id="sl-size"></div></div>
@@ -250,79 +250,79 @@ footer { border-top: 1px solid var(--line); padding: 16px; display: flex; flex-d
         <div class="gone"><div id="sl-grain"></div></div>
         <div id="sl-dPx"></div>
         <div id="blend-controls">
-<p class="hint">Arrastrá los manejadores sobre el lienzo: <b>Caos</b> marca dónde empieza el orden y <b>Orden</b> dónde se completa; el punto del medio mueve los dos. Con Shift, la línea va en ángulos de 15°.</p>
-          <div class="btns"><button class="btn" id="blend-swap" type="button">Invertir</button><button class="btn" id="blend-reset" type="button">Restablecer</button></div>
+<p class="hint">Drag the handles on the canvas: <b>Chaos</b> marks where the order starts and <b>Order</b> where it is complete; the middle point moves both. With Shift, the line snaps to 15° angles.</p>
+          <div class="btns"><button class="btn" id="blend-swap" type="button">Swap</button><button class="btn" id="blend-reset" type="button">Reset</button></div>
         </div>
       </section>
 
       <section>
         <h2>Color</h2>
-        <div class="seg" data-key="colorSrc" aria-label="Color de los cubos">
-          <button data-v="single">Un color</button><button data-v="mono" title="Tres tonos de un mismo color según la luz: sombras, medios tonos y luces">Monocromática</button><button data-v="pal" title="Los colores de la paleta, más el negro o el blanco opuesto al fondo">Paleta</button><button data-v="image" id="cm-image" title="Cada partícula con el color original de la imagen bajo ella">Original</button>
+        <div class="seg" data-key="colorSrc" aria-label="Cube color">
+          <button data-v="single">One color</button><button data-v="mono" title="Three tones of one color by light: shadows, midtones and highlights">Monochrome</button><button data-v="pal" title="The palette colors, plus the black or white opposite the background">Palette</button><button data-v="image" id="cm-image" title="Each particle with the original color of the image under it">Original</button>
         </div>
         <div class="row gone" id="how-row" style="grid-template-columns:auto 1fr">
-          <span>Comportamiento</span>
-          <label class="swatch bg-pick"><select id="colorHow" aria-label="Comportamiento del color"><option value="tone">Por tono</option><option value="random">Al azar</option></select></label>
+          <span>Behavior</span>
+          <label class="swatch bg-pick"><select id="colorHow" aria-label="Color behavior"><option value="tone">By tone</option><option value="random">Random</option></select></label>
         </div>
-        <label class="check" id="pastel-row" title="Los colores de la foto con la luz y la saturación de la paleta (el mismo tono de color, más claros y suaves)"><input type="checkbox" data-check="pastel"> Llevar a la paleta (luz y saturación)</label>
-        <div class="gone"><label class="check" title="Cada partícula dibujada con su contorno en vez de rellena; la línea queda adentro, así no cambia el tamaño"><input type="checkbox" data-check="stroke"> Contorno (sin relleno)</label></div>
+        <label class="check" id="pastel-row" title="The photo colors with the palette's lightness and saturation (the same hue, lighter and softer)"><input type="checkbox" data-check="pastel"> Map to palette (lightness and saturation)</label>
+        <div class="gone"><label class="check" title="Each particle drawn as its outline instead of filled; the line sits inside, so the size does not change"><input type="checkbox" data-check="stroke"> Outline (no fill)</label></div>
         <div class="gone"><div id="sl-strokeW"></div></div>
         <div class="inks" id="inks" aria-label="Color"></div>
-        <div id="monosets" aria-label="Monocromático"></div>
+        <div id="monosets" aria-label="Monochrome"></div>
         <div id="palsets"></div>
         <div id="palette-box">
           <div class="palette" id="palette"></div>
           <div class="row" style="margin-top:10px">
-            <span>Colores</span>
-            <input class="text" id="cseed" inputmode="numeric" aria-label="Semilla de color" title="Semilla de color">
-            <button class="btn icon" id="creseed" title="Generar otro reparto de colores" aria-label="Generar otro reparto de colores">
+            <span>Colors</span>
+            <input class="text" id="cseed" inputmode="numeric" aria-label="Color seed" title="Color seed">
+            <button class="btn icon" id="creseed" title="Generate another color distribution" aria-label="Generate another color distribution">
               <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M13.5 8A5.5 5.5 0 1 1 11.6 3.8"/><path d="M13.5 2.5v3h-3"/></svg>
             </button>
           </div>
-          <p class="hint">Cada color en la misma proporción, también en lo que pintás con el pincel.</p>
+          <p class="hint">Each color in the same proportion, also in what you paint with the brush.</p>
         </div>
         <div class="gone">
         <div class="row" style="grid-template-columns:56px 1fr auto">
-          <span>Fondo</span>
-          <label class="swatch bg-pick"><i id="bg-chip"></i><select id="bg" aria-label="Fondo"></select></label><button class="btn icon bg-flip" id="bg-flip" hidden aria-label="Blanco o negro para el color del fondo"><i></i></button>
+          <span>Background</span>
+          <label class="swatch bg-pick"><i id="bg-chip"></i><select id="bg" aria-label="Background"></select></label><button class="btn icon bg-flip" id="bg-flip" hidden aria-label="White or black for the background color"><i></i></button>
         </div>
         </div>
-        <label class="check" id="onlypal-row" title="Los cubos usan solamente los 3 colores de la paleta: nunca blanco ni negro (tampoco el color del fondo)"><input type="checkbox" data-check="onlyPal"> Solo la paleta (sin blanco ni negro)</label>
-        <div class="gone"><label class="check"><input type="checkbox" data-check="bgExport"> Incluir el fondo al exportar</label></div>
+        <label class="check" id="onlypal-row" title="The cubes use only the palette's 3 colors: never white or black (nor the background color)"><input type="checkbox" data-check="onlyPal"> Palette only (no white or black)</label>
+        <div class="gone"><label class="check"><input type="checkbox" data-check="bgExport"> Include the background on export</label></div>
       </section>
 
       <section class="gone">
-        <h2>Profundidad</h2>
-        <p class="hint">Desenfoca lo que queda lejos del foco. Con la herramienta Foco (F) hacé clic sobre un cubo para enfocar a su distancia.</p>
+        <h2>Depth</h2>
+        <p class="hint">Blurs what lies far from the focus. With the Focus tool (F), click a cube to focus at its distance.</p>
         <div id="sl-dof"></div>
         <div id="sl-focus"></div>
         <div id="sl-focusBand"></div>
       </section>
 
       <section class="gone">
-        <h2>Dispersión</h2>
-        <p class="hint">Mantené el clic sobre la imagen: los cubos de esa zona se dispersan y siguen derivando. Los que salen del cuadro desaparecen.</p>
+        <h2>Scatter</h2>
+        <p class="hint">Hold the click on the image: the cubes there scatter and keep drifting. Those that leave the frame disappear.</p>
         <div id="sl-radius"></div>
         <div id="sl-soft"></div>
         <div id="sl-force"></div>
         <div id="sl-drift"></div>
-        <button class="btn" id="reform">Recomponer</button>
+        <button class="btn" id="reform">Re-form</button>
       </section>
 
       <section>
-        <h2>Formato</h2>
-        <div class="seg" data-key="aspect" aria-label="Proporción">
+        <h2>Format</h2>
+        <div class="seg" data-key="aspect" aria-label="Aspect ratio">
           <button data-v="3:2">3:2</button><button data-v="4:3">4:3</button><button data-v="1:1">1:1</button><button data-v="4:5">4:5</button><button data-v="16:9">16:9</button>
         </div>
-        <div class="seg" data-key="orient" aria-label="Orientación">
+        <div class="seg" data-key="orient" aria-label="Orientation">
           <button data-v="h">Horizontal</button><button data-v="v">Vertical</button>
         </div>
       </section>
     </div>
     <footer>
-      <button class="btn primary big" id="png">Exportar PNG</button>
-      <button class="btn big" id="jpg">Exportar JPG</button>
-      <button class="btn big" id="svg">Exportar SVG</button>
+      <button class="btn primary big" id="png">Export PNG</button>
+      <button class="btn big" id="jpg">Export JPG</button>
+      <button class="btn big" id="svg">Export SVG</button>
     </footer>
   </aside>
 </div>
@@ -399,7 +399,7 @@ function depthModel() {
   return depthPipeP ||= (async () => {
     const T = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js');
     T.env.allowLocalModels = false;
-    if (navigator.gpu) try { if (await navigator.gpu.requestAdapter()) { depthPipe = await T.pipeline('depth-estimation', 'onnx-community/depth-anything-v2-small', { dtype: 'fp16', device: 'webgpu' }); depthPipe.gpu = true; return depthPipe; } } catch (e) { console.warn('WebGPU no disponible para la profundidad', e); }
+    if (navigator.gpu) try { if (await navigator.gpu.requestAdapter()) { depthPipe = await T.pipeline('depth-estimation', 'onnx-community/depth-anything-v2-small', { dtype: 'fp16', device: 'webgpu' }); depthPipe.gpu = true; return depthPipe; } } catch (e) { console.warn('WebGPU unavailable for depth', e); }
     depthPipe = await T.pipeline('depth-estimation', 'onnx-community/depth-anything-v2-small', { dtype: 'q8', device: 'wasm' });
     return depthPipe;
   })().catch(e => { depthPipeP = null; throw e; });
@@ -428,7 +428,7 @@ async function depthFor(me) {
     if (me.preDepth) { const el = new Image(); el.src = me.preDepth; await el.decode(); return done(await depthFromImage(el, me)); }
     const key = await picKey(me.pic), kept = await depthStore.get(key);
     if (kept && kept.w === me.gw && kept.h === me.gh) return done(new Float32Array(kept.d));
-    status(depthPipe ? 'Calculando la profundidad…' : 'Calculando la profundidad… (la primera vez descarga el modelo)');
+    status(depthPipe ? 'Computing depth…' : 'Computing depth… (the first time downloads the model)');
     let out;
     try { out = await (await depthModel())(me.pic); }
     catch (e) { if (!depthPipe?.gpu) throw e; console.warn(e); depthPipe = null; depthPipeP = null; out = await (await depthModel())(me.pic); }
@@ -441,7 +441,7 @@ async function depthFor(me) {
     for (let k = 0; k < D.length; k++) D[k] = (D[k] - lo) / ((hi - lo) || 1);
     depthStore.put(key, { w: me.gw, h: me.gh, d: D.buffer.slice(0) });
     return done(D);
-  } catch (err) { console.error(err); me.depthP = null; status('No se pudo calcular la profundidad (hace falta conexión la primera vez).'); throw err; }
+  } catch (err) { console.error(err); me.depthP = null; status('Could not compute the depth (a connection is needed the first time).'); throw err; }
 }
 // the depth model, readied while nothing else is going on (so a picture given later doesn't wait for the download)
 (window.requestIdleCallback || (f => setTimeout(f, 1500)))(() => depthModel().catch(() => {}), { timeout: 4000 });
@@ -1129,62 +1129,62 @@ function steps(first, ...runs) {
 }
 const stopOf = (d, x) => d.values.reduce((b, v, i) => Math.abs(v - x) < Math.abs(d.values[b] - x) ? i : b, 0);
 const SLIDERS = {
-  strokeW: { label: 'Grosor del contorno', min: .1, max: 3, step: .05, fmt: v => v.toFixed(2) + ' px' },
-  layers: { label: 'Capas', min: 1, max: 4, step: 1, fmt: String },
-  amp: { label: 'Altura de las olas', min: 0, max: 1.5, step: .01, fmt: pct, emph: true },
-  freq: { label: 'Frecuencia', min: .3, max: 3, step: .01, fmt: v => v.toFixed(2) },
-  complexity: { label: 'Complejidad', min: 1, max: 6, step: 1, fmt: String },
-  persp: { label: 'Perspectiva', min: 0, max: 1, step: .01, fmt: pct },
-  thickness: { label: 'Grosor', min: 0, max: 1, step: .01, fmt: pct },
-  dPx: { label: 'Espacio entre píxeles', values: steps(0, [.1, 1], [.25, 20]), fmt: v => v.toLocaleString('es', { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + ' px', emph: true },
-  dGap: { label: 'Espacio entre líneas', min: 3, max: 80, step: 1, fmt: v => v + ' px', emph: true },
-  dRelief: { label: 'Relieve', min: 0, max: 1.5, step: .01, fmt: v => Math.round(v * 100) + '%' },
-  fade: { label: 'Desvanecer bordes', min: 0, max: 1, step: .01, fmt: pct },
-  wThresh: { label: 'Umbral (se juntan en las curvas)', min: 0, max: .95, step: .01, fmt: pct },
-  jitter: { label: 'Temblor', min: 0, max: 12, step: .5, fmt: v => v ? v + ' px' : 'sin temblor' },
-  loopDur: { label: 'Duración del loop', min: 2, max: 30, step: .5, fmt: v => v + ' s', emph: true },
-  rfChannels: { label: 'Complejidad', min: 1, max: 6, step: 1, fmt: String, emph: true },
-  rfFocus: { label: 'Punto de encauce', min: .1, max: .9, step: .01, fmt: pct },
-  rfChaos: { label: 'Desorden', min: 0, max: 1, step: .01, fmt: pct },
-  rfSpread: { label: 'Apertura', min: 0, max: 1.4, step: .01, fmt: pct },
-  rfAmp: { label: 'Amplitud de las ondas', min: 0, max: 1.5, step: .01, fmt: pct },
-  rfFreq: { label: 'Frecuencia', min: .2, max: 3, step: .01, fmt: v => v.toFixed(2) },
-  rfWaist: { label: 'Cintura (punto de encauce)', min: 0, max: 1, step: .01, fmt: pct },
-  blYaw: { label: 'Giro de las flores', min: -180, max: 180, step: 1, fmt: v => Math.round(v) + '°', emph: true },
-  blPitch: { label: 'Inclinación de las flores', min: -89, max: 89, step: 1, fmt: v => Math.round(v) + '°' },
-  blLength: { label: 'Largo de la ola', min: .4, max: 1.8, step: .01, fmt: v => '×' + v.toFixed(2), emph: true },
-  blChannel: { label: 'Encauce', min: .1, max: .9, step: .01, fmt: pct },
-  blStem: { label: 'Largo del tallo', min: 0, max: 1, step: .01, fmt: pct, emph: true },
-  blFlowers: { label: 'Flores', min: 1, max: 10, step: 1, fmt: String, emph: true },
-  blSize: { label: 'Tamaño de las flores', min: 0, max: 1.5, step: .01, fmt: pct, emph: true },
-  blFlorets: { label: 'Florecillas por flor', min: 8, max: 80, step: 1, fmt: String },
-  blShare: { label: 'Puntos en las flores', min: .2, max: .85, step: .01, fmt: pct },
-  rfOrder: { label: 'Orden', min: 0, max: 1, step: .01, fmt: pct },
-  contrast: { label: 'Contraste', min: .3, max: 4, step: .05, fmt: v => v.toFixed(2) },
-  threshold: { label: 'Umbral', min: 0, max: .99, step: .01, fmt: pct, emph: true },
-  count: { label: 'Cubos', values: steps(10, [10, 100], [100, 200], [200, 2000], [1000, 150000]), fmt: v => v < 10000 ? v.toLocaleString('es') : Math.round(v / 1000) + 'k', emph: true },
-  size: { label: 'Tamaño', values: steps(1, [.5, 50], [10, 200]), fmt: v => v + ' px' },
-  sizeMin: { label: 'Tamaño mínimo', values: steps(.2, [.1, 4], [.5, 40]), fmt: v => v.toLocaleString('es') + ' px' },
-  sizeMax: { label: 'Tamaño máximo', values: steps(.5, [.5, 50], [10, 200]), fmt: v => v.toLocaleString('es') + ' px' },
-  mod: { label: 'Tamaño según profundidad o tono', min: 0, max: 1, step: .01, fmt: pct },
-  variation: { label: 'Variación', min: 0, max: 1, step: .01, fmt: pct },
-  grain: { label: 'Variación de tono', min: 0, max: .4, step: .01, fmt: pct },
-  soft: { label: 'Suavidad del borde', min: 0, max: 1, step: .01, fmt: pct },
-  rotX: { label: 'Rotación arriba–abajo', min: -85, max: 85, step: 1, fmt: v => Math.round(v) + '°' },
-  rotY: { label: 'Rotación izquierda–derecha', min: -85, max: 85, step: 1, fmt: v => Math.round(v) + '°' },
-  rotZ: { label: 'Rotación en el plano', min: -180, max: 180, step: 1, fmt: v => Math.round(v) + '°' },
-  dof: { label: 'Desenfoque', min: 0, max: 1, step: .01, fmt: pct, emph: true },
-  focus: { label: 'Foco: cerca → lejos', min: 0, max: 1, step: .01, fmt: pct },
-  focusBand: { label: 'Zona nítida', min: 0, max: 1, step: .01, fmt: pct },
-  radius: { label: 'Radio', min: 30, max: 900, step: 10, fmt: v => v + ' px' },
-  force: { label: 'Fuerza', min: .05, max: 2, step: .01, fmt: pct },
-  drift: { label: 'Deriva', min: 0, max: 2, step: .01, fmt: pct },
+  strokeW: { label: 'Outline width', min: .1, max: 3, step: .05, fmt: v => v.toFixed(2) + ' px' },
+  layers: { label: 'Layers', min: 1, max: 4, step: 1, fmt: String },
+  amp: { label: 'Wave height', min: 0, max: 1.5, step: .01, fmt: pct, emph: true },
+  freq: { label: 'Frequency', min: .3, max: 3, step: .01, fmt: v => v.toFixed(2) },
+  complexity: { label: 'Complexity', min: 1, max: 6, step: 1, fmt: String },
+  persp: { label: 'Perspective', min: 0, max: 1, step: .01, fmt: pct },
+  thickness: { label: 'Thickness', min: 0, max: 1, step: .01, fmt: pct },
+  dPx: { label: 'Pixel spacing', values: steps(0, [.1, 1], [.25, 20]), fmt: v => v.toLocaleString('en', { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + ' px', emph: true },
+  dGap: { label: 'Line spacing', min: 3, max: 80, step: 1, fmt: v => v + ' px', emph: true },
+  dRelief: { label: 'Relief', min: 0, max: 1.5, step: .01, fmt: v => Math.round(v * 100) + '%' },
+  fade: { label: 'Fade edges', min: 0, max: 1, step: .01, fmt: pct },
+  wThresh: { label: 'Threshold (gather on curves)', min: 0, max: .95, step: .01, fmt: pct },
+  jitter: { label: 'Tremor', min: 0, max: 12, step: .5, fmt: v => v ? v + ' px' : 'none' },
+  loopDur: { label: 'Loop duration', min: 2, max: 30, step: .5, fmt: v => v + ' s', emph: true },
+  rfChannels: { label: 'Complexity', min: 1, max: 6, step: 1, fmt: String, emph: true },
+  rfFocus: { label: 'Channel point', min: .1, max: .9, step: .01, fmt: pct },
+  rfChaos: { label: 'Jitter', min: 0, max: 1, step: .01, fmt: pct },
+  rfSpread: { label: 'Opening', min: 0, max: 1.4, step: .01, fmt: pct },
+  rfAmp: { label: 'Wave amplitude', min: 0, max: 1.5, step: .01, fmt: pct },
+  rfFreq: { label: 'Frequency', min: .2, max: 3, step: .01, fmt: v => v.toFixed(2) },
+  rfWaist: { label: 'Waist (channel point)', min: 0, max: 1, step: .01, fmt: pct },
+  blYaw: { label: 'Flower spin', min: -180, max: 180, step: 1, fmt: v => Math.round(v) + '°', emph: true },
+  blPitch: { label: 'Flower tilt', min: -89, max: 89, step: 1, fmt: v => Math.round(v) + '°' },
+  blLength: { label: 'Wave length', min: .4, max: 1.8, step: .01, fmt: v => '×' + v.toFixed(2), emph: true },
+  blChannel: { label: 'Channel', min: .1, max: .9, step: .01, fmt: pct },
+  blStem: { label: 'Stem length', min: 0, max: 1, step: .01, fmt: pct, emph: true },
+  blFlowers: { label: 'Flowers', min: 1, max: 10, step: 1, fmt: String, emph: true },
+  blSize: { label: 'Flower size', min: 0, max: 1.5, step: .01, fmt: pct, emph: true },
+  blFlorets: { label: 'Florets per flower', min: 8, max: 80, step: 1, fmt: String },
+  blShare: { label: 'Dots on flowers', min: .2, max: .85, step: .01, fmt: pct },
+  rfOrder: { label: 'Order', min: 0, max: 1, step: .01, fmt: pct },
+  contrast: { label: 'Contrast', min: .3, max: 4, step: .05, fmt: v => v.toFixed(2) },
+  threshold: { label: 'Threshold', min: 0, max: .99, step: .01, fmt: pct, emph: true },
+  count: { label: 'Cubes', values: steps(10, [10, 100], [100, 200], [200, 2000], [1000, 150000]), fmt: v => v < 10000 ? v.toLocaleString('en') : Math.round(v / 1000) + 'k', emph: true },
+  size: { label: 'Size', values: steps(1, [.5, 50], [10, 200]), fmt: v => v + ' px' },
+  sizeMin: { label: 'Min size', values: steps(.2, [.1, 4], [.5, 40]), fmt: v => v.toLocaleString('en') + ' px' },
+  sizeMax: { label: 'Max size', values: steps(.5, [.5, 50], [10, 200]), fmt: v => v.toLocaleString('en') + ' px' },
+  mod: { label: 'Size by depth or tone', min: 0, max: 1, step: .01, fmt: pct },
+  variation: { label: 'Variation', min: 0, max: 1, step: .01, fmt: pct },
+  grain: { label: 'Tone variation', min: 0, max: .4, step: .01, fmt: pct },
+  soft: { label: 'Edge softness', min: 0, max: 1, step: .01, fmt: pct },
+  rotX: { label: 'Rotation up–down', min: -85, max: 85, step: 1, fmt: v => Math.round(v) + '°' },
+  rotY: { label: 'Rotation left–right', min: -85, max: 85, step: 1, fmt: v => Math.round(v) + '°' },
+  rotZ: { label: 'Rotation in plane', min: -180, max: 180, step: 1, fmt: v => Math.round(v) + '°' },
+  dof: { label: 'Blur', min: 0, max: 1, step: .01, fmt: pct, emph: true },
+  focus: { label: 'Focus: near → far', min: 0, max: 1, step: .01, fmt: pct },
+  focusBand: { label: 'Sharp zone', min: 0, max: 1, step: .01, fmt: pct },
+  radius: { label: 'Radius', min: 30, max: 900, step: 10, fmt: v => v + ' px' },
+  force: { label: 'Force', min: .05, max: 2, step: .01, fmt: pct },
+  drift: { label: 'Drift', min: 0, max: 2, step: .01, fmt: pct },
 };
 for (const [key, d] of Object.entries(SLIDERS)) {
   const host = $('#sl-' + key);
   host.className = 'slider' + (d.emph ? ' emph' : '');
   if (d.values) Object.assign(d, { min: 0, max: d.values.length - 1, step: 1 });
-  host.innerHTML = `<label for="in-${key}">${d.label}</label><output id="out-${key}"></output><input type="range" id="in-${key}" min="${d.min}" max="${d.max}" step="${d.step}" title="Doble clic para restablecer">`;
+  host.innerHTML = `<label for="in-${key}">${d.label}</label><output id="out-${key}"></output><input type="range" id="in-${key}" min="${d.min}" max="${d.max}" step="${d.step}" title="Double-click to reset">`;
   const input = host.querySelector('input');
   input.addEventListener('input', () => { S[key] = d.values ? d.values[+input.value] : +input.value; sync(); });
   input.addEventListener('dblclick', () => { S[key] = DEFAULTS[key]; sync(); });
@@ -1262,13 +1262,13 @@ function sync() {
   if (S.flowStyle !== sync.flowStyle) { if (sync.flowStyle !== undefined) S.vidFps = S.flowStyle === 'smooth' ? (+S.vidFps < 24 ? '60' : S.vidFps) : (S.vidFps === '60' ? '12' : S.vidFps); sync.flowStyle = S.flowStyle; }
   const smoothOn = S.flowStyle === 'smooth' && (S.dir === '1b' || !sheetFlow());
   $('#sl-jitter').hidden = !(S.motion === 'horiz' && S.handJit) || smoothOn; $('#hand-check').hidden = smoothOn; $('#flowstyle-row').hidden = sheetFlow() && S.dir !== '1b';
-  $('#fps-hint').textContent = smoothOn ? 'Cuadros por segundo del video' : 'Dibujos por segundo';
+  $('#fps-hint').textContent = smoothOn ? 'Video frames per second' : 'Drawings per second';
   $('#motion-hint').hidden = S.motion === 'still';
-  $('#motion-hint').textContent = sheetFlow() ? (S.source === 'refract' ? 'Los cubos avanzan de izquierda a derecha: entran por el borde como nube, se encauzan en el foco y salen abiertos por el otro borde, en loop; A mano les suma un saltito en cada dibujo, como stop motion.' : 'Los cubos recorren la ola de izquierda a derecha, entran por un borde del cuadro y salen por el otro, en loop; A mano les suma un saltito en cada dibujo, como stop motion.')
-    : 'Los cubos corren en la dirección elegida por dentro de la forma (lo que generaste, la imagen o lo que dibujaste con el pincel): salen por un extremo y vuelven a entrar por el otro, así la imagen se mantiene, en loop; A mano les suma un saltito en cada dibujo.';
-  if (!$('#motion-export').disabled) $('#motion-export').textContent = S.vidFmt === 'png' ? 'Exportar PNG (.zip)' : 'Exportar video';
+  $('#motion-hint').textContent = sheetFlow() ? (S.source === 'refract' ? 'The cubes move left to right: they come in at the edge as a cloud, funnel at the focus and leave spread out at the other edge, in a loop; By hand adds a little hop on each drawing, like stop motion.' : 'The cubes run along the wave from left to right, entering at one edge of the frame and leaving at the other, in a loop; By hand adds a little hop on each drawing, like stop motion.')
+    : 'The cubes run in the chosen direction inside the shape (what you generated, the image or what you painted with the brush): they leave at one end and come back in at the other, so the image holds, in a loop; By hand adds a little hop on each drawing.';
+  if (!$('#motion-export').disabled) $('#motion-export').textContent = S.vidFmt === 'png' ? 'Export PNG (.zip)' : 'Export video';
   $('#image-controls').hidden = !image; $('#refract-controls').hidden = S.source !== 'refract'; $('#bloom-controls').hidden = S.source !== 'bloom';
-  $('#source-hint').textContent = image ? 'Más cubos en las zonas oscuras, menos en las claras.' : 'Subí, arrastrá o pegá una imagen (se dibuja con su profundidad) o un modelo 3D (gira).';
+  $('#source-hint').textContent = image ? 'More cubes in the dark areas, fewer in the light ones.' : 'Upload, drag or paste an image (drawn with its depth) or a 3D model (it turns).';
   $('#cm-image').hidden = !image;
   $('#sl-mod').hidden = $('#sl-variation').hidden = $('#sl-grain').hidden = mono;
   $('#inks').hidden = S.colorSrc !== 'single'; $('#how-row').hidden = S.colorSrc === 'single'; $('#colorHow').value = S.colorHow; $('#onlypal-row').hidden = S.colorSrc !== 'pal'; $('#pastel-row').hidden = S.colorSrc !== 'image'; $('#palsets').hidden = S.colorSrc === 'image' || S.colorSrc === 'mono'; $('#sl-strokeW').hidden = !S.stroke;
@@ -1327,7 +1327,7 @@ function frameLoop(now) {
   ctx.setTransform(sx * c, 0, 0, sy * c, (panX - v.x) * sx * c, (panY - v.y) * sy * c);
   draw(ctx, S);
   let out = 0, del = 0; for (let i = 0; i < gen.n; i++) { out += gone[i] && !gen.del[i]; del += gen.del[i]; }
-  $('#stats').textContent = `${(gen.n - out - del).toLocaleString('es')} cubos · ${active.size.toLocaleString('es')} en movimiento${out ? ` · ${out.toLocaleString('es')} fuera` : ''} · ${gen.W} × ${gen.H} px`;
+  $('#stats').textContent = `${(gen.n - out - del).toLocaleString('en')} cubes · ${active.size.toLocaleString('en')} moving${out ? ` · ${out.toLocaleString('en')} out` : ''} · ${gen.W} × ${gen.H} px`;
   if (pressing || active.size || reform || animating()) raf = requestAnimationFrame(frameLoop); else last = 0;
 }
 new ResizeObserver(wake).observe(stage);
@@ -1409,7 +1409,7 @@ function setCrop(c, push = true) {
 }
 function cropUI() {
   $('#crop-hud').hidden = !crop;
-  if (crop) $('#crop-label').textContent = `Recorte ×${cropScale().toFixed(1)}`;
+  if (crop) $('#crop-label').textContent = `Crop ×${cropScale().toFixed(1)}`;
   $('#crop-back').hidden = !cropStack.length;
 }
 $('#crop-back').addEventListener('click', () => { crop = cropStack.pop() ?? null; cropUI(); wake(); });
@@ -1461,7 +1461,7 @@ const tools = RetouchTools({
     else if (phase === 'move') { panX = pan0[0] + dx; panY = pan0[1] + dy; clampPan(); wake(); }
   },
   onUndo() { if (!ops.length) return; ops.pop(); rebuild(false); wake(); },
-  onClear() { if (!ops.length) return; ops = []; rebuild(false); wake(); toast('Retoques borrados'); },
+  onClear() { if (!ops.length) return; ops = []; rebuild(false); wake(); toast('Touch-ups cleared'); },
   onView: () => wake(),
 });
 
@@ -1470,11 +1470,11 @@ const tools = RetouchTools({
 const isVideo = f => !!f && (f.type === 'image/gif' || f.type?.startsWith('video/') || /\.(gif|mp4|webm|mov|m4v|ogv)$/i.test(f.name));
 const is3D = f => /\.(obj|fbx|glb|gltf)$/i.test(f?.name || '');
 function openFile(file) {
-  if (is3D(file) || isVideo(file)) { toast(isVideo(file) ? 'Abriendo el video…' : 'Abriendo el modelo…'); return PerceptaHandoff.send('pixel-model/', 'model-file', file); }
-  if (!file || !file.type.startsWith('image/')) return toast('Eso no parece una imagen ni un modelo 3D.');
+  if (is3D(file) || isVideo(file)) { toast(isVideo(file) ? 'Opening the video…' : 'Opening the model…'); return PerceptaHandoff.send('pixel-model/', 'model-file', file); }
+  if (!file || !file.type.startsWith('image/')) return toast('That does not look like an image or a 3D model.');
   const el = new Image(), url = URL.createObjectURL(file);
-  el.onload = () => { URL.revokeObjectURL(url); loadImage(el); S.source = 'image'; sync(); toast('Imagen cargada.'); };
-  el.onerror = () => { URL.revokeObjectURL(url); toast('No se pudo leer la imagen.'); };
+  el.onload = () => { URL.revokeObjectURL(url); loadImage(el); S.source = 'image'; sync(); toast('Image loaded.'); };
+  el.onerror = () => { URL.revokeObjectURL(url); toast('Could not read the image.'); };
   el.src = url;
 }
 $('#upload').addEventListener('click', () => $('#file').click());
@@ -1744,7 +1744,7 @@ const fiAt = t => Math.min(drawings() - 1, Math.floor(t * +S.vidFps));
 $('#motion-play').addEventListener('click', () => {
   if (flowPlaying) flowPausedT = flowTime(); else flowT0 = performance.now() - flowPausedT * 1000;
   flowPlaying = !flowPlaying; shownFi = -1;
-  $('#motion-play').textContent = flowPlaying ? 'Pausa' : 'Reproducir'; $('#motion-play').setAttribute('aria-pressed', flowPlaying);
+  $('#motion-play').textContent = flowPlaying ? 'Pause' : 'Play'; $('#motion-play').setAttribute('aria-pressed', flowPlaying);
   if (!flowPlaying) poseAt(fiAt(flowPausedT));
   wake();
 });
@@ -1778,7 +1778,7 @@ $('#motion-export').addEventListener('click', async () => {
   if (filming || !animMode()) return;
   const png = S.vidFmt === 'png', btn = $('#motion-export'), label = btn.textContent, fps = +S.vidFps, N = drawings(), sc = EXP * +S.expScale;
   const W = gen.W * sc, H = gen.H * sc, v = viewBox(), k = W / v.w;
-  if (!png && (!('VideoEncoder' in window) || !window.Mp4Muxer)) return toast('Este navegador no puede exportar video: probá con Chrome, Edge o Safari, o elegí PNG (.zip).');
+  if (!png && (!('VideoEncoder' in window) || !window.Mp4Muxer)) return toast('This browser cannot export video: try Chrome, Edge or Safari, or choose PNG (.zip).');
   filming = true; btn.disabled = true;
   const keepX = X.slice(), keepY = Y.slice();
   try {
@@ -1795,9 +1795,9 @@ $('#motion-export').addEventListener('click', async () => {
         frameAt(i);
         const b = await new Promise(res => c.toBlob(res, 'image/png')); if (!b) throw new Error('png');
         files.push([`pixel-waves-${String(i + 1).padStart(4, '0')}${sc > 1 ? '@2x' : ''}.png`, new Uint8Array(await b.arrayBuffer())]);
-        btn.textContent = `Renderizando ${i + 1} / ${N}`;
+        btn.textContent = `Rendering ${i + 1} / ${N}`;
       }
-      btn.textContent = 'Armando el .zip…'; await new Promise(r => setTimeout(r, 0));
+      btn.textContent = 'Building the .zip…'; await new Promise(r => setTimeout(r, 0));
       download(`pixel-waves-horizontal${handOn() ? '-a-mano' : ''}-${S.seed}-${fps}fps${sc > 1 ? '@2x' : ''}.zip`, zipStored(files));
     } else {
       let config = null, kind = '';
@@ -1807,7 +1807,7 @@ $('#motion-export').addEventListener('click', async () => {
           const cfg = { codec, width: W, height: H, bitrate: br, bitrateMode: 'constant', latencyMode: 'quality', framerate: fps };
           if ((await VideoEncoder.isConfigSupported(cfg)).supported) { config = cfg; kind = k2; break search; }
         }
-      if (!config) { toast(`Este navegador no codifica MP4 de ${W} × ${H}: probá ×1 o PNG (.zip).`); return; }
+      if (!config) { toast(`This browser cannot encode MP4 at ${W} × ${H}: try ×1 or PNG (.zip).`); return; }
       const muxer = new Mp4Muxer.Muxer({ target: new Mp4Muxer.ArrayBufferTarget(), video: { codec: kind, width: W, height: H, frameRate: fps }, fastStart: 'in-memory' });
       let failed = null;
       const tag = meta => meta?.decoderConfig ? { ...meta, decoderConfig: { ...meta.decoderConfig, colorSpace: { matrix: 'bt709', fullRange: false, ...meta.decoderConfig.colorSpace, primaries: 'bt709', transfer: 'iec61966-2-1' } } } : meta;
@@ -1818,7 +1818,7 @@ $('#motion-export').addEventListener('click', async () => {
         frameAt(i);
         const f = new VideoFrame(c, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) });
         enc.encode(f, { keyFrame: i % fps === 0 }); f.close();
-        btn.textContent = `Renderizando ${i + 1} / ${N}`;
+        btn.textContent = `Rendering ${i + 1} / ${N}`;
         while (enc.encodeQueueSize > 4) await new Promise(r => setTimeout(r, 5));
         await new Promise(r => setTimeout(r, 0));
       }
@@ -1827,7 +1827,7 @@ $('#motion-export').addEventListener('click', async () => {
       muxer.finalize();
       download(`pixel-waves-horizontal${handOn() ? '-a-mano' : ''}-${S.seed}-${fps}fps${sc > 1 ? '@2x' : ''}.mp4`, new Blob([muxer.target.buffer], { type: 'video/mp4' }));
     }
-  } catch (err) { console.error(err); toast(png ? 'No se pudo exportar la secuencia.' : 'No se pudo exportar el video.'); }
+  } catch (err) { console.error(err); toast(png ? 'Could not export the sequence.' : 'Could not export the video.'); }
   finally { X = keepX; Y = keepY; filming = false; btn.disabled = false; btn.textContent = label; flowT0 = performance.now(); shownFi = -1; wake(); }
 });
 
@@ -1837,7 +1837,7 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = fal
 function download(name, blob) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  toast(name + ' descargado');
+  toast(name + ' downloaded');
 }
 $('#png').addEventListener('click', () => {
   const c = document.createElement('canvas'); c.width = gen.W * EXP; c.height = gen.H * EXP;
@@ -1845,7 +1845,7 @@ $('#png').addEventListener('click', () => {
   const v = viewBox(), k = gen.W * EXP / v.w;
   ctx.setTransform(k, 0, 0, k, (panX - v.x) * k, (panY - v.y) * k);
   draw(ctx, S);
-  c.toBlob(b => b ? download(`pixel-${S.seed}.png`, b) : toast('No se pudo generar el PNG.'), 'image/png');
+  c.toBlob(b => b ? download(`pixel-${S.seed}.png`, b) : toast('Could not create the PNG.'), 'image/png');
 });
 // PNG: the pixels alone (transparent around); JPG: on the background
 $('#jpg').addEventListener('click', () => {
@@ -1854,7 +1854,7 @@ $('#jpg').addEventListener('click', () => {
   const v = viewBox(), k = gen.W * EXP / v.w;
   ctx.setTransform(k, 0, 0, k, (panX - v.x) * k, (panY - v.y) * k);
   draw(ctx, S);
-  c.toBlob(b => b ? download(`pixel-${S.seed}.jpg`, b) : toast('No se pudo generar el JPG.'), 'image/jpeg', .95);
+  c.toBlob(b => b ? download(`pixel-${S.seed}.jpg`, b) : toast('Could not create the JPG.'), 'image/jpeg', .95);
 });
 $('#svg').addEventListener('click', () => download(`pixel-${S.seed}.svg`, new Blob([toSvg(S)], { type: 'image/svg+xml' })));
 
@@ -1866,11 +1866,11 @@ $('#blend-swap').addEventListener('click', () => { [S.blendA, S.blendB] = [S.ble
 $('#blend-reset').addEventListener('click', () => { S.blendA = DEFAULTS.blendA.slice(); S.blendB = DEFAULTS.blendB.slice(); sync(); });
 
 // The mode bar (top middle): the circles' Caos and Pasaje (they scatter on the Caos side, fall into place on the Orden side).
-const modeBar = PerceptaModeBar(stage, `  <label class="pm-chaos" id="pm-1b" title="Desorden de los círculos, sin perder la forma ni superponerse">Caos <input type="range" id="pm-chaos" min="0" max="1" step="0.01" aria-label="Caos"><output id="pm-chaos-out"></output></label>`);
+const modeBar = PerceptaModeBar(stage, `  <label class="pm-chaos" id="pm-1b" title="Disorder of the circles, without losing the shape or overlapping">Chaos <input type="range" id="pm-chaos" min="0" max="1" step="0.01" aria-label="Chaos"><output id="pm-chaos-out"></output></label>`);
 const ordOf = () => S.blend ? 'blend' : S.snap ? 'grid' : 'chaos';
 modeBar.querySelector('#pm-chaos').addEventListener('input', e => { S.chaos = +e.target.value; sync(); });
 // Pasaje beside Caos (the circles scatter on the Caos side and fall into their places on the Orden side)
-modeBar.querySelector('#pm-1b').insertAdjacentHTML('afterend', '<label class="pm-sq" id="pm-pas1b" title="Pasaje: los círculos se dispersan del lado de Caos y caen en su lugar del lado de Orden, siguiendo la profundidad"><input type="checkbox" id="pm-blend1b"> Pasaje</label>');
+modeBar.querySelector('#pm-1b').insertAdjacentHTML('afterend', '<label class="pm-sq" id="pm-pas1b" title="Blend: the circles scatter on the Chaos side and fall into place on the Order side, following the depth"><input type="checkbox" id="pm-blend1b"> Blend</label>');
 modeBar.querySelector('#pm-blend1b').addEventListener('change', e => { S.blend = e.target.checked; S.snap = false; if (S.blend && S.chaos < .25) S.chaos = .7; sync(); });
 function syncModeBar() {
   const ch = modeBar.querySelector('#pm-chaos'); if (+ch.value !== S.chaos) ch.value = S.chaos; ch.style.setProperty('--p', S.chaos * 100 + '%');
@@ -1888,7 +1888,7 @@ window.PixelImage = {
   hasImage: () => !!img,
   relief: async o => { for (let i = 0; !img && i < 200; i++) await new Promise(r => setTimeout(r, 50)); if (!img) return null; const me = img, id = imgId; if (!o?.flat) await ensureDepth(); // (Plana needs no depth: none worked out, the model not even downloaded)
  return { id, gw: me.gw, gh: me.gh, lum: me.lum, rgb: me.rgb, alpha: me.alpha, depth: me.depth, ar: me.ar }; },
-  load: file => new Promise((ok, no) => { const el = new Image(), url = URL.createObjectURL(file); el.onload = () => { URL.revokeObjectURL(url); loadImage(el); S.source = 'image'; sync(); ok(); }; el.onerror = () => { URL.revokeObjectURL(url); no(new Error('imagen')); }; el.src = url; }),
+  load: file => new Promise((ok, no) => { const el = new Image(), url = URL.createObjectURL(file); el.onload = () => { URL.revokeObjectURL(url); loadImage(el); S.source = 'image'; sync(); ok(); }; el.onerror = () => { URL.revokeObjectURL(url); no(new Error('Could not read the image.')); }; el.src = url; }),
 };
 // The picture Pixel opens with (a building, from below), until another is given.
 { const el = new Image(); el.onload = () => { if (img) return; loadImage(el); img.preDepth = 'default-depth.png'; S.source = 'image'; sync(); }; el.src = 'default.jpg'; }
