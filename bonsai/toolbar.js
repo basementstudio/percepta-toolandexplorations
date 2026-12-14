@@ -35,7 +35,7 @@
 
   const nav = document.createElement('nav');
   nav.className = 'toolbar';
-  nav.setAttribute('aria-label', 'Exploraciones');
+  nav.setAttribute('aria-label', 'Explorations');
   const link = path => new URL(path, root).href + (isFile ? 'index.html' : '');
   const isHere = path => norm(new URL(path, root).pathname) === here;
   // A group (Descartes) is the current tab on its own page and on each of its children's pages,
@@ -58,7 +58,7 @@
     { name: 'Percepta', colors: ['#E4DEFC', '#A8A5EC', '#A0C2FF'] },
   ];
   window.PERCEPTA_PALETTES = PALETTES;
-  window.PERCEPTA_BACKGROUNDS = [['#F6F6F6', 'Blanco'], ['#272727', 'Negro']];
+  window.PERCEPTA_BACKGROUNDS = [['#F6F6F6', 'White'], ['#272727', 'Black']];
   style.textContent += `
 .pal-sets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .pal-sets button { display: flex; height: 22px; padding: 0; border: 0; border-radius: 5px; overflow: hidden; cursor: pointer; box-shadow: 0 0 0 1px var(--line); background: none; }
@@ -105,13 +105,13 @@
         const pal = palette(), k = pal.join();
         if (k !== keyP) {
           keyP = k;
-          select.innerHTML = [[WHITE, 'Blanco · ' + WHITE], [INK, 'Negro · ' + INK], ...pal.map(c => [c, c])].map(([h, n]) => `<option value="${h}">${n}</option>`).join('');
+          select.innerHTML = [[WHITE, 'White · ' + WHITE], [INK, 'Black · ' + INK], ...pal.map(c => [c, c])].map(([h, n]) => `<option value="${h}">${n}</option>`).join('');
           if (![WHITE, INK, ...pal].some(c => same(c, get()))) { set(WHITE); return; }
         }
         const bg = get(); select.value = [...select.options].find(o => same(o.value, bg))?.value ?? WHITE; chip.style.background = bg;
         const onPal = !same(bg, WHITE) && !same(bg, INK);
         flipBtn.hidden = !onPal;
-        if (onPal) { const c = this.pick(bg, flipped); flipBtn.querySelector('i').style.background = c; flipBtn.title = `Los píxeles del color del fondo van en ${same(c, WHITE) ? 'blanco' : 'negro'}: clic para cambiar`; }
+        if (onPal) { const c = this.pick(bg, flipped); flipBtn.querySelector('i').style.background = c; flipBtn.title = `Pixels the color of the background go ${same(c, WHITE) ? 'white' : 'black'}: click to switch`; }
       };
       return update;
     },
@@ -121,8 +121,8 @@
 .bg-flip i { width: 14px; height: 14px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .25); display: block; }
 `;
   window.palettePicker = (host, get, set) => {
-    host.classList.add('pal-sets'); host.setAttribute('aria-label', 'Paletas');
-    host.innerHTML = PALETTES.map((p, i) => `<button data-set="${i}" title="${p.name}" aria-label="Paleta ${p.name}">${p.colors.map(c => `<i style="background:${c}"></i>`).join('')}</button>`).join('');
+    host.classList.add('pal-sets'); host.setAttribute('aria-label', 'Palettes');
+    host.innerHTML = PALETTES.map((p, i) => `<button data-set="${i}" title="${p.name}" aria-label="Palette ${p.name}">${p.colors.map(c => `<i style="background:${c}"></i>`).join('')}</button>`).join('');
     host.addEventListener('click', e => { const b = e.target.closest('[data-set]'); if (b) set(PALETTES[+b.dataset.set].colors.slice()); });
     const mark = () => { const cur = get().join().toLowerCase(); host.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', PALETTES[+b.dataset.set].colors.join().toLowerCase() === cur)); };
     if (PALETTES.length < 2) host.hidden = true; // one palette: nothing to choose
@@ -234,7 +234,7 @@
       document.head.appendChild(st);
     }
     const el = document.createElement('div'); el.className = 'pbh';
-    el.innerHTML = '<svg aria-hidden="true"><line stroke="#3d7bff" stroke-width="1.5" stroke-dasharray="5 4"/></svg><div class="h a" title="Desde acá empieza el orden (antes, todo caos). Shift: ángulos de 15°"></div><div class="h m" title="Mover el pasaje (Shift: en un eje)"></div><div class="h b" title="Desde acá todo ordenado. Shift: ángulos de 15°"></div><span class="lab la">Caos</span><span class="lab lb">Orden</span>';
+    el.innerHTML = '<svg aria-hidden="true"><line stroke="#3d7bff" stroke-width="1.5" stroke-dasharray="5 4"/></svg><div class="h a" title="Order starts here (before it, all chaos). Shift: 15° angles"></div><div class="h m" title="Move the passage (Shift: one axis)"></div><div class="h b" title="All ordered from here on. Shift: 15° angles"></div><span class="lab la">Chaos</span><span class="lab lb">Order</span>';
     o.frame.appendChild(el);
     const [ha, hm, hb] = el.querySelectorAll('.h'), line = el.querySelector('line'), la = el.querySelector('.la'), lb = el.querySelector('.lb');
     const view = () => o.view ? o.view() : { x: 0, y: 0, w: 1, h: 1 };
@@ -300,9 +300,9 @@
 @media (max-width: 767px) { .pdir { top: auto; bottom: 14px; transform: none; flex-direction: row; } }`;
       document.head.appendChild(st);
     }
-    const el = document.createElement('div'); el.className = 'pdir'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Dirección');
-    el.innerHTML = `<button type="button" data-dir="1a" title="Dirección 1A: píxeles cuadrados del mismo tamaño, que se superponen y se juntan según la luz"><i></i><b>1A</b><small>${o.labelA || 'Cuadrados'}</small></button>` +
-      `<button type="button" data-dir="1b" title="Dirección 1B: píxeles redondos que nunca se superponen, ubicados según la profundidad o la forma"><i></i><b>1B</b><small>${o.labelB || 'Círculos'}</small></button>`;
+    const el = document.createElement('div'); el.className = 'pdir'; el.setAttribute('role', 'group'); el.setAttribute('aria-label', 'Direction');
+    el.innerHTML = `<button type="button" data-dir="1a" title="Direction 1A: square pixels of one size, overlapping and gathering by the light"><i></i><b>1A</b><small>${o.labelA || 'Squares'}</small></button>` +
+      `<button type="button" data-dir="1b" title="Direction 1B: round pixels that never overlap, placed by the depth or the shape"><i></i><b>1B</b><small>${o.labelB || 'Circles'}</small></button>`;
     document.body.appendChild(el);
     const key = 'percepta-dir:' + location.pathname, mark = () => el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.dir === o.get()));
     el.addEventListener('click', e => { const b = e.target.closest('[data-dir]'); if (!b) return; o.set(b.dataset.dir); try { localStorage.setItem(key, b.dataset.dir); } catch {} mark(); });
@@ -332,8 +332,8 @@
 .ptl .tm { flex: none; min-width: 84px; text-align: right; font: 12px var(--mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; color: var(--text, #1a1714); }`;
       document.head.appendChild(st);
     }
-    const bar = document.createElement('div'); bar.className = 'ptl'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Línea de tiempo');
-    bar.innerHTML = '<button type="button" class="pp" aria-label="Reproducir"></button><div class="trk" role="slider" tabindex="0" aria-label="Tiempo"><div class="fill"></div><div class="knob"></div></div><span class="tm"></span>';
+    const bar = document.createElement('div'); bar.className = 'ptl'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Timeline');
+    bar.innerHTML = '<button type="button" class="pp" aria-label="Play"></button><div class="trk" role="slider" tabindex="0" aria-label="Time"><div class="fill"></div><div class="knob"></div></div><span class="tm"></span>';
     o.frame.appendChild(bar);
     const pp = bar.querySelector('.pp'), trk = bar.querySelector('.trk'), fill = bar.querySelector('.fill'), knob = bar.querySelector('.knob'), tm = bar.querySelector('.tm');
     const PLAY = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg>';
@@ -359,7 +359,7 @@
       fill.style.width = f + '%'; knob.style.left = f + '%';
       tm.textContent = `${t.toFixed(1)} / ${d.toFixed(1)} s`;
       trk.classList.toggle('ro', !o.seek); trk.setAttribute('aria-valuenow', t.toFixed(2)); trk.setAttribute('aria-valuemax', d.toFixed(2));
-      if (shownPlay !== playing) { shownPlay = playing; pp.innerHTML = playing ? PAUSE : PLAY; pp.setAttribute('aria-label', playing ? 'Pausa' : 'Reproducir'); pp.title = playing ? 'Pausa' : 'Reproducir'; }
+      if (shownPlay !== playing) { shownPlay = playing; pp.innerHTML = playing ? PAUSE : PLAY; pp.setAttribute('aria-label', playing ? 'Pause' : 'Play'); pp.title = playing ? 'Pause' : 'Play'; }
     }
     (function tick() { paint(); requestAnimationFrame(tick); })();
     return { paint };
@@ -381,8 +381,8 @@
     const group = el => {
       const sec = el.closest('section'), h = sec && sec.querySelector('h2');
       if (h) return h.textContent.trim();
-      if (el.closest('.tt, .anim, [role=toolbar]')) return 'Animación';
-      if (el.closest('footer')) return 'Exportar';
+      if (el.closest('.tt, .anim, [role=toolbar]')) return 'Animation';
+      if (el.closest('footer')) return 'Export';
       return 'General';
     };
     const add = (el, label, def, link) => {
@@ -411,7 +411,7 @@
       if (btns.length < 2) continue;
       const opts = btns.map(b => ({ value: b.dataset.v ?? b.dataset.preset, label: (b.textContent.trim() || b.title || b.dataset.v) + (b.title && b.textContent.trim().length <= 2 ? ` (${b.title})` : '') }));
       const cur = () => (btns.find(b => b.getAttribute('aria-pressed') === 'true') || btns[0]);
-      add(seg, seg.getAttribute('aria-label') || seg.dataset.key || 'Opción', { type: 'select', options: opts, default: cur().dataset.v ?? cur().dataset.preset },
+      add(seg, seg.getAttribute('aria-label') || seg.dataset.key || 'Option', { type: 'select', options: opts, default: cur().dataset.v ?? cur().dataset.preset },
         { kind: 'seg', el: seg, get: () => cur().dataset.v ?? cur().dataset.preset, set: v => btns.find(b => (b.dataset.v ?? b.dataset.preset) === v)?.click() });
     }
     if (!links.length) return;

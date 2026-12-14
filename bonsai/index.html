@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -140,16 +140,16 @@ footer { border-top: 1px solid var(--line); padding: 16px; display: flex; flex-d
 <script src="../vendor/mp4-muxer.js"></script>
 <div class="app">
   <main id="stage">
-    <div class="frame" id="frame"><canvas id="cv" role="img" aria-label="Un modelo 3D dibujado con píxeles"></canvas></div>
-    <div class="drop" id="drop" hidden>Soltá el modelo (.obj, .fbx, .glb, .gltf)</div>
+    <div class="frame" id="frame"><canvas id="cv" role="img" aria-label="A 3D model drawn with pixels"></canvas></div>
+    <div class="drop" id="drop" hidden>Drop the model (.obj, .fbx, .glb, .gltf)</div>
     <div class="hud" id="stats">—</div>
-    <div class="crop-hud" id="crop-hud"><button id="crop-tool" aria-pressed="false" title="Recortar (C): arrastrá un recuadro sobre el modelo, o clic para acercar ×2. Las flechas lo desplazan">Recortar</button><b id="crop-label" hidden>Recorte</b><button id="crop-back" hidden title="Vuelve al recorte anterior">Vista anterior</button><button id="crop-clear" hidden title="Muestra el cuadro entero">Quitar recorte</button></div>
-    <div class="send" hidden role="group" aria-label="Enviar a otra tool"><button class="btn primary" id="to-waves" title="Renderiza la vista actual (luz, sombras y profundidad) y la abre en Pixel Waves como imagen">Enviar a Pixel Waves</button><button class="btn primary" id="to-depth" title="Lleva el modelo tal cual está a Pixel Depth, sobre su plano">Enviar a Pixel Depth</button></div>
-    <div class="tt" role="toolbar" aria-label="Animación">
-      <div class="seg" data-key="anim" aria-label="Animación">
-        <button data-v="none">Quieta</button><button data-v="boil">A mano</button><button data-v="float">Flotar</button><button data-v="hover">Hover</button><button data-v="reveal">Reveal</button><button data-v="enter">Entrada</button><button data-v="paint" title="Mantené apretado sobre el lienzo: los píxeles salen del cursor y van a su lugar">Interactivo</button>
+    <div class="crop-hud" id="crop-hud"><button id="crop-tool" aria-pressed="false" title="Crop (C): drag a box over the model, or click to zoom in ×2. The arrow keys pan it">Crop</button><b id="crop-label" hidden>Crop</b><button id="crop-back" hidden title="Back to the previous crop">Previous view</button><button id="crop-clear" hidden title="Shows the whole frame">Remove crop</button></div>
+    <div class="send" hidden role="group" aria-label="Send to another tool"><button class="btn primary" id="to-waves" title="Renders the current view (light, shadows and depth) and opens it in Pixel Waves as an image">Send to Pixel Waves</button><button class="btn primary" id="to-depth" title="Takes the model as it is to Pixel Depth, on its plane">Send to Pixel Depth</button></div>
+    <div class="tt" role="toolbar" aria-label="Animation">
+      <div class="seg" data-key="anim" aria-label="Animation">
+        <button data-v="none">Still</button><button data-v="boil">By hand</button><button data-v="float">Float</button><button data-v="hover">Hover</button><button data-v="reveal">Reveal</button><button data-v="enter">Entrance</button><button data-v="paint" title="Hold down on the canvas: the pixels leave the cursor and fly to their place">Interactive</button>
       </div>
-      <button class="tt-play" id="turn" aria-pressed="false" title="Turntable: una vuelta entera, sola o junto a la animación elegida">
+      <button class="tt-play" id="turn" aria-pressed="false" title="Turntable: one full turn, alone or together with the chosen animation">
         <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M13.5 8A5.5 5.5 0 1 1 11.6 3.8"/><path d="M13.5 2.5v3h-3"/></svg>
         Turntable
       </button>
@@ -162,64 +162,64 @@ footer { border-top: 1px solid var(--line); padding: 16px; display: flex; flex-d
       <div id="sl-floatScale" data-for="float"></div>
       <div id="sl-hoverRadius" data-for="hover"></div>
       <div id="sl-hoverForce" data-for="hover"></div>
-      <div class="seg" data-key="revDir" aria-label="Dirección del reveal" data-for="reveal">
-        <button data-v="up" title="De abajo hacia arriba">↑</button><button data-v="down" title="De arriba hacia abajo">↓</button><button data-v="ltr" title="De izquierda a derecha">→</button><button data-v="rtl" title="De derecha a izquierda">←</button><button data-v="center" title="Desde el centro hacia afuera">Centro</button><button data-v="random" title="Al azar, por todo el modelo">Azar</button>
+      <div class="seg" data-key="revDir" aria-label="Reveal direction" data-for="reveal">
+        <button data-v="up" title="Bottom to top">↑</button><button data-v="down" title="Top to bottom">↓</button><button data-v="ltr" title="Left to right">→</button><button data-v="rtl" title="Right to left">←</button><button data-v="center" title="From the center outwards">Center</button><button data-v="random" title="At random, all over the model">Random</button>
       </div>
       <div id="sl-revOrg" data-for="reveal"></div>
       <div id="sl-revSoft" data-for="reveal"></div>
-      <label class="tt-check" data-for="reveal" title="Cada píxel crece de 0 a 100% al aparecer; apagado, aparece de golpe"><input type="checkbox" data-check="revScale"> Crecen de 0 a 100%</label>
-      <div class="seg" data-key="entDir" aria-label="Desde dónde entran" data-for="enter">
-        <button data-v="top" title="Desde arriba">↓</button><button data-v="left" title="Desde la izquierda">→</button><button data-v="bottom" title="Desde abajo">↑</button><button data-v="right" title="Desde la derecha">←</button>
+      <label class="tt-check" data-for="reveal" title="Each pixel grows from 0 to 100% as it appears; off, it pops in at once"><input type="checkbox" data-check="revScale"> Grow from 0 to 100%</label>
+      <div class="seg" data-key="entDir" aria-label="Where they enter from" data-for="enter">
+        <button data-v="top" title="From the top">↓</button><button data-v="left" title="From the left">→</button><button data-v="bottom" title="From the bottom">↑</button><button data-v="right" title="From the right">←</button>
       </div>
       <div id="sl-entSpread" data-for="enter"></div>
       <div id="sl-entStagger" data-for="enter"></div>
-      <label class="tt-check" data-for="enter" title="El modelo se forma y los píxeles siguen entrando por un lado mientras otros tantos se van por el opuesto, en loop"><input type="checkbox" data-check="entInf"> Infinito</label>
+      <label class="tt-check" data-for="enter" title="The model forms and pixels keep entering from one side while as many leave from the opposite one, in a loop"><input type="checkbox" data-check="entInf"> Infinite</label>
       <div id="sl-entStay" data-for="enter"></div>
       <div id="sl-paintRate" data-for="paint"></div>
       <div id="sl-paintDur" data-for="paint"></div>
-      <label class="tt-check" data-for="paint" title="Cada píxel cae en un lugar al azar del modelo, no en el más cercano al cursor"><input type="checkbox" data-check="paintRand"> Lugar al azar</label>
-      <button class="tt-play" id="paint-reset" data-for="paint" title="Vacía el lienzo para pintar de nuevo">Reiniciar</button>
-      <button class="tt-play" id="paint-all" data-for="paint" title="Completa el modelo desde el cursor (o el centro)">Completar</button>
-      <div class="seg" data-key="ease" aria-label="Curva de movimiento" data-for="reveal enter paint">
-        <button data-v="lin" title="Lineal">Lineal</button><button data-v="in" title="Arranca lento y acelera">Acelera</button><button data-v="out" title="Arranca rápido y frena">Frena</button><button data-v="inOut" title="Lento, rápido, lento">Suave</button><button data-v="back" title="Se pasa un poco y vuelve">Rebote</button>
+      <label class="tt-check" data-for="paint" title="Each pixel lands on a random spot of the model, not the one nearest the cursor"><input type="checkbox" data-check="paintRand"> Random spot</label>
+      <button class="tt-play" id="paint-reset" data-for="paint" title="Clears the canvas to paint again">Reset</button>
+      <button class="tt-play" id="paint-all" data-for="paint" title="Completes the model from the cursor (or the center)">Complete</button>
+      <div class="seg" data-key="ease" aria-label="Motion curve" data-for="reveal enter paint">
+        <button data-v="lin" title="Linear">Linear</button><button data-v="in" title="Starts slow and speeds up">Ease in</button><button data-v="out" title="Starts fast and slows down">Ease out</button><button data-v="inOut" title="Slow, fast, slow">Smooth</button><button data-v="back" title="Overshoots a little and comes back">Bounce</button>
       </div>
       <div id="sl-revHold" data-for="reveal enter"></div>
-      <div class="seg" data-key="ttDir" aria-label="Sentido" data-for="turn">
-        <button data-v="1" title="A la derecha" aria-label="A la derecha">→</button><button data-v="-1" title="A la izquierda" aria-label="A la izquierda">←</button>
+      <div class="seg" data-key="ttDir" aria-label="Turn direction" data-for="turn">
+        <button data-v="1" title="Clockwise" aria-label="Clockwise">→</button><button data-v="-1" title="Counterclockwise" aria-label="Counterclockwise">←</button>
       </div>
-      <label class="tt-check" data-for="turn" title="Los píxeles quedan pegados al modelo y giran con él; apagado, cada cuadro se dibuja de nuevo"><input type="checkbox" data-check="ttFixed"> Píxeles fijos</label>
+      <label class="tt-check" data-for="turn" title="The pixels stick to the model and turn with it; off, each frame is drawn anew"><input type="checkbox" data-check="ttFixed"> Fixed pixels</label>
       <div id="sl-ttDur" data-for="boil float hover turn reveal enter"></div>
       <i class="tt-sep" data-for="boil float hover turn reveal enter paint"></i>
-      <div class="seg" data-key="ttFps" aria-label="Cuadros por segundo del video" data-for="boil float hover turn reveal enter paint">
+      <div class="seg" data-key="ttFps" aria-label="Video frames per second" data-for="boil float hover turn reveal enter paint">
         <button data-v="8">8</button><button data-v="9">9</button><button data-v="12">12</button><button data-v="15">15</button><button data-v="24">24</button><button data-v="30">30</button><button data-v="60">60</button>
       </div>
-      <div class="seg" data-key="vidFmt" aria-label="Formato del video" data-for="boil float hover turn reveal enter paint">
-        <button data-v="mp4" title="MP4 4K, a calidad máxima">MP4</button><button data-v="png" title="Secuencia de imágenes: cada cuadro como PNG, sin pérdida, en un .zip (pesa mucho más)">Secuencia PNG (.zip)</button>
+      <div class="seg" data-key="vidFmt" aria-label="Video format" data-for="boil float hover turn reveal enter paint">
+        <button data-v="mp4" title="MP4 4K, at maximum quality">MP4</button><button data-v="png" title="Image sequence: each frame as a lossless PNG, in a .zip (much bigger)">PNG sequence (.zip)</button>
       </div>
-      <button class="btn primary" id="video" data-for="boil float hover turn reveal enter paint" title="MP4 4K en loop, recortado al modelo, con el fondo (MP4 no tiene transparencia)">Exportar video</button>
+      <button class="btn primary" id="video" data-for="boil float hover turn reveal enter paint" title="Looping 4K MP4, cropped to the model, with the background (MP4 has no transparency)">Export video</button>
     </div>
   </main>
 
   <aside>
     <div class="controls">
       <section>
-        <h2>Modelo</h2>
-        <div class="presets" id="presets" aria-label="Modelos"></div>
+        <h2>Model</h2>
+        <div class="presets" id="presets" aria-label="Models"></div>
         <div id="bonsai-controls">
           <div id="sl-bzFlowers"></div>
-          <p class="hint" id="bonsai-hint">Cada semilla (R) arma otro bonsái. Sus colores (tronco, hojas y flores) se ven con Color → Original.</p>
+          <p class="hint" id="bonsai-hint">Each seed (R) builds another bonsai. Its colors (trunk, leaves and flowers) show with Color → Original.</p>
         </div>
         <div id="block-controls">
-          <div class="seg" data-key="mzCount" aria-label="Cantidad de manzanas"><button data-v="1">1</button><button data-v="2">2</button><button data-v="4">4</button><button data-v="6">6</button><button data-v="8">8</button></div>
+          <div class="seg" data-key="mzCount" aria-label="Number of blocks"><button data-v="1">1</button><button data-v="2">2</button><button data-v="4">4</button><button data-v="6">6</button><button data-v="8">8</button></div>
           <div id="sl-mzHeight"></div>
-          <p class="hint">Cada semilla (R) arma otras manzanas.</p>
+          <p class="hint">Each seed (R) builds other blocks.</p>
         </div>
         <div id="shape-controls">
-          <div class="seg" data-key="shape" aria-label="Forma"><button data-v="cube">Cubo</button><button data-v="sphere">Esfera</button><button data-v="ico">Icosfera</button><button data-v="cyl">Cilindro</button><button data-v="cone">Cono</button><button data-v="pyramid">Pirámide</button><button data-v="tetra">Tetraedro</button><button data-v="torus">Toro</button><button data-v="disc">Círculo</button><button data-v="wave">Ola</button></div>
+          <div class="seg" data-key="shape" aria-label="Shape"><button data-v="cube">Cube</button><button data-v="sphere">Sphere</button><button data-v="ico">Icosphere</button><button data-v="cyl">Cylinder</button><button data-v="cone">Cone</button><button data-v="pyramid">Pyramid</button><button data-v="tetra">Tetrahedron</button><button data-v="torus">Torus</button><button data-v="disc">Circle</button><button data-v="wave">Wave</button></div>
         </div>
         <div id="building-controls">
-          <div class="seg" data-key="bKind" aria-label="Tipo de edificio">
-            <button data-v="auto" title="Según la semilla">Al azar</button><button data-v="setback">Escalonado</button><button data-v="cyl">Cilindro</button><button data-v="taper">Afinado</button><button data-v="twist">Torcido</button>
+          <div class="seg" data-key="bKind" aria-label="Building type">
+            <button data-v="auto" title="Depends on the seed">Random</button><button data-v="setback">Setback</button><button data-v="cyl">Cylinder</button><button data-v="taper">Tapered</button><button data-v="twist">Twisted</button>
           </div>
           <div id="sl-bH"></div>
           <div id="sl-bW"></div>
@@ -230,9 +230,9 @@ footer { border-top: 1px solid var(--line); padding: 16px; display: flex; flex-d
           <div id="sl-bTwist"></div>
           <div id="sl-bFins"></div>
           <div id="sl-bSlab"></div>
-          <label class="check"><input type="checkbox" data-check="bCrown"> Coronamiento y aguja</label>
+          <label class="check"><input type="checkbox" data-check="bCrown"> Crown and spire</label>
         </div>
-        <button class="btn" id="upload">Subir .obj, .fbx, .glb o .gltf</button>
+        <button class="btn" id="upload">Upload .obj, .fbx, .glb or .gltf</button>
         <input type="file" id="file" accept=".obj,.fbx,.glb,.gltf" hidden>
         <div id="sl-yaw"></div>
         <div id="sl-pitch"></div>
@@ -240,7 +240,7 @@ footer { border-top: 1px solid var(--line); padding: 16px; display: flex; flex-d
       </section>
 
       <section>
-        <h2>Luz</h2>
+        <h2>Light</h2>
         <div id="sl-lightAz"></div>
         <div id="sl-lightEl"></div>
         <div id="sl-ambient"></div>
@@ -248,29 +248,29 @@ footer { border-top: 1px solid var(--line); padding: 16px; display: flex; flex-d
       </section>
 
       <section>
-        <h2>Píxeles</h2>
+        <h2>Pixels</h2>
         <div id="sl-count"></div>
         <div id="sl-size"></div>
         <div id="sl-contrast"></div>
         <div id="sl-threshold"></div>
         <div id="sl-edge"></div>
         <div id="sl-jitter"></div>
-        <label class="check" id="lines-row" title="En vez de salpicados, los píxeles corren en líneas horizontales que siguen la forma del modelo: más juntos donde es oscuro (frecuencia modulada)"><input type="checkbox" data-check="lines"> Líneas horizontales (frecuencia modulada)</label>
+        <label class="check" id="lines-row" title="Instead of scattered, the pixels run in horizontal lines that follow the model's shape: closer together where it is dark (frequency modulated)"><input type="checkbox" data-check="lines"> Horizontal lines (FM)</label>
         <div id="sl-lineGap"></div>
         <div id="sl-lineDot"></div>
         <div id="sl-lineFollow"></div>
-        <label class="check" id="lineAM-row" title="Los píxeles quedan parejos sobre la línea y se achican con la luz hasta desaparecer"><input type="checkbox" data-check="lineAM"> Modular el tamaño con la luz</label>
-        <label class="check" id="snap-row" title="Los píxeles se ubican en una grilla de su tamaño, uno por celda: uno al lado del otro, sin encimarse"><input type="checkbox" data-check="snap"> Engrillar (uno al lado del otro, sin encimarse)</label>
+        <label class="check" id="lineAM-row" title="The pixels stay evenly spaced on the line and shrink with the light until they vanish"><input type="checkbox" data-check="lineAM"> Size by light</label>
+        <label class="check" id="snap-row" title="The pixels sit on a grid of their size, one per cell: side by side, never overlapping"><input type="checkbox" data-check="snap"> Snap to grid</label>
         <div id="sl-cell"></div>
         <div id="sl-cellGap"></div>
         <div id="blend-controls">
-<p class="hint">Arrastrá los manejadores sobre el lienzo: <b>Caos</b> marca dónde empieza el orden y <b>Orden</b> dónde se completa; el punto del medio mueve los dos. Con Shift, la línea va en ángulos de 15°.</p>
-          <div class="btns"><button class="btn" id="blend-swap" type="button">Invertir</button><button class="btn" id="blend-reset" type="button">Restablecer</button></div>
+<p class="hint">Drag the handles on the canvas: <b>Chaos</b> marks where the order starts and <b>Order</b> where it is complete; the middle point moves both. With Shift, the line snaps to 15° angles.</p>
+          <div class="btns"><button class="btn" id="blend-swap" type="button">Invert</button><button class="btn" id="blend-reset" type="button">Reset</button></div>
         </div>
         <div class="row">
-          <span>Semilla</span>
-          <input class="text" id="seed" inputmode="numeric" aria-label="Semilla">
-          <button class="btn icon" id="reseed" title="Nueva semilla (R)" aria-label="Nueva semilla">
+          <span>Seed</span>
+          <input class="text" id="seed" inputmode="numeric" aria-label="Seed">
+          <button class="btn icon" id="reseed" title="New seed (R)" aria-label="New seed">
             <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M13.5 8A5.5 5.5 0 1 1 11.6 3.8"/><path d="M13.5 2.5v3h-3"/></svg>
           </button>
         </div>
@@ -279,40 +279,40 @@ footer { border-top: 1px solid var(--line); padding: 16px; display: flex; flex-d
       <section>
         <h2>Color</h2>
         <div class="seg" data-key="colorSrc" aria-label="Color">
-          <button data-v="ink">Un color</button><button data-v="pal" title="Los 3 colores de la paleta, más el negro o el blanco opuesto al fondo">Paleta</button><button data-v="orig" title="El color original del modelo (sus materiales), uno por partícula">Original</button>
+          <button data-v="ink">One color</button><button data-v="pal" title="The palette's 3 colors, plus the black or white opposite the background">Palette</button><button data-v="orig" title="The model's original color (its materials), one per particle">Original</button>
         </div>
         <div class="row" id="how-row" style="grid-template-columns:auto 1fr">
-          <span>Comportamiento</span>
-          <label class="swatch bg-pick"><select id="colorHow" aria-label="Comportamiento del color"><option value="tone">Por tono</option><option value="random">Al azar</option></select></label>
+          <span>Behavior</span>
+          <label class="swatch bg-pick"><select id="colorHow" aria-label="Color behavior"><option value="tone">By tone</option><option value="random">Random</option></select></label>
         </div>
-        <label class="check" title="Cada partícula dibujada con su contorno en vez de rellena; la línea queda adentro, así no cambia el tamaño"><input type="checkbox" data-check="stroke"> Contorno (sin relleno)</label>
+        <label class="check" title="Each particle drawn as its outline instead of filled; the line stays inside, so the size does not change"><input type="checkbox" data-check="stroke"> Outline (no fill)</label>
         <div id="sl-strokeW"></div>
         <div id="palsets"></div>
         <div class="levels" id="inks" aria-label="Color"></div>
-        <div class="row" style="grid-template-columns:56px 1fr auto">
-          <span>Fondo</span>
-          <label class="swatch bg-pick"><i id="bg-chip"></i><select id="bg" aria-label="Fondo"></select></label><button class="btn icon bg-flip" id="bg-flip" hidden aria-label="Blanco o negro para el color del fondo"><i></i></button>
+        <div class="row" style="grid-template-columns:auto 1fr auto">
+          <span>Background</span>
+          <label class="swatch bg-pick"><i id="bg-chip"></i><select id="bg" aria-label="Background"></select></label><button class="btn icon bg-flip" id="bg-flip" hidden aria-label="White or black for the background color"><i></i></button>
         </div>
-        <label class="check" id="onlypal-row" title="Los cubos usan solamente los 3 colores de la paleta: nunca blanco ni negro (tampoco el color del fondo)"><input type="checkbox" data-check="onlyPal"> Solo los 3 colores (sin blanco ni negro)</label>
-        <label class="check"><input type="checkbox" data-check="bgExport"> Incluir el fondo al exportar</label>
+        <label class="check" id="onlypal-row" title="The cubes use only the palette's 3 colors: never white or black (nor the background color)"><input type="checkbox" data-check="onlyPal"> Palette colors only</label>
+        <label class="check"><input type="checkbox" data-check="bgExport"> Export with background</label>
       </section>
 
       <section>
-        <h2>Formato</h2>
-        <div class="seg" data-key="aspect" aria-label="Proporción">
+        <h2>Format</h2>
+        <div class="seg" data-key="aspect" aria-label="Aspect ratio">
           <button data-v="3:2">3:2</button><button data-v="4:3">4:3</button><button data-v="1:1">1:1</button><button data-v="4:5">4:5</button><button data-v="16:9">16:9</button>
         </div>
-        <div class="seg" data-key="orient" aria-label="Orientación">
+        <div class="seg" data-key="orient" aria-label="Orientation">
           <button data-v="h">Horizontal</button><button data-v="v">Vertical</button>
         </div>
       </section>
     </div>
     <footer>
-      <div class="seg" data-key="expScale" aria-label="Resolución al exportar" title="Resolución de PNG y SVG">
+      <div class="seg" data-key="expScale" aria-label="Export resolution" title="PNG and SVG resolution">
         <button data-v="1">×1</button><button data-v="2">×2</button><button data-v="4">×4</button>
       </div>
-      <button class="btn primary big" id="png">Exportar PNG</button>
-      <button class="btn big" id="svg">Exportar SVG</button>
+      <button class="btn primary big" id="png">Export PNG</button>
+      <button class="btn big" id="svg">Export SVG</button>
     </footer>
   </aside>
 </div>
@@ -527,7 +527,7 @@ function building(seed) {
 }
 // Formas: Blender's primitives and a wave. Round ones share their vertices (smooth shading); cube, pyramid and
 // tetrahedron keep a corner per face (flat). The wave is a sheet of a few long sine waves, from the seed.
-const SHAPES = [['cube', 'Cubo'], ['sphere', 'Esfera'], ['ico', 'Icosfera'], ['cyl', 'Cilindro'], ['cone', 'Cono'], ['pyramid', 'Pirámide'], ['tetra', 'Tetraedro'], ['torus', 'Toro'], ['disc', 'Círculo'], ['wave', 'Ola']];
+const SHAPES = [['cube', 'Cube'], ['sphere', 'Sphere'], ['ico', 'Icosphere'], ['cyl', 'Cylinder'], ['cone', 'Cone'], ['pyramid', 'Pyramid'], ['tetra', 'Tetrahedron'], ['torus', 'Torus'], ['disc', 'Circle'], ['wave', 'Wave']];
 function shapeMesh(kind, seed) {
   const P = [], I = [];
   const vert = (x, y, z) => (P.push(x, y, z), P.length / 3 - 1);
@@ -724,16 +724,16 @@ function bonsaiGen(seed) {
 const presetSig = () => preset + ':' + (preset === 'blocks' ? [S.seed, S.mzCount, S.mzHeight].join() : preset === 'shapes' ? S.shape + ':' + S.seed : preset === 'bonsai' || preset === 'pbonsai' ? [S.seed, S.bzFlowers].join() : preset === 'building' ? JSON.stringify([S.seed, S.bKind, S.bW, S.bD, S.bH, S.bFloors, S.bTiers, S.bTaper, S.bTwist, S.bFins, S.bSlab, S.bCrown]) : S.seed);
 function loadPreset() {
   const sig = presetSig(), which = preset;
-  if (which === 'blocks') { const m = blocks(S.seed); setModelTris(indexedTris(m.P, m.I), 'Manzanas'); presetSeed = sig; return; }
+  if (which === 'blocks') { const m = blocks(S.seed); setModelTris(indexedTris(m.P, m.I), 'Blocks'); presetSeed = sig; return; }
   if (which === 'shapes') { const m = shapeMesh(S.shape, S.seed); setModelTris(indexedTris(m.P, m.I), SHAPES.find(x => x[0] === S.shape)[1]); presetSeed = sig; return; }
   if (which === 'building') { const m = building(S.seed); setModelTris(indexedTris(m.P, m.I), 'Building'); presetSeed = sig; return; }
-  if (which === 'pbonsai') { const m = bonsaiGen(S.seed); setModelTris(indexedTris(m.P, m.I), 'Bonsai procedural', paintBonsai(m.P, m.I, t => m.wood[t], S.seed, S.bzFlowers)); presetSeed = sig; return; }
+  if (which === 'pbonsai') { const m = bonsaiGen(S.seed); setModelTris(indexedTris(m.P, m.I), 'Procedural bonsai', paintBonsai(m.P, m.I, t => m.wood[t], S.seed, S.bzFlowers)); presetSeed = sig; return; }
   if (loadingPreset) return;
   loadingPreset = (which === 'bonsai' ? bonsaiMesh() : skyMesh()).then(base => {
     loadingPreset = null;
     if (preset !== which || modelName.includes('.')) return loadPreset();
-    setModelTris(indexedTris(variant(base, S.seed, which === 'bonsai' ? BONSAI_VAR : SKY_VAR), base.I), which === 'bonsai' ? 'Bonsai' : 'Rascacielos', which === 'bonsai' ? bonsaiCol(base) : base.col || null); presetSeed = presetSig(); key = ''; sync();
-  }, () => { loadingPreset = null; toast('No se pudo cargar el modelo.'); });
+    setModelTris(indexedTris(variant(base, S.seed, which === 'bonsai' ? BONSAI_VAR : SKY_VAR), base.I), which === 'bonsai' ? 'Bonsai' : 'Skyscraper', which === 'bonsai' ? bonsaiCol(base) : base.col || null); presetSeed = presetSig(); key = ''; sync();
+  }, () => { loadingPreset = null; toast('Could not load the model.'); });
 }
 // Triangles with normals (18 per triangle): centred and scaled like setModel, normals kept.
 // Color original: the model's own colour per triangle (modelCol, from its materials), read under each pixel.
@@ -938,58 +938,58 @@ const cv = $('#cv'), frame = $('#frame'), stage = $('#stage');
 let raf = 0, fastNext = false;
 const pct = v => Math.round(v * 100) + '%', deg = v => Math.round(v) + '°';
 const SLIDERS = {
-  bzFlowers: { label: 'Flores', min: 0, max: 1, step: .01, fmt: v => v ? Math.round(v * 100) + '%' : 'sin flores' },
-  strokeW: { label: 'Grosor del contorno', min: .1, max: 3, step: .05, fmt: v => v.toFixed(2) + ' px' },
-  yaw: { label: 'Giro', min: -180, max: 180, step: 1, fmt: deg },
-  pitch: { label: 'Inclinación', min: -89, max: 89, step: 1, fmt: deg },
-  zoom: { label: 'Escala', min: .4, max: 2.5, step: .01, fmt: v => '×' + v.toFixed(2) },
-  lightAz: { label: 'Dirección', min: 0, max: 360, step: 1, fmt: deg },
-  lightEl: { label: 'Altura', min: 0, max: 85, step: 1, fmt: deg },
-  ambient: { label: 'Luz ambiente', min: 0, max: .8, step: .01, fmt: pct },
-  shadow: { label: 'Sombras proyectadas', min: 0, max: 1, step: .01, fmt: pct },
-  cell: { label: 'Tamaño de la celda', min: 2, max: 40, step: 1, fmt: v => v + ' px', emph: true },
-  cellGap: { label: 'Espacio entre píxeles', min: 0, max: 30, step: .1, fmt: v => v.toLocaleString('es', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' px', emph: true },
-  count: { label: 'Densidad', min: 2000, max: 200000, step: 1000, fmt: v => Math.round(v / 1000) + 'k', emph: true },
-  size: { label: 'Tamaño del píxel', min: 1, max: 24, step: .5, fmt: v => v + ' px', emph: true },
-  threshold: { label: 'Umbral', min: 0, max: .9, step: .01, fmt: v => v ? Math.round(v * 100) + '%' : 'sin umbral' },
-  contrast: { label: 'Contraste', min: .5, max: 12, step: .05, fmt: v => v.toFixed(2) },
-  edge: { label: 'Bordes y superposiciones', min: 0, max: 2, step: .01, fmt: pct },
-  fps: { label: 'Dibujos por segundo', min: 1, max: 60, step: 1, fmt: String, emph: true },
-  handJit: { label: 'Temblor', min: 0, max: 2, step: .05, fmt: v => v ? Math.round(v * 100) + '%' : 'sin temblor' },
-  boil: { label: 'Variación', min: .02, max: 1, step: .01, fmt: pct },
-  floatAmp: { label: 'Amplitud', min: 0, max: 40, step: .5, fmt: v => v + ' px', emph: true },
-  floatSpeed: { label: 'Velocidad', min: .02, max: 2, step: .01, fmt: v => v.toFixed(2) },
-  floatScale: { label: 'Escala', min: .2, max: 4, step: .05, fmt: v => '×' + v.toFixed(2) },
-  hoverRadius: { label: 'Radio', min: 30, max: 500, step: 5, fmt: v => v + ' px', emph: true },
-  hoverForce: { label: 'Fuerza', min: .1, max: 3, step: .01, fmt: pct },
-  revOrg: { label: 'Orgánico', min: 0, max: 1, step: .01, fmt: pct, emph: true },
-  revSoft: { label: 'Duración de cada píxel', min: .01, max: .6, step: .01, fmt: pct },
-  paintRate: { label: 'Ritmo', min: 200, max: 30000, step: 100, fmt: v => v.toLocaleString('es') + '/s' },
-  paintDur: { label: 'Vuelo', min: .1, max: 3, step: .05, fmt: v => v.toFixed(2).replace('.', ',') + ' s' },
-  revHold: { label: 'Quieto al final', min: 0, max: .8, step: .01, fmt: pct },
-  entSpread: { label: 'Dispersión', min: 0, max: 1, step: .01, fmt: pct },
-  entStagger: { label: 'Escalonado', min: 0, max: 1, step: .01, fmt: pct },
-  entStay: { label: 'Formando el modelo', min: .1, max: .95, step: .01, fmt: pct },
-  mzHeight: { label: 'Alturas', min: .5, max: 8, step: .1, fmt: v => '×' + v.toFixed(1).replace('.', ','), emph: true },
-  bH: { label: 'Altura', min: 1, max: 20, step: .1, fmt: v => v.toFixed(1), emph: true },
-  bW: { label: 'Ancho', min: .3, max: 3, step: .01, fmt: v => v.toFixed(2) },
-  bD: { label: 'Profundidad', min: .2, max: 1.5, step: .01, fmt: v => '×' + v.toFixed(2) },
-  bFloors: { label: 'Pisos', min: 3, max: 160, step: 1, fmt: String, emph: true },
-  bTiers: { label: 'Retiros (escalonado)', min: 1, max: 10, step: 1, fmt: String },
-  bTaper: { label: 'Afinado arriba', min: .1, max: 1, step: .01, fmt: v => Math.round((1 - v) * 100) + '%' },
-  bTwist: { label: 'Torsión (torcido)', min: -4, max: 4, step: .05, fmt: v => Math.round(v * 180 / Math.PI) + '°' },
-  bFins: { label: 'Aletas', min: 0, max: 12, step: 1, fmt: String },
-  bSlab: { label: 'Losas salientes', min: 0, max: 1, step: .01, fmt: v => v ? Math.round(v * 100) + '%' : 'sin losas' },
-  ttDur: { label: 'Duración del loop', min: 1, max: 30, step: .5, fmt: v => v + ' s', emph: true },
-  lineGap: { label: 'Separación de las líneas', min: 3, max: 80, step: 1, fmt: v => v + ' px', emph: true },
-  lineDot: { label: 'Espacio entre píxeles', min: 0, max: 23, step: 1, values: [0, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5, 6, 8, 10, 15, 20], fmt: v => v.toLocaleString('es', { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + ' px', emph: true },
-  lineFollow: { label: 'Seguir la forma', min: 0, max: 1, step: .01, fmt: pct },
-  jitter: { label: 'Superposición', min: 0, max: 3, step: .01, fmt: pct },
+  bzFlowers: { label: 'Flowers', min: 0, max: 1, step: .01, fmt: v => v ? Math.round(v * 100) + '%' : 'no flowers' },
+  strokeW: { label: 'Outline width', min: .1, max: 3, step: .05, fmt: v => v.toFixed(2) + ' px' },
+  yaw: { label: 'Turn', min: -180, max: 180, step: 1, fmt: deg },
+  pitch: { label: 'Tilt', min: -89, max: 89, step: 1, fmt: deg },
+  zoom: { label: 'Scale', min: .4, max: 2.5, step: .01, fmt: v => '×' + v.toFixed(2) },
+  lightAz: { label: 'Direction', min: 0, max: 360, step: 1, fmt: deg },
+  lightEl: { label: 'Height', min: 0, max: 85, step: 1, fmt: deg },
+  ambient: { label: 'Ambient', min: 0, max: .8, step: .01, fmt: pct },
+  shadow: { label: 'Shadows', min: 0, max: 1, step: .01, fmt: pct },
+  cell: { label: 'Cell size', min: 2, max: 40, step: 1, fmt: v => v + ' px', emph: true },
+  cellGap: { label: 'Pixel spacing', min: 0, max: 30, step: .1, fmt: v => v.toLocaleString('en', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' px', emph: true },
+  count: { label: 'Density', min: 2000, max: 200000, step: 1000, fmt: v => Math.round(v / 1000) + 'k', emph: true },
+  size: { label: 'Pixel size', min: 1, max: 24, step: .5, fmt: v => v + ' px', emph: true },
+  threshold: { label: 'Threshold', min: 0, max: .9, step: .01, fmt: v => v ? Math.round(v * 100) + '%' : 'none' },
+  contrast: { label: 'Contrast', min: .5, max: 12, step: .05, fmt: v => v.toFixed(2) },
+  edge: { label: 'Edges and overlaps', min: 0, max: 2, step: .01, fmt: pct },
+  fps: { label: 'Drawings/s', min: 1, max: 60, step: 1, fmt: String, emph: true },
+  handJit: { label: 'Wobble', min: 0, max: 2, step: .05, fmt: v => v ? Math.round(v * 100) + '%' : 'none' },
+  boil: { label: 'Variation', min: .02, max: 1, step: .01, fmt: pct },
+  floatAmp: { label: 'Amplitude', min: 0, max: 40, step: .5, fmt: v => v + ' px', emph: true },
+  floatSpeed: { label: 'Speed', min: .02, max: 2, step: .01, fmt: v => v.toFixed(2) },
+  floatScale: { label: 'Scale', min: .2, max: 4, step: .05, fmt: v => '×' + v.toFixed(2) },
+  hoverRadius: { label: 'Radius', min: 30, max: 500, step: 5, fmt: v => v + ' px', emph: true },
+  hoverForce: { label: 'Force', min: .1, max: 3, step: .01, fmt: pct },
+  revOrg: { label: 'Organic', min: 0, max: 1, step: .01, fmt: pct, emph: true },
+  revSoft: { label: 'Per-pixel duration', min: .01, max: .6, step: .01, fmt: pct },
+  paintRate: { label: 'Rate', min: 200, max: 30000, step: 100, fmt: v => v.toLocaleString('en') + '/s' },
+  paintDur: { label: 'Flight', min: .1, max: 3, step: .05, fmt: v => v.toFixed(2) + ' s' },
+  revHold: { label: 'Hold at end', min: 0, max: .8, step: .01, fmt: pct },
+  entSpread: { label: 'Scatter', min: 0, max: 1, step: .01, fmt: pct },
+  entStagger: { label: 'Staggered', min: 0, max: 1, step: .01, fmt: pct },
+  entStay: { label: 'Model formed', min: .1, max: .95, step: .01, fmt: pct },
+  mzHeight: { label: 'Heights', min: .5, max: 8, step: .1, fmt: v => '×' + v.toFixed(1), emph: true },
+  bH: { label: 'Height', min: 1, max: 20, step: .1, fmt: v => v.toFixed(1), emph: true },
+  bW: { label: 'Width', min: .3, max: 3, step: .01, fmt: v => v.toFixed(2) },
+  bD: { label: 'Depth', min: .2, max: 1.5, step: .01, fmt: v => '×' + v.toFixed(2) },
+  bFloors: { label: 'Floors', min: 3, max: 160, step: 1, fmt: String, emph: true },
+  bTiers: { label: 'Setbacks', min: 1, max: 10, step: 1, fmt: String },
+  bTaper: { label: 'Taper at top', min: .1, max: 1, step: .01, fmt: v => Math.round((1 - v) * 100) + '%' },
+  bTwist: { label: 'Twist', min: -4, max: 4, step: .05, fmt: v => Math.round(v * 180 / Math.PI) + '°' },
+  bFins: { label: 'Fins', min: 0, max: 12, step: 1, fmt: String },
+  bSlab: { label: 'Slab overhang', min: 0, max: 1, step: .01, fmt: v => v ? Math.round(v * 100) + '%' : 'none' },
+  ttDur: { label: 'Loop duration', min: 1, max: 30, step: .5, fmt: v => v + ' s', emph: true },
+  lineGap: { label: 'Line spacing', min: 3, max: 80, step: 1, fmt: v => v + ' px', emph: true },
+  lineDot: { label: 'Pixel spacing', min: 0, max: 23, step: 1, values: [0, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5, 6, 8, 10, 15, 20], fmt: v => v.toLocaleString('en', { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + ' px', emph: true },
+  lineFollow: { label: 'Follow shape', min: 0, max: 1, step: .01, fmt: pct },
+  jitter: { label: 'Overlap', min: 0, max: 3, step: .01, fmt: pct },
 };
 for (const [key, d] of Object.entries(SLIDERS)) {
   const host = $('#sl-' + key);
   host.className = 'slider' + (d.emph ? ' emph' : '');
-  host.innerHTML = `<label for="in-${key}">${d.label}</label><output id="out-${key}"></output><input type="range" id="in-${key}" min="${d.min}" max="${d.max}" step="${d.step}" title="Doble clic para restablecer">`;
+  host.innerHTML = `<label for="in-${key}">${d.label}</label><output id="out-${key}"></output><input type="range" id="in-${key}" min="${d.min}" max="${d.max}" step="${d.step}" title="Double-click to reset">`;
   const input = host.querySelector('input');
   // uneven sliders list their stops (d.values); the range moves over their index
   input.addEventListener('input', () => { S[key] = d.values ? d.values[+input.value] : +input.value; sync(true); });
@@ -1033,16 +1033,16 @@ function sync(fast) {
   $('#sl-lineGap').hidden = $('#sl-lineFollow').hidden = $('#sl-lineDot').hidden = $('#lineAM-row').hidden = !S.lines;
   document.querySelectorAll('[data-for]').forEach(el => { const f = el.dataset.for.split(' '); el.hidden = !(f.includes(S.anim) || (S.turn && f.includes('turn'))); });
   if (S.anim === 'enter') { $('#sl-revHold').hidden = S.entInf; $('#sl-entStay').hidden = !S.entInf; }
-  if (!filming) $('#video').textContent = S.vidFmt === 'png' ? 'Exportar secuencia (.zip)' : 'Exportar video';
+  if (!filming) $('#video').textContent = S.vidFmt === 'png' ? 'Export sequence (.zip)' : 'Export video';
   $('#turn').setAttribute('aria-pressed', S.turn);
   document.querySelectorAll('[data-p]').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === preset && !modelName.includes('.')));
   $('#building-controls').hidden = preset !== 'building' || modelName.includes('.');
   $('#shape-controls').hidden = preset !== 'shapes' || modelName.includes('.');
   $('#block-controls').hidden = preset !== 'blocks' || modelName.includes('.');
   $('#bonsai-controls').hidden = (preset !== 'bonsai' && preset !== 'pbonsai') || modelName.includes('.');
-  $('#bonsai-hint').textContent = preset === 'pbonsai' ? 'Cada semilla (R) arma otro bonsái. Sus colores (tronco, hojas y flores) se ven con Color → Original.' : 'La semilla (R) lo deforma y cambia dónde florece. Sus colores se ven con Color → Original.';
+  $('#bonsai-hint').textContent = preset === 'pbonsai' ? 'Each seed (R) builds another bonsai. Its colors (trunk, leaves and flowers) show with Color → Original.' : 'The seed (R) deforms it and changes where it blooms. Its colors show with Color → Original.';
   if (preset && !modelName.includes('.') && presetSeed !== presetSig()) loadPreset();
-  if (!model) { $('#stats').textContent = 'Cargando el modelo…'; return; }
+  if (!model) { $('#stats').textContent = 'Loading the model…'; return; }
   updateBg(S.bgFlip);
   const seedEl = $('#seed'); if (seedEl.value !== String(S.seed)) seedEl.value = S.seed;
   if (S.aspect + S.orient !== artKey) { artKey = S.aspect + S.orient; setArtboard(); S.panX = S.panY = 0; if (typeof crop !== 'undefined') { crop = null; cropStack = []; cropUI(); } }
@@ -1067,7 +1067,7 @@ function render() {
   const list = shown || pts;
   if (!list) return;
   draw(ctx, list);
-  $('#stats').textContent = `${list.length.toLocaleString('es')} píxeles · ${modelName} · arrastrá para girar, con Shift para mover (doble clic: centrar)`;
+  $('#stats').textContent = `${list.length.toLocaleString('en')} pixels · ${modelName} · drag to turn, Shift to move (double-click: center)`;
 }
 new ResizeObserver(() => pts && schedule()).observe(stage);
 
@@ -1084,7 +1084,7 @@ function setCrop(c, push = true) { if (push) cropStack.push(crop); crop = c && c
 function cropUI() {
   $('#crop-tool').setAttribute('aria-pressed', cropMode); frame.classList.toggle('cropping', cropMode);
   $('#crop-label').hidden = $('#crop-clear').hidden = !crop; $('#crop-back').hidden = !cropStack.length || !crop;
-  if (crop) $('#crop-label').textContent = `Recorte ×${(AW / crop.w).toFixed(1)}`;
+  if (crop) $('#crop-label').textContent = `Crop ×${(AW / crop.w).toFixed(1)}`;
 }
 function cropBox(a, b) {
   const w0 = Math.abs(b[0] - a[0]), h0 = Math.abs(b[1] - a[1]);
@@ -1482,8 +1482,8 @@ async function openFile(file) {
     const name = file.name.toLowerCase();
     const pos = name.endsWith('.obj') ? Stipple3D.parseOBJ(await file.text()) : name.endsWith('.fbx') ? await Stipple3D.parseFBX(await file.arrayBuffer()) : Stipple3D.parseGLB(await file.arrayBuffer());
     if (!pos.length) throw new Error('empty');
-    setModel(pos, file.name); key = ''; sync(); toast(`${file.name}: ${(pos.length / 9).toLocaleString('es')} triángulos`);
-  } catch (err) { toast('No se pudo leer el modelo (OBJ, FBX, GLB o glTF con los datos adentro).'); }
+    setModel(pos, file.name); key = ''; sync(); toast(`${file.name}: ${(pos.length / 9).toLocaleString('en')} triangles`);
+  } catch (err) { toast('Could not read the model (OBJ, FBX, GLB or glTF with the data embedded).'); }
 }
 $('#upload').addEventListener('click', () => $('#file').click());
 $('#file').addEventListener('change', e => { openFile(e.target.files[0]); e.target.value = ''; });
@@ -1496,7 +1496,7 @@ stage.addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; $('#dro
 addEventListener('paste', e => {
   if (e.target.closest?.('textarea, input:not([type=range]):not([type=checkbox])')) return; // typing, not a slider
   const f = [...(e.clipboardData?.files || [])].find(f => /\.(obj|fbx|glb|gltf)$/i.test(f.name));
-  if (f) { e.preventDefault(); openFile(f); } else if (e.clipboardData?.files?.length) toast('Pegá un modelo .obj, .fbx, .glb o .gltf.');
+  if (f) { e.preventDefault(); openFile(f); } else if (e.clipboardData?.files?.length) toast('Paste a .obj, .fbx, .glb or .gltf model.');
 });
 
 // ---------- Export ----------
@@ -1509,7 +1509,7 @@ function download(name, blob) {
   // again, which for a ×4 export is slow and, past the browser's canvas limits, fails.
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.dataset.cropped = '1';
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-  toast(name + ' descargado');
+  toast(name + ' downloaded');
 }
 // A PNG drawn in horizontal strips and encoded here, so no canvas ever holds the whole image: browsers cap a canvas's
 // size (Safari at about 16 million pixels) and a ×4 export goes well past it. draw(ctx, y) paints the band starting at
@@ -1545,20 +1545,20 @@ function exportBox() {
   return c.x1 > c.x0 && c.y1 > c.y0 ? { b: c, z: AW / crop.w } : null;
 }
 $('#png').addEventListener('click', async () => {
-  const eb = exportBox(); if (!eb) return toast('No hay píxeles en el recorte.');
+  const eb = exportBox(); if (!eb) return toast('No pixels in the crop.');
   const b = eb.b, k = expRes() * eb.z, W = (b.x1 - b.x0) * k, H = (b.y1 - b.y0) * k, suffix = S.expScale === '1' ? '' : `@${S.expScale}x`;
   const paint = (ctx, y) => { ctx.setTransform(k, 0, 0, k, 0, -y); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, b.x1 - b.x0, b.y1 - b.y0); ctx.clip(); if (S.bgExport) { ctx.fillStyle = S.bg; ctx.fillRect(0, 0, b.x1 - b.x0, b.y1 - b.y0); } draw(ctx, exportList(), b.x0, b.y0, k); ctx.restore(); };
-  toast(`Generando PNG ${W} × ${H}…`);
+  toast(`Generating PNG ${W} × ${H}…`);
   try {
     let blob;
     if (typeof CompressionStream === 'function') blob = await stripPNG(W, H, paint);
     else { const c = document.createElement('canvas'); c.width = W; c.height = H; paint(c.getContext('2d'), 0); blob = await new Promise(r => c.toBlob(r, 'image/png')); }
     if (!blob) throw new Error('png');
     download(`pixel-model-${S.seed}${suffix}.png`, blob);
-  } catch (err) { toast('No se pudo generar el PNG.'); }
+  } catch (err) { toast('Could not generate the PNG.'); }
 });
 $('#svg').addEventListener('click', () => {
-  const eb = exportBox(); if (!eb) return toast('No hay píxeles en el recorte.');
+  const eb = exportBox(); if (!eb) return toast('No pixels in the crop.');
   const b = eb.b, k = expRes() * eb.z, w = (b.x1 - b.x0) * k, h = (b.y1 - b.y0) * k, n = v => Math.round(v * k * 100) / 100, z = S.snap ? S.size : S.size, s = z * k, out = [];
   out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`);
   if (S.bgExport) out.push(`<rect width="${w}" height="${h}" fill="${S.bg}"/>`);
@@ -1601,7 +1601,7 @@ function zipStored(files) {
 $('#video').addEventListener('click', async () => {
   if (filming || (S.anim === 'none' && !S.turn)) return;
   const png = S.vidFmt === 'png';
-  if (!png && (!('VideoEncoder' in window) || !window.Mp4Muxer)) return toast('Este navegador no puede exportar video: probá con Chrome, Edge o Safari.');
+  if (!png && (!('VideoEncoder' in window) || !window.Mp4Muxer)) return toast('This browser cannot export video: try Chrome, Edge or Safari.');
   const btn = $('#video'), label = btn.textContent, fps = +S.ttFps;
   const run = S.anim === 'paint' ? paintRun(fps) : null;
   const T = run ? run.T : S.anim === 'boil' && !S.turn ? boilCount() / S.fps : S.ttDur, N = Math.max(2, Math.round(T * fps));
@@ -1652,7 +1652,7 @@ $('#video').addEventListener('click', async () => {
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = S.bg; ctx.fillRect(0, 0, W, H);
       ctx.setTransform(sc, 0, 0, sc, 0, 0); draw(ctx, list, b.x0, b.y0);
     };
-    const name = [{ boil: 'a-mano', float: 'flotar', hover: 'hover', paint: 'interactivo', reveal: 'reveal-' + S.revDir, enter: 'entrada-' + S.entDir + (S.entInf ? '-infinito' : '') }[S.anim], S.turn && 'turntable'].filter(Boolean).join('-');
+    const name = [{ boil: 'by-hand', float: 'float', hover: 'hover', paint: 'interactive', reveal: 'reveal-' + S.revDir, enter: 'entrance-' + S.entDir + (S.entInf ? '-infinite' : '') }[S.anim], S.turn && 'turntable'].filter(Boolean).join('-');
     if (png) {
       // Lossless: every frame a PNG, numbered, in a .zip (stored: PNGs don't shrink further).
       const files = [];
@@ -1660,7 +1660,7 @@ $('#video').addEventListener('click', async () => {
         paint(i);
         const blob = await new Promise(res => c.toBlob(res, 'image/png'));
         files.push([`${name}-${String(i + 1).padStart(4, '0')}.png`, new Uint8Array(await blob.arrayBuffer())]);
-        btn.textContent = `Renderizando ${i + 1} / ${N}`;
+        btn.textContent = `Rendering ${i + 1} / ${N}`;
       }
       download(`pixel-model-${name}-${S.seed}-${fps}fps.zip`, zipStored(files));
       return;
@@ -1688,7 +1688,7 @@ $('#video').addEventListener('click', async () => {
       paint(i);
       const f = new VideoFrame(c, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) });
       enc.encode(f, { keyFrame: i % fps === 0 }); f.close();
-      btn.textContent = `Renderizando ${i + 1} / ${N}`;
+      btn.textContent = `Rendering ${i + 1} / ${N}`;
       while (enc.encodeQueueSize > 4) await new Promise(r => setTimeout(r, 5));
       await new Promise(r => setTimeout(r, 0));
     }
@@ -1697,7 +1697,7 @@ $('#video').addEventListener('click', async () => {
     muxer.finalize();
     download(`pixel-model-${name}-${S.seed}.mp4`, new Blob([muxer.target.buffer], { type: 'video/mp4' }));
   } catch (err) {
-    console.error(err); toast('No se pudo exportar el video.');
+    console.error(err); toast('Could not export the video.');
   } finally {
     for (const p of pts) p.dx = p.dy = p.vx = p.vy = 0;
     filming = false; btn.disabled = false; btn.textContent = label; key = ''; sync();
@@ -1711,8 +1711,8 @@ $('#blend-reset').addEventListener('click', () => { S.blendA = DEFAULTS.blendA.s
 
 // The mode bar (top middle): in 1A Caótico (loose, overlapping), Engrillado (one per cell) or Pasaje (from one to the
 // other across the picture: Dirección, Dónde ocurre, Largo); in 1B the circles' Caos.
-const modeBar = PerceptaModeBar(stage, `  <div class="seg" id="pm-1a" aria-label="Modo"><button data-ord="chaos" title="Píxeles sueltos que se superponen">Caótico</button><button data-ord="grid" title="Cada píxel en su celda, separado de los demás">Engrillado</button><button data-ord="blend" title="De desorden a orden en una misma composición">Pasaje</button></div><label class="pm-sq" id="pm-rd" title="Puntos redondos en vez de cuadrados"><input type="checkbox" id="pm-round"> Círculos</label>
-  <label class="pm-chaos" id="pm-1b" title="Desorden de los círculos, sin perder la forma ni superponerse">Caos <input type="range" id="pm-chaos" min="0" max="1" step="0.01" aria-label="Caos"><output id="pm-chaos-out"></output></label><label class="pm-sq" id="pm-sq" title="Píxeles cuadrados en vez de redondos, igual de separados"><input type="checkbox" id="pm-square"> Cuadrados</label>`);
+const modeBar = PerceptaModeBar(stage, `  <div class="seg" id="pm-1a" aria-label="Mode"><button data-ord="chaos" title="Loose pixels that overlap">Chaotic</button><button data-ord="grid" title="Each pixel in its cell, apart from the others">Gridded</button><button data-ord="blend" title="From disorder to order in one composition">Passage</button></div><label class="pm-sq" id="pm-rd" title="Round dots instead of squares"><input type="checkbox" id="pm-round"> Circles</label>
+  <label class="pm-chaos" id="pm-1b" title="Disorder of the circles, without losing the shape or overlapping">Chaos <input type="range" id="pm-chaos" min="0" max="1" step="0.01" aria-label="Chaos"><output id="pm-chaos-out"></output></label><label class="pm-sq" id="pm-sq" title="Square pixels instead of round, equally spaced"><input type="checkbox" id="pm-square"> Squares</label>`);
 const ordOf = () => S.blend ? 'blend' : S.snap ? 'grid' : 'chaos';
 modeBar.querySelector('#pm-1a').addEventListener('click', e => { const b = e.target.closest('[data-ord]'); if (!b) return; S.snap = b.dataset.ord === 'grid'; S.blend = b.dataset.ord === 'blend'; sync(); });
 modeBar.querySelector('#pm-chaos').addEventListener('input', e => { S.chaos = +e.target.value; sync(); });
@@ -1744,7 +1744,7 @@ $('#to-waves').addEventListener('click', async () => {
   const buf = Stipple3D.render(tris, box, 1400, light, { ambient: S.ambient, shadowDim: 1 - S.shadow }), { W, H, mask, lit, depth, tid } = buf;
   let x0 = W, y0 = H, x1 = 0, y1 = 0, lo = Infinity, hi = -Infinity;
   for (let i = 0; i < W * H; i++) if (mask[i]) { const x = i % W, y = (i - x) / W; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); lo = Math.min(lo, depth[i]); hi = Math.max(hi, depth[i]); }
-  if (x1 < x0) return toast('No hay modelo en la vista.');
+  if (x1 < x0) return toast('No model in view.');
   const m = Math.round(Math.max(x1 - x0, y1 - y0) * .04); x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m); x1 = Math.min(W - 1, x1 + m); y1 = Math.min(H - 1, y1 + m);
   const w = x1 - x0 + 1, h = y1 - y0 + 1, c = document.createElement('canvas'); c.width = w; c.height = h;
   const ctx = c.getContext('2d'), im = ctx.createImageData(w, h), D = new Float32Array(w * h);
