@@ -3,7 +3,7 @@
 (() => {
   const EXPLORATIONS = [
     // (Prism is in Pixel: its Partícula; prism/ only sends old links there)
-    { name: 'Pixel', path: '', also: ['pixel-model/', 'pixel-image/', 'prism/'] },
+    { name: 'Particles', path: '', also: ['pixel-model/', 'pixel-image/', 'prism/'] },
     // (Transiciones: sent to the discards at the user's request; transiciones/ stays, with no link)
     { name: 'Halftone', path: 'halftone/' },
   ];

@@ -27,6 +27,8 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
 
 ## Estructura
 
+- **Nombre:** la herramienta **Pixel** se llama **Particles** en la interfaz (16/12, a pedido: la pestaña de arriba y
+  el título de la página); las carpetas (`pixel-model/`, `pixel-image/`) y este archivo siguen diciendo Pixel.
 - `index.html` — **Pixel**: un contenedor con dos iframes, `pixel-model/` (lo que se ve) y `pixel-image/` (oculto).
   `window.PixelShell` los conecta.
 - `pixel-model/index.html` — la herramienta en sí (casi todo está acá): cada fuente es un **modelo 3D** que gira
