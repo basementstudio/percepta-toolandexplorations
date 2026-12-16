@@ -517,7 +517,7 @@ view.addEventListener('wheel', e => {
 // picture (LP.at, LP.r in the design's pixels): every export draws it (PNG, JPG, the video; the SVG as a picture
 // inside it), without the cross and the slider.
 const LOUPE_PX = 170, LOUPE_CELL = 3; // (its size, and the screen's cells, in pixels of a 170 px loupe)
-const LP = { on: false, at: null, r: 0, mag: 6, ps: 1, ls: 1, sel: false, only: false };
+const LP = { on: false, at: null, r: 0, mag: 6, ps: 1, ls: 1, sel: false, only: true }; // (only: on by default, 16/12)
 // (only: the Lupa toggle, the screen only inside it)
 let loupeShow = () => {}; // (the loupe's sliders, showing LP: after a keyframe sets it)
 const loupeKey = () => kfAutoKey(); // (a change of the loupe, with the playhead on its key, rewrites it)
@@ -649,7 +649,8 @@ function loupePaint() {
   const lupaOff = () => { LP.on = false; LP.at = null; syncBtn(); loupePaint(); if (LP.only) schedule(); };
   btn.addEventListener('click', () => {
     if (LP.on) return lupaOff(), toast('Loupe off');
-    LP.on = true; LP.at = null; syncBtn(); loupePaint(); if (LP.only) schedule(); toast('Loupe: click to place it');
+    // every time it is put on, Loupe only starts on (the original outside, the screen only inside it), as asked
+    LP.on = true; LP.at = null; LP.only = true; loupeUI.querySelector('input.lz-only').checked = true; syncBtn(); loupePaint(); schedule(); toast('Loupe: click to place it');
   });
   loupeCv = document.createElement('canvas'); loupeCv.className = 'loupe'; loupeCv.style.display = 'none'; loupeCv.setAttribute('aria-hidden', 'true'); frame.appendChild(loupeCv);
   loupeUI = document.createElement('div'); loupeUI.className = 'loupe-ui'; loupeUI.hidden = true;
@@ -670,7 +671,7 @@ function loupePaint() {
   zShow(); zr.addEventListener('input', () => { LP.mag = magTo = magOfSlider(+zr.value); zShow(); loupePaint(); loupeKey(); });
   // Lupa: the picture outside it as it is, the screen only inside it
   const oc = loupeUI.querySelector('input.lz-only');
-  oc.addEventListener('change', () => { LP.only = oc.checked; schedule(); });
+  oc.checked = LP.only; oc.addEventListener('change', () => { LP.only = oc.checked; schedule(); });
   // With the pointer on the loupe, the wheel zooms what is inside it, and only that (not the picture's whole screen): Aumento
   // follows the wheel (eased, by factors: each notch the same step at any Aumento), and the dots inside subdivide as
   // they grow (each dot's screen splits by halvings, part way while it zooms). Up zooms in, as in Pixel. (Up to ×48 here, deeper than Pixel's ×16: the wheel is how one goes in.)

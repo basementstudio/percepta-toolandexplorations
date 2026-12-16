@@ -114,7 +114,7 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   **Con el puntero sobre la lupa, la rueda hace zoom solo adentro de ella** (apoyada, afuera subdivide como siempre; tiene los mismos manejadores de tamaño que la de Pixel) (no subdivide el cuadro entero). Abajo de Aumento, **Tamaño**, como en Pixel (`LP.ps`: cada punto con su partícula, más grande desde su
   centro). **Espacio entre líneas se sacó de la lupa de Halftone a pedido** (16/12), con su pista de la timeline (`LP.ls`
   queda en 1); en Particles sigue. Abajo, el toggle **Lupa**
-  (`LP.only`): prendido, afuera de la lupa se ve la imagen original (sus colores, sin trama) y solo lo de adentro va en
+  (`LP.only`), **prendido por defecto** (16/12: cada vez que se pone la lupa arranca prendido): afuera de la lupa se ve la imagen original (sus colores, sin trama) y solo lo de adentro va en
   halftone; las exportaciones también (en el SVG, la imagen original adentro). El Aumento de Halftone baja hasta **×1,25**:
   el slider se detiene en ×1,25, ×1,5 y ×2 y de ahí sigue continuo hasta ×48 (`magOfSlider`); la rueda baja continua hasta ×1,25. Aumento sigue a la
   rueda (suavizado, por factores; hacia arriba acerca, como en Pixel, ×2 a **×48**, más que el ×16 de Pixel) y los puntos de adentro se
