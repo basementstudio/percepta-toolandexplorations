@@ -214,10 +214,10 @@ main.kf-open { padding-bottom: var(--kfh); }
         <button class="ic" id="kf-fold" title="Fold the timeline" aria-label="Fold the timeline"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5l3-3"/></svg></button>
       </div>
       <div class="kf-body">
-        <div class="kf-names"><span></span><span>Cell</span><span>Angle</span><span>Dots</span><span>Tone</span><span>Texture</span><span>Color</span><span>Loupe position</span><span>Loupe magnif.</span><span>Loupe size</span><span>Loupe spacing</span><span>Loupe scale</span></div>
+        <div class="kf-names"><span></span><span>Cell</span><span>Angle</span><span>Dots</span><span>Tone</span><span>Texture</span><span>Color</span><span>Loupe position</span><span>Loupe magnif.</span><span>Loupe size</span><span>Loupe scale</span></div>
         <div class="kf-area" id="kf-area">
           <div class="kf-ruler" id="kf-ruler"></div>
-          <div class="kf-rows" id="kf-rows"><div class="kf-row" data-track="cell"></div><div class="kf-row" data-track="angle"></div><div class="kf-row" data-track="dots"></div><div class="kf-row" data-track="tone"></div><div class="kf-row" data-track="tex"></div><div class="kf-row" data-track="color"></div><div class="kf-row" data-track="lPos"></div><div class="kf-row" data-track="lMag"></div><div class="kf-row" data-track="lSize"></div><div class="kf-row" data-track="lSpace"></div><div class="kf-row" data-track="lScale"></div></div>
+          <div class="kf-rows" id="kf-rows"><div class="kf-row" data-track="cell"></div><div class="kf-row" data-track="angle"></div><div class="kf-row" data-track="dots"></div><div class="kf-row" data-track="tone"></div><div class="kf-row" data-track="tex"></div><div class="kf-row" data-track="color"></div><div class="kf-row" data-track="lPos"></div><div class="kf-row" data-track="lMag"></div><div class="kf-row" data-track="lSize"></div><div class="kf-row" data-track="lScale"></div></div>
           <div class="kf-play" id="kf-play"></div>
         </div>
       </div>
@@ -634,7 +634,7 @@ function loupePaint() {
       + row(`${ico} Loupe`, 'Follows the cursor; a click sets it down. Inside, each dot is Particles\' particle, opening up as it grows.')
       + row('Set down', 'Drag it to move it (it snaps to the middle; with Shift, on one axis); its edges resize it; the cross takes it off.')
       + row('Wheel over it', 'Changes Magnification, only inside the loupe: the particles open as you zoom in.')
-      + row('Size, Line spacing', 'Each particle larger on its own scale, and the rows closer or apart, without zooming.')
+      + row('Size', 'Each particle larger on its own scale, without zooming.')
       + row('Loupe only', 'Outside the loupe, the original image; only the inside in halftone. The exports too.')
       + '<h4>Timeline</h4>'
       + row(K('I'), 'Inserts a keyframe on a track (Cell, Angle, Dots, Tone, Texture, Color) or all of them. With the loupe selected, on the loupe\'s tracks.')
@@ -657,7 +657,6 @@ function loupePaint() {
     + [0, 1, 2, 3].map(d => `<span class="loupe-h" data-d="${d}" title="Drag to make the loupe bigger or smaller"></span>`).join('')
     + '<div class="loupe-zoom"><label title="How much the loupe magnifies">Magnification <input class="lz-mag" type="range" min="-2" max="48" step="0.1" aria-label="Magnification"><output class="lz-mag"></output></label>'
     + '<label title="The size of each dot inside the loupe, on its own scale (not a zoom)">Size <input class="lz-ps" type="range" min="1" max="4" step="0.05" aria-label="Size of each dot"><output class="lz-ps"></output></label>'
-    + '<label title="The space between the rows of dots inside the loupe (not a zoom: the dots stay the same)">Line spacing <input class="lz-ls" type="range" min="0.25" max="2" step="0.05" aria-label="Line spacing"><output class="lz-ls"></output></label>'
     + '<label title="Only what is inside the loupe in halftone: outside, the original image">Loupe only <input class="lz-only" type="checkbox" role="switch" aria-label="Halftone only inside the loupe"><span></span></label></div>';
   frame.appendChild(loupeUI);
   for (const t of ['pointerdown', 'pointerup', 'click', 'dblclick', 'wheel']) loupeUI.addEventListener(t, e => e.stopPropagation());
@@ -666,10 +665,7 @@ function loupePaint() {
   const pr = loupeUI.querySelector('input.lz-ps'), po = loupeUI.querySelector('output.lz-ps');
   const pShow = () => { pr.value = LP.ps; po.textContent = '×' + (+LP.ps).toFixed(2).replace(/\.?0+$/, ''); };
   pShow(); pr.addEventListener('input', () => { LP.ps = +pr.value; pShow(); loupePaint(); loupeKey(); });
-  const lr = loupeUI.querySelector('input.lz-ls'), lo = loupeUI.querySelector('output.lz-ls');
-  const lShow = () => { lr.value = LP.ls; lo.textContent = Math.round(LP.ls * 100) + ' %'; };
-  lShow(); lr.addEventListener('input', () => { LP.ls = +lr.value; lShow(); loupePaint(); loupeKey(); });
-  loupeShow = () => { zShow(); pShow(); lShow(); };
+  loupeShow = () => { zShow(); pShow(); }; // (Line spacing was taken out on request, 16/12: LP.ls stays 1)
   const zShow = () => { zr.value = sliderOfMag(LP.mag); zo.textContent = '×' + (+LP.mag).toFixed(2).replace(/\.?0+$/, ''); };
   zShow(); zr.addEventListener('input', () => { LP.mag = magTo = magOfSlider(+zr.value); zShow(); loupePaint(); loupeKey(); });
   // Lupa: the picture outside it as it is, the screen only inside it
@@ -845,13 +841,12 @@ const LOUPE_TR = {
   lPos: { name: 'loupe position', row: 'Loupe position', item: 'Position', key: 'p', get: () => [LP.at[0], LP.at[1]], set: v => { LP.at = [v[0], v[1]]; } },
   lMag: { name: 'loupe magnification', row: 'Loupe magnif.', item: 'Magnification', key: 'a', log: true, get: () => [LP.mag], set: v => { LP.mag = v[0]; } },
   lSize: { name: 'loupe size', row: 'Loupe size', item: 'Size (of each dot)', key: 's', get: () => [LP.ps], set: v => { LP.ps = v[0]; } },
-  lSpace: { name: 'loupe line spacing', row: 'Loupe spacing', item: 'Line spacing', key: 'e', get: () => [LP.ls], set: v => { LP.ls = v[0]; } },
   lScale: { name: 'loupe scale', row: 'Loupe scale', item: 'Scale (the loupe size)', key: 'r', log: true, get: () => [LP.r], set: v => { LP.r = v[0]; } },
 };
 const loupeSet = () => !!(LP.on && LP.at);
 const loupeLerp = (tr, a, b, e) => a.map((x, j) => LOUPE_TR[tr].log ? x * (b[j] / x) ** e : x + (b[j] - x) * e);
 const LOUPE_NAMES = Object.fromEntries(Object.entries(LOUPE_TR).map(([k, d]) => [k, d.name]));
-const KF = { dur: 5, t: 0, cell: [], angle: [], dots: [], tone: [], tex: [], color: [], lPos: [], lMag: [], lSize: [], lSpace: [], lScale: [], multi: new Set(), sel: null, playing: false, open: false };
+const KF = { dur: 5, t: 0, cell: [], angle: [], dots: [], tone: [], tex: [], color: [], lPos: [], lMag: [], lSize: [], lScale: [], multi: new Set(), sel: null, playing: false, open: false };
 const KF_TRACKS = { cell: 'cell', angle: 'angle', dots: 'dots', tone: 'tone', tex: 'texture', color: 'color', ...LOUPE_NAMES };
 // the timeline's clipboard (Ctrl / ⌘ C, V): copies of keys, with their track; Forma's keys share their model
 let kfClip = null;

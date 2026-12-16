@@ -111,8 +111,9 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   de 170 px), abierta del todo desde 48 px, pareja en escala entre los dos (`radUnit`, `RAD_FROM` / `RAD_TO`); con la
   rueda sobre la lupa (Aumento) se ve el morph. **Cada partícula se dibuja una vez como sprite** por tamaño (16 avos de octava: el morph sigue al tamaño, una sola clave) y color, y se estampa (`radSprite`; las de más de 768 px, como trazos); cada capa va a una hoja propia y entra de una vez (en CMYK solo se multiplican las tintas). Dibujadas como trazos en cada cuadro tardaban 0,2 a 2 s por cuadro y la lupa no andaba; ahora 46 ms a ×6 y ~6 ms a ×16–×48 (sin placa de video). `prism-sprite.js` se carga con `?v=` para que el navegador no use una copia vieja sin `PrismSprite.radial`. Antes era la trama fina de Halftone de su disco (`PrismSprite.halftone`,
   `htUnit`, sigue en el código); apoyada sale en PNG, JPG y video, y en el SVG como una imagen adentro (`loupeExport`, `loupeOnto`).
-  **Con el puntero sobre la lupa, la rueda hace zoom solo adentro de ella** (apoyada, afuera subdivide como siempre; tiene los mismos manejadores de tamaño que la de Pixel) (no subdivide el cuadro entero). Abajo de Aumento, **Tamaño** y **Espacio entre líneas**, como en Pixel (`LP.ps`,
-  `LP.ls`: cada punto con su trama, más grande desde su centro; las líneas más juntas o separadas). Abajo, el toggle **Lupa**
+  **Con el puntero sobre la lupa, la rueda hace zoom solo adentro de ella** (apoyada, afuera subdivide como siempre; tiene los mismos manejadores de tamaño que la de Pixel) (no subdivide el cuadro entero). Abajo de Aumento, **Tamaño**, como en Pixel (`LP.ps`: cada punto con su partícula, más grande desde su
+  centro). **Espacio entre líneas se sacó de la lupa de Halftone a pedido** (16/12), con su pista de la timeline (`LP.ls`
+  queda en 1); en Particles sigue. Abajo, el toggle **Lupa**
   (`LP.only`): prendido, afuera de la lupa se ve la imagen original (sus colores, sin trama) y solo lo de adentro va en
   halftone; las exportaciones también (en el SVG, la imagen original adentro). El Aumento de Halftone baja hasta **×1,25**:
   el slider se detiene en ×1,25, ×1,5 y ×2 y de ahí sigue continuo hasta ×48 (`magOfSlider`); la rueda baja continua hasta ×1,25. Aumento sigue a la
