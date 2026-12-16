@@ -1204,6 +1204,7 @@ void main() {
     const f = .006 + optWarp.scale * .012, t = optTime * optWarp.speed * .6, ox = vh(variant, i, 3) * 40, oy = vh(variant, i, 5) * 40;
     return [(turb(x * f + ox, y * f + oy, t) - .5) * 2, (turb(x * f + oy + 17, y * f + ox + 29, t + 7.3) - .5) * 2];
   }
+  const optKeep = new Map(), optFree = new Map(), OPT_KEEP_PX = 24e6; let optKeepPx = 0; // (Options part way through their change, kept: key → canvas; free canvases by size)
   const optPool = [], oSheets = []; let optUsed = 0; // (this frame's drawings of options part way: canvases used again frame after frame)
   function build(cols, variant, t = 0, move = 0, turb = 1, S = SIZE, style = 'a', seed = 1, g = 0, pool = null) {
     if (isOpt(style)) return buildOpt(style, cols[0], S, g, pool, variant);
@@ -1396,7 +1397,7 @@ void main() {
       // part way through the change (Imágenes; Orbs standing still): drawn for this frame (prepareChange)
       if (this._changing(anim, g) && glInit()) {
         const q = this._photo(main, palette, variant, px, g); let s = pLive.get(q.k);
-        if (!s) { s = [this._drawChange(q, variant), 1]; pLive.set(q.k, s); }
+        if (!s) { s = [this._drawChange(q, q.variant ?? variant), 1]; pLive.set(q.k, s); }
         return [s];
       }
       if (!anim || !(anim.move > 0)) return [[this.get(main, palette, variant, null, px, g), 1]];
@@ -1435,7 +1436,9 @@ void main() {
       const cols = colsOf(m, (palette || []).map(x => x.toLowerCase()).filter(x => x !== m), variant, st, palette), sd = st === 'e' ? this.seed : 0;
       // (Options, warped: its moment too, 30 steps a second, and how they look)
       const tw = isOpt(st) && optWarp.on ? '|' + Math.round(this.time * 30) / 30 + '|' + optSig : isOpt(st) ? '|' + optSig : '';
-      return { k: st + '|' + cols.join() + '|' + variant + '|' + sd + '|' + res + '|' + gq + tw, m, cols, sd, res, gq };
+      // (the radial screen, with no Blur and no Turbulence, is the same drawing for every variant: one, not eight)
+      if (st === 'oj' && !optBlur.on && !optWarp.on) variant = 0;
+      return { variant, k: st + '|' + cols.join() + '|' + variant + '|' + sd + '|' + res + '|' + gq + tw, m, cols, sd, res, gq };
     },
     _drawChange(q, variant) { if (isOpt(this.style)) { optTime = this.time; if (optUsed > 400) optUsed = 0; const c = optPool[optUsed] || (optPool[optUsed] = canvas(q.res)); optUsed++; return buildOpt(this.style, q.m, q.res, q.gq, c, variant); } if (this.style === 'i') return buildPhotoE(q.m, variant, q.res, q.gq); eQ = 1; return build(q.cols, variant, 0, 0, 1, q.res, 'e', q.sd, q.gq); },
     // Before drawing a frame: the drawings of the prisms part way through their change, made at once on sheets (each
@@ -1470,24 +1473,33 @@ void main() {
     },
     // Options in a frame: each drawing needed (part way through the change, or wandering) drawn on one 2D sheet.
     _prepareOpt(palette, anim, reqs) {
+      // Kept from frame to frame: a particle part way through its change is drawn once for its colour, size and step
+      // (512 across the change) and that drawing serves every frame that asks for it again. Turning the model with
+      // the zoom still, every frame asks for the same ones, so nothing is drawn; zooming, only the new steps are.
+      // (Before, every drawing was made anew on every frame: some 1,500 circles stamped a frame while turning.)
+      // Wandering (Turbulence) changes every frame: those are drawn for the frame only, as before.
       const want = new Map();
-      for (const [main, variant, px, g] of reqs) { if (!this._changing(anim, g)) continue; const q = this._photo(main, palette, variant, px, g); if (!want.has(q.k)) want.set(q.k, [q, variant]); }
+      for (const [main, variant, px, g] of reqs) { if (!this._changing(anim, g)) continue; const q = this._photo(main, palette, variant, px, g); if (!want.has(q.k)) want.set(q.k, q); }
       if (!want.size) return;
-      const GAP = 2, list = [...want.values()].sort((a, b) => b[0].res - a[0].res);
-      let used = 0;
       optTime = this.time;
-      while (list.length) {
-        const put = []; let x = 0, y = 0, shelf = 0, w = 0;
-        for (let i = 0; i < list.length;) {
-          const r = list[i][0].res; if (x + r > ATLAS) { x = 0; y += shelf + GAP; shelf = 0; }
-          if (y + r > ATLAS) break;
-          put.push([list[i], x, y]); x += r + GAP; shelf = Math.max(shelf, r); w = Math.max(w, x); list.splice(i, 1);
+      const keep = !optWarp.on || !(optWarp.amount > 0);
+      for (const [k, q] of want) {
+        let c = keep && optKeep.get(k);
+        if (c) { optKeep.delete(k); optKeep.set(k, c); } // (most recently used last: the oldest go first)
+        else {
+          c = keep ? (optFree.get(q.res)?.pop() || canvas(q.res)) : (optPool[optUsed] || (optPool[optUsed] = canvas(q.res)));
+          if (!keep) { optUsed = (optUsed + 1) % 400; if (c.width !== q.res) { c.width = c.height = q.res; } }
+          buildOpt(this.style, q.m, q.res, q.gq, c, q.variant);
+          if (keep) { optKeep.set(k, c); optKeepPx += q.res * q.res; }
         }
-        if (!put.length) break;
-        const h = y + shelf, sheet = oSheets[used] || (oSheets[used] = canvas(2)); used++;
-        if (sheet.width < w || sheet.height < h) { sheet.width = Math.max(sheet.width, w); sheet.height = Math.max(sheet.height, h); }
-        const fx = sheet.getContext('2d'); fx.clearRect(0, 0, sheet.width, sheet.height);
-        for (const [[q, variant], px0, py0] of put) { const d = buildOpt(this.style, q.m, q.res, q.gq, optPool[0]?.width === q.res ? optPool[0] : (optPool[0] = canvas(q.res)), variant); fx.drawImage(d, px0, py0); pLive.set(q.k, [sheet, 1, px0, py0, q.res]); }
+        pLive.set(k, [c, 1]);
+      }
+      // (a budget of pixels: past it, the drawings used longest ago give way, their canvases kept for the next ones)
+      for (const [k, c] of optKeep) {
+        if (optKeepPx <= OPT_KEEP_PX) break;
+        if (want.has(k)) continue;
+        optKeep.delete(k); optKeepPx -= c.width * c.height;
+        const l = optFree.get(c.width) || optFree.set(c.width, []).get(c.width); if (l.length < 64) l.push(c);
       }
     },
     // the moment (seconds) the wandering of Options is drawn at (the page sets it every frame)
@@ -1495,7 +1507,7 @@ void main() {
     // Options' Desenfoque and Desplazamiento turbulento: { blur: { on, share, amount }, warp: { on, amount, scale, speed } }
     setOpt(o) {
       if (o.blur) optBlur = { ...optBlur, ...o.blur }; if (o.warp) optWarp = { ...optWarp, ...o.warp }; if (o.sub) optSub = { ...optSub, ...o.sub };
-      const sg = JSON.stringify([optBlur, optSub]); if (sg !== optSig) { optSig = sg; for (const k of [...cache.keys()]) if (k.startsWith('o')) cache.delete(k); }
+      const sg = JSON.stringify([optBlur, optSub]); if (sg !== optSig) { optSig = sg; optKeep.clear(); optKeepPx = 0; for (const k of [...cache.keys()]) if (k.startsWith('o')) cache.delete(k); }
     },
     prepare(palette, anim, reqs) {
       if (!anim || !(anim.move > 0) || this.style === 'g' || isOpt(this.style) || !glInit()) return;

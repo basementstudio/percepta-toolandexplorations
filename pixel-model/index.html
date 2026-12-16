@@ -1823,6 +1823,23 @@ function schedule() { cancelAnimationFrame(raf); raf = requestAnimationFrame(ren
 // and once it stops the new set comes in by a dissolve: pixel by pixel, the old ones giving way to the new, never a
 // jump of all at once (and never a crossfade, which would dim the picture half way).
 let zoomHold = false, ptsZ = 0, dissolve = null;
+// While the wheel turns, the picture already drawn is scaled as a bitmap (one copy of the canvas) instead of every pixel
+// being drawn again at each notch: going away, with all of them on screen, that was 40–65 ms a notch (71,000 circles),
+// enough that the notches came more than 200 ms apart and the full re-sample (the settle) fired in the middle of the
+// gesture. Going closer, the bitmap is used only up to 1.15 times its size (past it the pixels would blur): then the
+// pixels are drawn for real, crisp, and that drawing is the next bitmap (copied at the next notch: copying it at once
+// made the canvas finish drawing it there and then, as long as the drawing itself). Never with the particles on screen (their
+// morph follows the zoom step by step), with an animation playing, with the loupe, or while filming.
+let zSnap = null, drawnZ = 0;
+const zoomSnapOk = () => !shown && !dissolve && !animOn() && !LP.on && !filming && !videoSource && !(prismOn() && prismSeen) && !(KF.open && KF.playing);
+function zoomSnapTake() {
+  if (zSnap === false || zSnap || !zoomSnapOk() || !drawnZ || !cv.width) return;
+  const c = zoomSnapCv || (zoomSnapCv = document.createElement('canvas'));
+  if (c.width !== cv.width || c.height !== cv.height) { c.width = cv.width; c.height = cv.height; }
+  const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.drawImage(cv, 0, 0);
+  zSnap = { c, z: drawnZ, w: cv.width, h: cv.height };
+}
+let zoomSnapCv = null;
 const DISSOLVE_MS = 320;
 function zoomFrom() {
   if (!pts || !ptsZ || Math.abs(zS() / ptsZ - 1) < 1e-6) return null;
@@ -1877,10 +1894,21 @@ function render() {
   const ctx = cv.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, pw, ph);
   const v = viewBox(), z = AW / v.w;
   ctx.setTransform(cv.width / AW * z, 0, 0, cv.height / AH * z, -v.x * cv.width / AW * z, -v.y * cv.height / AH * z);
+  if (zSnap && zSnap.w === cv.width && zSnap.h === cv.height && zoomSnapOk()) {
+    const r = zS() / zSnap.z;
+    if (r <= 1.15) {
+      // (scaled about the model's middle, as zoomFrom scales the pixels)
+      const T = ctx.getTransform(), ox = AW / 2 + S.panX, oy = AH / 2 + S.panY, X = T.a * ox + T.e, Y = T.d * oy + T.f;
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(zSnap.c, X - X * r, Y - Y * r, zSnap.w * r, zSnap.h * r);
+      return;
+    }
+    zSnap = null; // (too close for the bitmap: drawn for real below, and taken again from that)
+  }
   const list = shown || zoomFrom() || dissolving() || pts;
   if (!list) return;
   if (prismOn()) { prismT = prismClock = performance.now() / 1000; prismBusy = false; }
-  drawB(ctx, list); viewQ = 1;
+  drawB(ctx, list); viewQ = 1; drawnZ = zS(); // (going closer past the bitmap: this crisp drawing is the next one, taken at the next notch, once the canvas has drawn it)
   loupeSrc = { list, v, z, w }; loupePaint(); // (the Lupa over it, drawn again with it)
   // moving bubbles: the picture is drawn again every frame while prisms show
   if (prismOn() && PrismSprite.pending && !filming) prismBusy = true; // (some drawings left for the next frame)
@@ -1973,7 +2001,7 @@ frame.addEventListener('dblclick', () => { if (S.panX || S.panY) { S.panX = S.pa
 addEventListener('keydown', e => { if (e.key === 'Shift' && !turn) frame.classList.add('moving'); });
 addEventListener('keyup', e => { if (e.key === 'Shift' && !turn) frame.classList.remove('moving'); });
 frame.addEventListener('pointerup', endTurn); frame.addEventListener('pointercancel', endTurn);
-frame.addEventListener('wheel', e => { e.preventDefault(); S.zoom = clamp(S.zoom * Math.exp(-e.deltaY * .0015), .4, zMax()); zoomHold = true; sync(true); zoomHold = false; clearTimeout(frame.t); frame.t = setTimeout(() => sync(), 200); }, { passive: false });
+frame.addEventListener('wheel', e => { e.preventDefault(); S.zoom = clamp(S.zoom * Math.exp(-e.deltaY * .0015), .4, zMax()); zoomHold = true; zoomSnapTake(); sync(true); zoomHold = false; clearTimeout(frame.t); frame.t = setTimeout(() => { zSnap = null; sync(); }, 200); }, { passive: false });
 
 // ---------- Animation ----------
 // Every animation is a loop of Duración del loop seconds, played on screen and exported as is. A mano: the

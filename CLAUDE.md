@@ -169,6 +169,11 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
 - **La cámara es independiente:** cambiar un parámetro nunca reencuadra ni hace zoom out; solo otro modelo se reencuadra.
 - **Zoom con la rueda sin flicker:** mientras gira, los puntos que hay se escalan como una imagen (no se vuelven a
   sortear en cada paso); al detenerse (200 ms) entra el set nuevo con un fundido punto por punto (`zoomFrom`, `dissolving`).
+  **Mientras gira, se escala una foto del cuadro** (`zSnap`: una copia del lienzo, no cada punto dibujado de nuevo):
+  alejándose con todos los puntos en pantalla eran 40–65 ms por muesca y el recálculo saltaba en medio del gesto; ahora
+  ~1 ms y un solo recálculo al soltar. Acercándose, la foto sirve hasta ×1,15 su tamaño; más allá los puntos se dibujan
+  de verdad (nítidos) y ese cuadro es la foto siguiente, copiada en la muesca siguiente. No se usa con las partículas en
+  pantalla (su morph sigue al zoom paso a paso), con una animación, la lupa, un video o filmando (`zoomSnapOk`).
 - **Imagen:** se carga de frente (0°), no rota salvo con la herramienta **Rotación** (barra izquierda); Relieve y Cortar
   saltos en 0 por defecto; las líneas siguen la profundidad de la foto aunque Relieve sea 0.
 - Barra izquierda (tipo Adobe): **Profundidad** (Lejos / Cerca achica o agranda los puntos), Rotación (solo Imagen) y
@@ -359,6 +364,12 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   el vidrio, su luz y su borde quedan quietos. La foto va un poco más grande que el círculo (×1,22) para no acabarse.
 - Se sacaron a pedido las partículas A (prisma), B (brillo), C y D (átomos) (no confundir con Option A–D) y la
   transición por tiempo (también el "Morph por tiempo", que se probó de nuevo y no funcionó).
+- **Partículas a mitad del morph, guardadas de un cuadro al otro** (`optKeep` en `_prepareOpt`): cada dibujo (color,
+  tamaño, paso de 512) se hace una vez y sirve a todos los cuadros que lo piden; girar con el zoom quieto ya no dibuja
+  nada (antes ~1.500 círculos estampados por cuadro: más de la mitad del tiempo). Presupuesto de 24 M píxeles, se van
+  los usados hace más tiempo. La trama radial sin Desenfoque ni Turbulencia es el mismo dibujo en las 8 variantes (uno
+  solo). Con Turbulencia cambia cada cuadro: se dibuja para el cuadro, como antes. Medido sin placa de video: girar con
+  partículas, de 6 s a 2,4 s de página trabada; zoom con partículas, de 2,1 s a nada; alejarse, de 8 s a 1,3 s.
 - **Performance:** con movimiento, los prismas de Orbs de cada cuadro se dibujan juntos en una sola hoja
   (`PrismSprite.prepare`) a 30 pasos por segundo y del tamaño en que se ven (con 2 px vacíos entre uno y otro: sin eso, un resto de la hoja
   dibujaba una línea de 1 px abajo); el cuadro se redibuja solo cuando cambian.
