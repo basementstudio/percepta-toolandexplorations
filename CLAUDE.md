@@ -173,6 +173,7 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   Rótulos largos: acortalos en el mapa `SHORT` de `toolbar.js`. Solo el dial que se mueve llega a la herramienta.
 - Lo que se saca de la interfaz pero el código sigue leyendo va envuelto en `.gone` (queda en su valor fijo).
 - **Escala** (slider) hasta ×12.
+- **Valores por defecto** (16/12, a pedido): **Follow shape 0,75** y **Contrast 0,50** (antes 1 y 1), en todas las fuentes.
 - **Nombres** (16/12): la sección **Pixels** se llama **Particles**, y Pixel size / Pixel spacing son **Particle size** /
   **Particle spacing** (también la pista de la timeline). **Line spacing** arranca en 4 (antes 3).
 - **Panel derecho sin título**: no se ve el "Pixel" / "Halftone" grande de DialKit ni las líneas de arriba; arranca con
