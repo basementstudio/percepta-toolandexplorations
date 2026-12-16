@@ -6,11 +6,23 @@
     { name: 'Pixel', path: '', also: ['pixel-model/', 'pixel-image/', 'prism/'] },
     // (Transiciones: sent to the discards at the user's request; transiciones/ stays, with no link)
     { name: 'Halftone', path: 'halftone/' },
-    // (Bonsai: Pixel Model as it was on Nov 11, a snapshot with its own copies of that time's code in bonsai/)
-    { name: 'Bonsai', path: 'bonsai/' },
   ];
   const script = document.currentScript;
   const root = new URL('./', script.src);
+  // The type: ABC Areal (Regular and Medium) for the interface, ABC Areal Mono for numbers and values, in every tool
+  // and in the DialKit panel (which brings its own system font and Geist Mono). Weights above Medium use Medium, so
+  // nothing is drawn in a made-up bold.
+  {
+    const F = n => new URL('fonts/' + n, root).href, face = (fam, file, w) => `@font-face { font-family: "${fam}"; src: url("${F(file)}") format("truetype"); font-weight: ${w}; font-display: swap; }`;
+    const st = document.createElement('style');
+    st.textContent = [face('ABC Areal', 'ABCAreal-Regular.ttf', '100 450'), face('ABC Areal', 'ABCAreal-Medium.ttf', '451 900'),
+      face('ABC Areal Mono', 'ABCArealMono-Regular.ttf', '100 450'), face('ABC Areal Mono', 'ABCArealMono-Medium.ttf', '451 550'), face('ABC Areal Mono', 'ABCArealMono-Bold.ttf', '551 900'),
+      ':root { --font: "ABC Areal", system-ui, sans-serif; --mono: "ABC Areal Mono", ui-monospace, monospace; }',
+      'body, button, input, select, textarea { font-family: var(--font); }',
+      '.dialkit-root, .dialkit-root button, .dialkit-root input { font-family: var(--font) !important; }',
+      '.dialkit-root .dialkit-slider-value, .dialkit-root .dialkit-slider-input, .dialkit-root input[type="number"] { font-family: var(--mono) !important; }'].join('\n');
+    document.head.appendChild(st);
+  }
   const isFile = location.protocol === 'file:';
   const norm = p => p.replace(/index\.html$/, '').replace(/\/?$/, '/');
   const here = norm(location.pathname); // (the page: also what each remembers its folded sections by)
@@ -235,13 +247,13 @@
   window.PerceptaModeBar = (stage, html) => {
     if (!document.getElementById('pmode-style')) {
       const st = document.createElement('style'); st.id = 'pmode-style';
-      st.textContent = `.pmode { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 10px; padding: 4px; border-radius: 10px; background: var(--surface, #fbfaf8); box-shadow: 0 0 0 1px var(--line, #dcd7cf), 0 4px 14px rgb(0 0 0 / .06); white-space: nowrap; font: 500 12px var(--font, Inter, system-ui, sans-serif); color: var(--text-2, #5e5850); }
+      st.textContent = `.pmode { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 10px; padding: 4px; border-radius: 10px; background: var(--surface, #fafafa); box-shadow: 0 0 0 1px var(--line, #dcdcdc), 0 4px 14px rgb(0 0 0 / .06); white-space: nowrap; font: 500 12px var(--font, Inter, system-ui, sans-serif); color: var(--text-2, #5c5c5c); }
 .pmode .seg { min-width: 300px; }
 .pmode .pm-chaos { display: flex; align-items: center; gap: 10px; padding: 0 8px; }
 .pmode .pm-chaos input { width: 180px; }
 .pmode .pm-sq { display: flex; align-items: center; gap: 6px; padding: 0 10px 0 4px; cursor: pointer; }
-.pmode .pm-sq input { accent-color: var(--text, #1a1714); margin: 0; }
-.pmode output { font: 12px var(--mono, ui-monospace, monospace); color: var(--text, #1a1714); min-width: 36px; text-align: right; }`;
+.pmode .pm-sq input { accent-color: var(--text, #111111); margin: 0; }
+.pmode output { font: 12px var(--mono, ui-monospace, monospace); color: var(--text, #111111); min-width: 36px; text-align: right; }`;
       document.head.appendChild(st);
     }
     const el = document.createElement('div'); el.innerHTML = html;
@@ -377,18 +389,18 @@
   window.PerceptaTimeline = o => {
     if (!document.getElementById('ptl-style')) {
       const st = document.createElement('style'); st.id = 'ptl-style';
-      st.textContent = `.ptl { position: absolute; left: 10px; right: 10px; top: 10px; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; border-radius: 10px; background: color-mix(in srgb, var(--surface, #fbfaf8) 92%, transparent); box-shadow: 0 0 0 1px var(--line, #dcd7cf), 0 4px 14px rgb(0 0 0 / .06); font: 500 12px/1 var(--font, Inter, system-ui, sans-serif); color: var(--text-2, #5e5850); opacity: .55; transition: opacity .15s; cursor: default; touch-action: none; }
+      st.textContent = `.ptl { position: absolute; left: 10px; right: 10px; top: 10px; z-index: 3; display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; border-radius: 10px; background: color-mix(in srgb, var(--surface, #fafafa) 92%, transparent); box-shadow: 0 0 0 1px var(--line, #dcdcdc), 0 4px 14px rgb(0 0 0 / .06); font: 500 12px/1 var(--font, Inter, system-ui, sans-serif); color: var(--text-2, #5c5c5c); opacity: .55; transition: opacity .15s; cursor: default; touch-action: none; }
 .frame:hover .ptl, .ptl:focus-within, .ptl.drag { opacity: 1; }
 .ptl[hidden] { display: none; }
-.ptl button { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 7px; background: var(--fill, #efece7); color: var(--text, #1a1714); cursor: pointer; padding: 0; }
-.ptl button:hover { background: var(--line, #dcd7cf); }
-.ptl button:focus-visible { outline: 2px solid var(--accent, #1a1714); outline-offset: 1px; }
+.ptl button { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 7px; background: var(--fill, #efefef); color: var(--text, #111111); cursor: pointer; padding: 0; }
+.ptl button:hover { background: var(--line, #dcdcdc); }
+.ptl button:focus-visible { outline: 2px solid var(--accent, #111111); outline-offset: 1px; }
 .ptl .trk { position: relative; flex: 1; height: 22px; cursor: pointer; }
-.ptl .trk::before { content: ''; position: absolute; left: 0; right: 0; top: 9px; height: 4px; border-radius: 2px; background: var(--line, #dcd7cf); }
+.ptl .trk::before { content: ''; position: absolute; left: 0; right: 0; top: 9px; height: 4px; border-radius: 2px; background: var(--line, #dcdcdc); }
 .ptl .trk.ro { cursor: default; }
-.ptl .fill { position: absolute; left: 0; top: 9px; height: 4px; border-radius: 2px; background: var(--text, #1a1714); }
-.ptl .knob { position: absolute; top: 4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--surface, #fbfaf8); border: 1.5px solid var(--text, #1a1714); box-sizing: border-box; }
-.ptl .tm { flex: none; min-width: 84px; text-align: right; font: 12px var(--mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; color: var(--text, #1a1714); }`;
+.ptl .fill { position: absolute; left: 0; top: 9px; height: 4px; border-radius: 2px; background: var(--text, #111111); }
+.ptl .knob { position: absolute; top: 4px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--surface, #fafafa); border: 1.5px solid var(--text, #111111); box-sizing: border-box; }
+.ptl .tm { flex: none; min-width: 84px; text-align: right; font: 12px var(--mono, ui-monospace, monospace); font-variant-numeric: tabular-nums; color: var(--text, #111111); }`;
       document.head.appendChild(st);
     }
     const bar = document.createElement('div'); bar.className = 'ptl'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Timeline');
@@ -595,6 +607,14 @@
   // jumps back to invisible) and the stagger starts once the panel has been built, as DialKit draws it after load.
   // It moves `translate`, not `transform`, so an element's own transform (a bar centred with one) stays as it is.
   // Only what is on screen takes part (what is below the panel's fold just shows), so the whole stagger stays short.
+  // PerceptaStagger(els): the same entrance for any list of elements, in order (the timeline uses it as it opens).
+  window.PerceptaStagger = els => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !document.documentElement.animate) return;
+    els = [...els].filter(el => el && el.getClientRects().length);
+    const step = Math.min(40, 900 / Math.max(1, els.length)); // (ms between one and the next; the last starts within 0.9 s)
+    els.forEach((el, i) => el.animate([{ opacity: 0, translate: '0 12px' }, { opacity: 1, translate: '0 0' }],
+      { duration: 1000, delay: i * step, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' }));
+  };
   (() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !document.documentElement.animate) return;
     const ORDER = [
@@ -618,9 +638,7 @@
         const r = el.getBoundingClientRect();
         if (r.width && r.height && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth) els.push(el);
       }
-      const step = Math.min(40, 900 / Math.max(1, els.length)); // (ms between one and the next; the last starts within 0.9 s)
-      els.forEach((el, i) => el.animate([{ opacity: 0, translate: '0 12px' }, { opacity: 1, translate: '0 0' }],
-        { duration: 1000, delay: i * step, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' }));
+      window.PerceptaStagger(els);
       html.classList.remove('p-enter');
     };
     addEventListener('load', () => requestAnimationFrame(go));

@@ -4,35 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pixel</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 /* Caracteres (the particle): ABC Areal Mono */
 @font-face { font-family: "ABC Areal Mono"; src: url("../fonts/ABCArealMono-Regular.ttf") format("truetype"); font-display: swap; }
 :root {
-  --page: #f4f2ee;
-  --stage: #e9e6e0;
-  --surface: #fbfaf8;
-  --fill: #efece7;
-  --line: #dcd7cf;
-  --text: #1a1714;
-  --text-2: #5e5850;
-  --text-3: #8f887e;
-  --accent: #1a1714;
-  --accent-text: #fbfaf8;
-  --font: Inter, system-ui, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, monospace;
+  --page: #f4f4f4;
+  --stage: #e9e9e9;
+  --surface: #fafafa;
+  --fill: #efefef;
+  --line: #dcdcdc;
+  --text: #111111;
+  --text-2: #5c5c5c;
+  --text-3: #8c8c8c;
+  --accent: #111111;
+  --accent-text: #fafafa;
+  --font: "ABC Areal", system-ui, sans-serif;
+  --mono: "ABC Areal Mono", ui-monospace, monospace;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --page: #161513; --stage: #11100f; --surface: #1d1c1a; --fill: #282624; --line: #34312d;
-    --text: #eeeae4; --text-2: #b0a99f; --text-3: #7d776e; --accent: #eeeae4; --accent-text: #161513;
+    --page: #161616; --stage: #111111; --surface: #1d1d1d; --fill: #282828; --line: #333333;
+    --text: #eeeeee; --text-2: #ababab; --text-3: #7a7a7a; --accent: #eeeeee; --accent-text: #161616;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --page: #161513; --stage: #11100f; --surface: #1d1c1a; --fill: #282624; --line: #34312d;
-  --text: #eeeae4; --text-2: #b0a99f; --text-3: #7d776e; --accent: #eeeae4; --accent-text: #161513;
+  --page: #161616; --stage: #111111; --surface: #1d1d1d; --fill: #282828; --line: #333333;
+  --text: #eeeeee; --text-2: #ababab; --text-3: #7a7a7a; --accent: #eeeeee; --accent-text: #161616;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -54,7 +53,7 @@ main { position: relative; display: grid; place-items: center; overflow: hidden;
 .busy { position: absolute; top: 12px; right: 14px; font: 11px var(--mono); color: var(--text-3); }
 .hud { position: absolute; top: 54px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: var(--surface); color: var(--text-2); border-radius: 8px; padding: 6px 12px; font-size: 12px; box-shadow: 0 0 0 1px var(--line); font-variant-numeric: tabular-nums; }
 .tt { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 4px 16px rgb(0 0 0 / .06); white-space: nowrap; z-index: 5; }
-.tt { flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100% - 24px); }
+.tt { flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100% - 400px); } /* (clear of the tools on the left and the light / dark toggle and Timeline on the right: it wraps to a second row before it reaches them) */
 .tt-sep { width: 1px; height: 28px; background: var(--line); flex: none; }
 .tt-check { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); cursor: pointer; }
 .tt-check input { accent-color: var(--text); margin: 0; }
@@ -64,7 +63,7 @@ main { position: relative; display: grid; place-items: center; overflow: hidden;
 .tt-play .i-stop, .tt-play[aria-pressed="true"] .i-play { display: none; }
 .tt-play[aria-pressed="true"] .i-stop { display: block; }
 .tt-play:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.tt .slider { width: 120px; gap: 0 8px; }
+.tt .slider { width: 104px; gap: 0 8px; }
 .tt .slider label { font-size: 11px; }
 .tt .slider output { font-size: 11px; }
 .tt .seg button { flex: none; padding: 0 8px; font-variant-numeric: tabular-nums; }
@@ -164,6 +163,7 @@ main.kf-open .crop-hud { bottom: calc(72px + var(--kfh)); }
 .kf-head .tm { font: 12px var(--mono); font-variant-numeric: tabular-nums; min-width: 92px; }
 .kf-head label { display: inline-flex; align-items: center; gap: 6px; color: var(--text-2); }
 .kf-head input, .kf-head select { height: 28px; border: 0; border-radius: 7px; background: var(--fill); color: var(--text); font: 12px var(--mono); padding: 0 6px; }
+.kf-head select { font: 500 12px var(--font); }
 .kf-head input { width: 56px; }
 .kf-head .kf-morph[hidden] { display: none; }
 .kf-head > * { white-space: nowrap; flex: none; }
@@ -260,7 +260,7 @@ main.kf-open .crop-hud { bottom: calc(72px + var(--kfh)); }
         <label>Frames <select id="kf-fps" aria-label="Frames per second"><option>12</option><option>15</option><option>24</option><option>30</option><option>60</option></select></label>
         <select id="kf-res" aria-label="Video resolution" title="Long side of the video: 2K 2560 px, Full HD 1920 px"><option value="2k">2K</option><option value="hd">Full HD</option></select>
         <select id="kf-fmt" aria-label="Video format" title="MP4, animated GIF (up to 640 px and 15 fps), or PNG sequence"><option value="mp4">MP4</option><option value="gif">GIF</option><option value="png">PNG (.zip)</option></select>
-        <button class="primary" id="kf-video" title="Exports the keyframe animation as a video">Export</button>
+        <button class="primary" id="kf-video" title="Exports the keyframe animation as a video; with no keyframes, the chosen animation (Hover, Reveal, Interactive)">Export</button>
         <button class="ic" id="kf-clear" title="Clear all keyframes" aria-label="Clear all keyframes"><svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4h9M5.5 4V2.5h3V4M3.8 4l.6 8h5.2l.6-8"/></svg></button>
         <button class="ic" id="kf-fold" title="Fold the timeline" aria-label="Fold the timeline"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5l3-3"/></svg></button>
       </div>
@@ -289,21 +289,24 @@ main.kf-open .crop-hud { bottom: calc(72px + var(--kfh)); }
       </div>
       <div id="sl-revOrg" data-for="reveal"></div>
       <div id="sl-revSoft" data-for="reveal"></div>
-      <label class="tt-check" data-for="reveal" title="Each pixel grows from 0 to 100% as it appears; off, it appears all at once"><input type="checkbox" data-check="revScale"> Grow from 0 to 100%</label>
+      <label class="tt-check" data-for="reveal" title="Each pixel grows from 0 to 100% as it appears; off, it appears all at once"><input type="checkbox" data-check="revScale"> Grow in</label>
       <div id="sl-paintRate" data-for="paint"></div>
       <div id="sl-paintDur" data-for="paint"></div>
       <label class="tt-check" data-for="paint" title="Each pixel lands on a random spot of the model, not the one nearest the cursor"><input type="checkbox" data-check="paintRand"> Random spot</label>
       <button class="tt-play" id="paint-reset" data-for="paint" title="Empties the canvas to paint again">Reset</button>
       <button class="tt-play" id="paint-all" data-for="paint" title="Fills in the model from the cursor (or the center)">Complete</button>
+      <div class="gone">
       <div class="seg" data-key="ease" aria-label="Motion curve" data-for="reveal paint">
         <button data-v="lin" title="Linear">Linear</button><button data-v="in" title="Starts slow and speeds up">Ease in</button><button data-v="out" title="Starts fast and slows down">Ease out</button><button data-v="inOut" title="Slow, fast, slow">Smooth</button><button data-v="back" title="Overshoots a little and comes back">Bounce</button>
+      </div>
       </div>
       <div id="sl-revHold" data-for="reveal"></div>
       <div class="seg" data-key="ttDir" aria-label="Direction" data-for="turn">
         <button data-v="1" title="To the right" aria-label="To the right">→</button><button data-v="-1" title="To the left" aria-label="To the left">←</button>
       </div>
       <label class="tt-check" data-for="turn" title="The pixels stay stuck to the model and turn with it; off, every frame is drawn again"><input type="checkbox" data-check="ttFixed"> Fixed pixels</label>
-      <div id="sl-ttDur" data-for="hover turn reveal"></div>
+      <div class="gone"><div id="sl-ttDur" data-for="hover turn reveal"></div></div>
+      <div class="gone">
       <i class="tt-sep" data-for="hover turn reveal paint"></i>
       <div class="seg" data-key="ttFps" aria-label="Video frames per second" data-for="hover turn reveal paint">
         <button data-v="8">8</button><button data-v="9">9</button><button data-v="12">12</button><button data-v="15">15</button><button data-v="24">24</button><button data-v="30">30</button><button data-v="60">60</button>
@@ -312,6 +315,7 @@ main.kf-open .crop-hud { bottom: calc(72px + var(--kfh)); }
         <button data-v="mp4" title="MP4 2K, at maximum quality">MP4</button><button data-v="gif" title="Looping animated GIF, up to 640 px and 15 fps">GIF</button><button data-v="png" title="Image sequence: every frame as a lossless PNG, in a .zip (much heavier)">PNG sequence (.zip)</button>
       </div>
       <button class="btn primary" id="video" data-for="hover turn reveal paint" title="Looping MP4 2K, cropped to the model, with the background (MP4 has no transparency)">Export video</button>
+      </div>
     </div>
   </main>
 
@@ -549,7 +553,7 @@ function viewBoxNow() { const ar = AW / AH, h = 1.15 / zS(), hx = ar >= 1 ? h * 
 const DEFAULTS = {
   yaw: -20, pitch: 12, zoom: 1, panX: 0, panY: 0, lightAz: 220, lightEl: 40, ambient: .25, shadow: .65,
   count: 40000, size: 3, sizeMin: .6, sizeMax: 3, contrast: 1, threshold: 0, edge: .8, jitter: 1, seed: 1,
-  anim: 'none', fps: 8, boil: .35, floatAmp: 6, floatSpeed: .4, floatScale: 1, hoverRadius: 140, hoverForce: 1,
+  anim: 'stable', fps: 8, boil: .35, floatAmp: 6, floatSpeed: .4, floatScale: 1, hoverRadius: 140, hoverForce: 1,
   ttDur: 6, ttFps: '24', ttDir: '1', ttFixed: true, turn: false, vidFmt: 'mp4',
   monoPalette: 0, grad: 'healthcare', gradHow: 'linear', gradA: [.2, .5], gradB: [.8, .5], colorMode: 'random', colorSrc: 'pal', colorHow: 'random', pType: 'oj', eLevels: 2, eRot: 45, eGap: .12, eSize: 1, gRefr: 1, gDepth: .62, gDisp: 1, gLight: 1, gBlur: .4, pMode: 'zoom', pSpread: .5, gRows: 15, gSize: 1, mFrom: 17, mTo: 285, oBlur: false, oBlurShare: .4, oBlurAmt: 10, oRound: true, oWarp: false, oWarpAmt: .3, oWarpScale: 1, oWarpSpeed: .5, gTrans: 'blur', pMove: .35, pSpeed: .6, pTurb: 1.2, bloom: 0, bloomSel: false, dof: false, dofA: [.3, .25], dofB: [.7, .8], imgRot: false, ink: '#111111', palette: window.PERCEPTA_PALETTES[0].colors.slice(), bg: '#FAFAFA', bgExport: false, stroke: false, strokeW: .5,
   rlDepth: 0, rlCut: 0, rlFlat: false, pbType: 'auto', bridge: 'a', bArray: false, bArrayN: 1, mzCount: '1', mzHeight: 1.5, shape: 'torus', bKind: 'auto', bW: 1, bD: .85, bH: 7, bFloors: 40, bTiers: 4, bTaper: .6, bTwist: 1.2, bFins: 3, bSlab: .4, bCrown: true, aspect: '16:9', orient: 'h', expScale: '1', lines: true, lineGap: 5, lineFollow: 1, lineAM: true, lineDot: 0, snap: false, cell: 6, cellGap: 1, onlyPal: false, square: false, round1a: false, dir: '1b', blend: false, blendA: [.25, .5], blendB: [.75, .5], chaos: 0, handJit: 1,
@@ -1746,6 +1750,8 @@ let artKey = '';
 // Giro, Inclinación and Turntable are not offered.
 const rotLocked = () => preset === 'relief' && !modelName.includes('.') && !S.imgRot;
 function sync(fast) {
+  // (an animation's loop lasts the timeline's Duration: one length, set there; the bar's Loop duration is gone)
+  try { S.ttDur = KF.dur; } catch (e) {}
   if (kfColorT !== null && JSON.stringify(kfColorState()) !== kfColorSig) { kfColorT = null; kfMix = null; kfColorMid = false; } // the colour changed by hand
   if (rotLocked()) { S.yaw = 0; S.pitch = 0; S.turn = false; }
   // the largest is the size everything spaces by and draws at (a pixel's share of it, sc, goes down to the smallest)
@@ -1811,7 +1817,11 @@ function sync(fast) {
   else if (k !== key || (!fast && fastNext)) { const was = pts && zoomFrom(); fastNext = !!fast; pts = build(fast); key = k; ptsPan = [S.panX, S.panY]; ptsZ = zS(); if (was) dissolveFrom(was); }
   // Moved in the frame (Shift + drag): the same pixels, shifted; nothing is re-sampled.
   if (ptsPan[0] !== S.panX || ptsPan[1] !== S.panY) { const dx = S.panX - ptsPan[0], dy = S.panY - ptsPan[1]; for (const p of pts) { p.x += dx; p.y += dy; } ptsPan = [S.panX, S.panY]; }
-  if (S.anim !== prevAnim) { prevAnim = S.anim; for (const p of pts) p.dx = p.dy = p.vx = p.vy = 0; lastT = 0; }
+  if (S.anim !== prevAnim) {
+    // Hover, Reveal and Interactive are exported from the timeline (its frames, format and Export): choosing one opens it
+    if (prevAnim !== undefined && ['hover', 'reveal', 'paint'].includes(S.anim) && !KF.open && !filming) kfOpen(true);
+    prevAnim = S.anim; for (const p of pts) p.dx = p.dy = p.vx = p.vy = 0; lastT = 0;
+  }
   play();
   if (typeof kfHoldFrame === 'function') kfHoldFrame(fast);
   schedule();
@@ -2266,7 +2276,7 @@ function showAt(t) {
   return true;
 }
 PerceptaTimeline({
-  frame, active: () => animOn() && S.anim !== 'hover' && !filming, duration: loopLen, time: nowT, playing: () => !paused,
+  frame, active: () => animOn() && S.anim !== 'hover' && !filming && !KF.open, duration: loopLen, // (with the timeline open, its own player and Duration stand for this one: not both) time: nowT, playing: () => !paused,
   toggle: () => { if (paused) { paused = false; t0 = performance.now() - pausedT * 1000; player = requestAnimationFrame(step); } else { pausedT = nowT(); paused = true; cancelAnimationFrame(player); player = 0; } },
   seek: t => { lastIdx = -1; if (paused) { pausedT = t; showAt(t); } else t0 = performance.now() - t * 1000; },
 });
@@ -2448,12 +2458,12 @@ function zipStored(files) {
 // ---------- Video ----------
 // The loop of the chosen animation, every frame drawn in full, encoded as an MP4 (WebCodecs), cropped to what
 // the pixels cover over the loop. The last frame is one step short of the first, so it loops without a seam.
-let kfFilm = false; // Exportar video of the keyframe timeline: its length, frame rate and format, every frame its view
+let kfFilm = false, kfAnim = false; // (kfAnim: the timeline's Export with no keyframes, for the chosen animation: its own frames, the timeline's format, frame rate and size) // Exportar video of the keyframe timeline: its length, frame rate and format, every frame its view
 $('#video').addEventListener('click', async () => {
   if (filming || (S.anim === 'none' && !S.turn && !kfFilm && !videoSource)) return;
-  const format = kfFilm ? $('#kf-fmt').value : S.vidFmt, png = format === 'png', gif = format === 'gif', view0 = [S.yaw, S.pitch, S.panX, S.panY, S.zoom, S.rlDepth, S.sizeMin, S.sizeMax, S.dof, S.dofA.slice(), S.dofB.slice()];
+  const viaKf = kfFilm || kfAnim, format = viaKf ? $('#kf-fmt').value : S.vidFmt, png = format === 'png', gif = format === 'gif', view0 = [S.yaw, S.pitch, S.panX, S.panY, S.zoom, S.rlDepth, S.sizeMin, S.sizeMax, S.dof, S.dofA.slice(), S.dofB.slice()];
   if (!png && !gif && (!('VideoEncoder' in window) || !window.Mp4Muxer)) return toast('This browser cannot export video: try Chrome, Edge or Safari.');
-  const btn = kfFilm ? $('#kf-video') : $('#video'), label = btn.textContent, fps = Math.min(gif ? 15 : Infinity, kfFilm ? +$('#kf-fps').value : +S.ttFps);
+  const btn = viaKf ? $('#kf-video') : $('#video'), label = btn.textContent, fps = Math.min(gif ? 15 : Infinity, viaKf ? +$('#kf-fps').value : +S.ttFps);
   const source = videoSource, sourceTime = source?.currentTime, sourcePlaying = source && !source.paused;
   const run = !source && !kfFilm && S.anim === 'paint' ? paintRun(fps) : null;
   // keyframes play once (first frame to last, both kept); the animations loop (the last frame one step short of the first)
@@ -2502,7 +2512,7 @@ $('#video').addEventListener('click', async () => {
     const b = loupeBox({ x0: Math.max(b0.x0, x0 - pad), y0: Math.max(b0.y0, y0 - pad), x1: Math.min(b0.x1, x1 + pad), y1: Math.min(b0.y1, y1 + pad) });
     // 2K: the crop drawn as large as fits 2560 × 1440 (or 1440 × 2560 when it stands up), every pixel redrawn at
     // that size so it stays sharp; even dimensions (H.264).
-    const bw = b.x1 - b.x0, bh = b.y1 - b.y0, [RL, RS] = gif ? [640, 640] : kfFilm ? ({ '2k': [2560, 1440], hd: [1920, 1080] }[$('#kf-res').value] || [2560, 1440]) : [2560, 1440], sc = Math.min(RL / Math.max(bw, bh), RS / Math.min(bw, bh)), W = Math.round((b.x1 - b.x0) * sc / 2) * 2, H = Math.round((b.y1 - b.y0) * sc / 2) * 2;
+    const bw = b.x1 - b.x0, bh = b.y1 - b.y0, [RL, RS] = gif ? [640, 640] : viaKf ? ({ '2k': [2560, 1440], hd: [1920, 1080] }[$('#kf-res').value] || [2560, 1440]) : [2560, 1440], sc = Math.min(RL / Math.max(bw, bh), RS / Math.min(bw, bh)), W = Math.round((b.x1 - b.x0) * sc / 2) * 2, H = Math.round((b.y1 - b.y0) * sc / 2) * 2;
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const ctx = c.getContext('2d');
     const paint = async i => {
@@ -2575,7 +2585,7 @@ $('#video').addEventListener('click', async () => {
     }
     for (const p of pts) p.dx = p.dy = p.vx = p.vy = 0;
     if (kfFilm) [S.yaw, S.pitch, S.panX, S.panY, S.zoom, S.rlDepth, S.sizeMin, S.sizeMax, S.dof, S.dofA, S.dofB] = view0;
-    filming = false; kfFilm = false; btn.disabled = false; btn.textContent = label; key = ''; shown = null; sync();
+    filming = false; kfFilm = false; kfAnim = false; btn.disabled = false; btn.textContent = label; key = ''; shown = null; sync();
   }
 });
 
@@ -2967,6 +2977,8 @@ for (const t of ['pointerdown', 'pointermove', 'pointerup', 'click', 'dblclick',
 function kfOpen(on) {
   if (KF.playing) kfToggle();
   KF.open = on; stage.classList.toggle('kf-open', on); document.body.classList.toggle('kf-open', on); kfEl.hidden = !on;
+  // (opening, it comes in as the page does: the panel, then its controls and the tracks' names, one after another)
+  if (on) window.PerceptaStagger?.([kfEl, ...kfEl.querySelectorAll('.kf-head > *, .kf-names > *')]);
   if (videoSource) {
     videoSource.suspend(); // Opening or closing the editor never starts the source playing.
     videoSource.element.inert = on;
@@ -3162,7 +3174,7 @@ $('#kf-clear').addEventListener('click', () => { if (!kfCount()) return; if (KF.
 try { kfQ = [1, 2, 3, 4].includes(+localStorage.getItem('percepta-preview-q')) ? +localStorage.getItem('percepta-preview-q') : 1; } catch (e) {}
 $('#kf-q').value = String(kfQ);
 $('#kf-q').addEventListener('change', e => { kfQ = +e.target.value || 1; try { localStorage.setItem('percepta-preview-q', kfQ); } catch (err) {} if (KF.playing) render(); else if (KF.open) kfSeek(KF.t); else sync(); });
-$('#kf-dur').addEventListener('change', e => { KF.dur = clamp(+e.target.value || 5, .5, 120); e.target.value = KF.dur; KF.t = Math.min(KF.t, KF.dur); kfDraw(); });
+$('#kf-dur').addEventListener('change', e => { KF.dur = clamp(+e.target.value || 5, .5, 120); e.target.value = KF.dur; KF.t = Math.min(KF.t, KF.dur); kfDraw(); sync(); });
 $('#kf-fps').value = '30';
 for (const [id, k, lo, hi] of [['#kf-mrot', 'mRot', -720, 720], ['#kf-mspread', 'mSpread', 0, 300], ['#kf-mnoise', 'mNoise', 0, 400]]) {
   const el = $(id); el.value = KF[k];
@@ -3237,8 +3249,9 @@ kfArea.addEventListener('pointerup', e => {
 });
 // the video of the keyframes (the same encoder as the animations)
 $('#kf-video').addEventListener('click', () => {
-  if (!kfAnimated() && !videoSource) return toast('Add at least two keyframes on a track (I) to export.');
   if (KF.playing) kfToggle();
+  // no keyframes but an animation chosen (Hover, Reveal, Interactive, Turntable): that animation, as the bar's Export did
+  if (!kfAnimated() && !videoSource) { if (S.anim !== 'none' && S.anim !== 'stable' || S.turn) { kfAnim = true; $('#video').click(); return; } return toast('Add at least two keyframes on a track (I), or choose an animation, to export.'); }
   kfFilm = true; $('#video').click();
 });
 kfDraw();

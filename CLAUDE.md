@@ -9,7 +9,7 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
 - **Rama:** todo el trabajo vive en `claude/vigilant-turing-t6sljd` (no en `main`). Partí de ahí; para juntar trabajo,
   pull requests hacia esa rama. Antes de empezar, `git fetch` y traé lo nuevo: varias personas trabajan en paralelo.
 - **Idioma:** hablá con la persona en el idioma en que escribe (en general, español rioplatense). La **interfaz** de las
-  herramientas va **en inglés** (se tradujo toda a pedido: Pixel, Halftone, Bonsai, la barra de arriba y lo compartido;
+  herramientas va **en inglés** (se tradujo toda a pedido: Pixel, Halftone, la barra de arriba y lo compartido;
   Transiciones y Photo Preset, sin enlaces, quedaron en español). **Este archivo nombra los controles por su nombre en
   español de antes**: Fuente → Source, Partícula → Particle, Lupa → Loupe, Aumento → Magnification, Plana → Flat,
   Un color → One color, Monocromática → Monochrome, Paleta → Palette, Gradientes → Gradients, Por luz → By light,
@@ -119,16 +119,9 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   en Pixel. Exporta **MP4** 2K / Full HD (`kfApplyT`, `paintFrame`). El campo suavizado se guarda por desenfoque, en
   octavos de octava (`readField`; antes, uno nuevo por cuadro: medio segundo cada uno). No es la "Separaciones" descartada (esa usaba las tintas de la marca):
   este CMYK lo pidieron así.
-- `bonsai/` — **Bonsai**: Pixel Model **tal como estaba el 11 de noviembre** (commit 1ba74aa), con el bonsái sin maceta
-  en tres colores (tronco marrón con ruido, hojas verdes, flores violetas en racimos; slider **Flores**; la semilla lo
-  deforma y cambia dónde florece) y Color → **Original** por defecto. Es una **copia congelada**: su propia `toolbar.js`,
-  `stipple3d.js` y `models/bonsai.pxm` de esa fecha (no las de la raíz, que cambiaron), solo con el preset Bonsai, sin los
-  botones a Waves / Depth (ya no existen) y con la barra de arriba de hoy (`EXPLORATIONS` en `bonsai/toolbar.js`, a mano:
-  si se suma una herramienta, también ahí). Cómo se llegó: el escaneo que subió la persona (`bonsai.glb`, 28 MB)
-  simplificado a 166 k triángulos (6/11, con su bandeja; variaciones por semilla), una maceta redonda y después sin maceta,
-  solo el árbol (10/11), los colores del archivo (pálidos) y los tres colores por triángulo (11/11). Se había borrado el
-  23/11 (Model solo con edificios); volvió a pedido como pestaña aparte.
-- `toolbar.js` — compartido: **barra de arriba** (Percepta · Pixel · Halftone · Bonsai; sumar una herramienta: `EXPLORATIONS`;
+- **Bonsai** (la pestaña con Pixel Model del 11/11): **se borró a pedido** (16/12), con su carpeta `bonsai/`. Su historia y
+  sus etapas viven en el repo aparte `tomasv912/bonsai-private`.
+- `toolbar.js` — compartido: **barra de arriba** (Percepta · Pixel · Halftone; sumar una herramienta: `EXPLORATIONS`;
   sin Home), paletas, toggle claro / oscuro, panel DialKit, presets compartidos entre mitades, etc. `photo-preset/`
   sigue, sin enlaces: se abre por su dirección.
 - `stipple3d.js` (render 3D a puntos), `prism-sprite.js`, `video-source.js`, `gif-media.js`, `vendor/` (DialKit,
@@ -155,6 +148,13 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
 - **Modo claro / oscuro:** toggle abajo a la derecha del viewport, con transición animada (el amarillo "se enciende").
 
 ## Panel e interfaz
+
+- **Interfaz en grises** (a pedido, sin el beige de antes): página `#f4f4f4`, escenario `#e9e9e9`, superficie
+  `#fafafa`, relleno `#efefef`, líneas `#dcdcdc`, texto `#111111` / `#5c5c5c` / `#8c8c8c`; en oscuro `#161616`,
+  `#111111`, `#1d1d1d`, `#282828`, `#333333`, texto `#eeeeee` / `#ababab` / `#7a7a7a`. Nada de tonos cálidos.
+- **Tipografía:** **ABC Areal** (Regular y Medium; los pesos de más de 450 usan Medium, nunca una negrita inventada)
+  para la interfaz y **ABC Areal Mono** (Regular, Medium, Bold) para números y valores, en `fonts/`. Las declara
+  `toolbar.js` para todas las páginas y el panel DialKit (que traía su fuente del sistema y Geist Mono).
 
 - El panel derecho es **DialKit** (`vendor/dialkit`): `toolbar.js` refleja los controles nativos del `<aside>` como
   diales. Para sumar un parámetro: agregá el control nativo (slider en `SLIDERS`, `.seg`, `<select>`, botón) y aparece.
@@ -208,7 +208,16 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   12 px mientras pasa de 0 a 100 % de opacidad en 1 s; entre uno y otro, 40 ms como mucho (el último empieza antes de
   0,9 s). Solo lo que está en pantalla; mueve `translate` (no pisa el `transform` propio); sin animación si el sistema
   pide menos movimiento.
-- Barra de animación centrada sobre el viewport, abajo (sin "Quieta": es el estado por defecto). Formato por defecto 16:9.
+- Barra de animación centrada sobre el viewport, abajo: **Stable** prendido por defecto, Hover, Reveal, Interactive y sus
+  parámetros. **Lo que repetía la timeline se sacó de la barra** (cuadros por segundo, formato, Export video, Loop
+  duration): **elegir Hover, Reveal o Interactive abre la timeline**, y su **Export**, sin keyframes, exporta esa
+  animación (con el formato, los cuadros y el tamaño de la timeline; `kfAnim`). El largo del loop es la **Duration** de la
+  timeline (`S.ttDur = KF.dur`). Con la timeline abierta no se muestra el reproductor del loop sobre el cuadro (`.ptl`).
+  Las curvas de Reveal e Interactive son siempre **Smooth** (sin selector). La barra deja libres los costados (las
+  herramientas y el toggle claro / oscuro): si no entra, pasa a una segunda fila. Formato por defecto 16:9.
+- **La timeline entra animada** al abrirse (Pixel y Halftone): el panel y después sus controles y pistas, uno tras otro,
+  con el mismo efecto de la entrada de la página (`PerceptaStagger` en `toolbar.js`).
+- En Halftone no se muestra la línea de datos sobre el cuadro (cantidad de puntos, celda, tamaño).
 - Se sacaron a pedido: Caos, Pasaje, Convertir en imagen, Fondo de paleta, Comportamiento del color, "Solo la paleta".
 
 ## Timeline
