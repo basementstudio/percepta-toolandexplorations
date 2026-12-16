@@ -190,7 +190,7 @@ main.kf-open { padding-bottom: var(--kfh); }
 <body>
 <script src="../toolbar.js"></script>
 <script src="../vendor/mp4-muxer.js"></script>
-<script src="../prism-sprite.js"></script>
+<script src="../prism-sprite.js?v=20261216"></script>
 <div class="app">
   <main id="stage">
     <div class="view" id="view">
@@ -531,25 +531,49 @@ const htUnits = new Map();
 // scale between (as Morph from / to spread it over the zoom in Particles); kept once per 256th of the morph
 const radUnits = new Map(), RAD_FROM = 8, RAD_TO = 48;
 function radUnit(Zl) { const u = Math.round(Math.max(0, Math.min(1, Math.log(RAD_TO / Zl) / Math.log(RAD_TO / RAD_FROM))) * 256) / 256;
-  let d = radUnits.get(u); if (!d) radUnits.set(u, d = PrismSprite.radial(100, u, 45)); return d; }
+  let d = radUnits.get(u); if (!d) radUnits.set(u, d = PrismSprite.radial ? PrismSprite.radial(100, u, 45) : [[0, 0, 200]]); return d; } // (an old cached prism-sprite.js has no radial: plain dots rather than no loupe)
+// the sprite of a particle Z device px across (rounded to 16ths of an octave) in colour col, px device px to a loupe px
+let loupeLayer = null; const radSprites = new Map();
+function radSprite(Z, px, col) {
+  const e = Math.round(Math.log2(Z) * 16), key = col + '|' + e + '|' + px.toFixed(3); let sp = radSprites.get(key); if (sp) return sp;
+  if (radSprites.size > 1500) radSprites.clear();
+  const z = 2 ** (e / 16), h = Math.ceil(z * .63) + 2, c = document.createElement('canvas'); c.width = c.height = 2 * h;
+  const g = c.getContext('2d'), P = new Path2D(), k = z / 200;
+  for (const [a, b, dd] of radUnit(z / px)) { const r = dd * k / 2; if (r <= 0) continue; P.moveTo(h + a * k + r, h + b * k); P.arc(h + a * k, h + b * k, r, 0, Math.PI * 2); }
+  g.fillStyle = col; g.fill(P);
+  radSprites.set(key, sp = { c, z, h }); return sp;
+}
 function htUnit(n) { n = Math.round(n * 32) / 32; let u = htUnits.get(n); if (!u) htUnits.set(n, u = PrismSprite.halftone(100, n, 45)); return u; }
 // the loupe as a picture S device pixels square: the plan within r of (cx, cy) (design px), magnified, through its glass
 function loupeImage(cx, cy, r, S2) {
   const B = loupeBuf ||= document.createElement('canvas'); if (B.width !== S2) { B.width = B.height = S2; }
   const x = B.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-over';
   x.fillStyle = plan.bg; x.fillRect(0, 0, S2, S2);
-  const sc = S2 / (2 * r) * LP.mag, R = r / LP.mag, cell = S2 / LOUPE_PX * LOUPE_CELL;
+  const sc = S2 / (2 * r) * LP.mag, R = r / LP.mag, px = S2 / LOUPE_PX;
+  // Each dot is Particles' particle, ~170 little dots: drawn as paths for every dot of every frame it took 0.2 to 2 s a
+  // frame. So each particle is drawn once, as a sprite, per size (in 16ths of an octave: its morph follows its size, so
+  // one key holds both) and colour, and stamped. A layer goes to a sheet of its own first and onto the loupe in one go,
+  // so in CMYK only the inks multiply (not one particle's patch over its neighbour's in the same ink).
+  const L1 = plan.layers.length > 1 || plan.multiply, T = L1 ? (loupeLayer ||= document.createElement('canvas')) : B;
+  if (L1 && T.width !== S2) { T.width = T.height = S2; }
+  const t = T.getContext('2d');
   for (const L of plan.layers) {
-    const d = L.dots, P = new Path2D();
+    if (L1) { t.setTransform(1, 0, 0, 1, 0, 0); t.clearRect(0, 0, S2, S2); }
+    const d = L.dots;
     for (let q = 0; q < d.length; q += 3) {
-      // Tamaño grows each dot around its own middle (its screen with it: the same subdivision, larger); Espacio entre
-      // líneas moves each dot up or down from the loupe's middle (the rows come closer or spread). Neither zooms.
-      const z = d[q + 2], m = z * LP.ps * .625 + R; // (the particle's patch reaches 1.25 of its disc) if (Math.abs(d[q] - cx) > m || Math.abs(d[q + 1] - cy) * LP.ls > m) continue;
-      const X = S2 / 2 + (d[q] - cx) * sc, Y = S2 / 2 + (d[q + 1] - cy) * sc * LP.ls, Z = z * sc;
-      const u = radUnit(Z * LP.ps / (S2 / LOUPE_PX)), k = Z * LP.ps / 200;
-      for (const e of u) { const a = X + e[0] * k, b = Y + e[1] * k, h = e[2] * k / 2; P.moveTo(a + h, b); P.arc(a, b, h, 0, Math.PI * 2); }
+      // Tamaño grows each dot around its own middle (its particle with it); Espacio entre líneas moves each dot up or
+      // down from the loupe's middle (the rows come closer or spread). Neither zooms.
+      const z = d[q + 2], m = z * LP.ps * .625 + R; if (Math.abs(d[q] - cx) > m || Math.abs(d[q + 1] - cy) * LP.ls > m) continue; // (the particle's patch reaches 1.25 of its disc)
+      const X = S2 / 2 + (d[q] - cx) * sc, Y = S2 / 2 + (d[q + 1] - cy) * sc * LP.ls, Z = z * sc * LP.ps;
+      if (Z < .3) continue;
+      if (Z > 768) { // (a huge one, only a few in view: drawn as it is, not as a sprite of many megapixels)
+        const P = new Path2D(), k = Z / 200; for (const [a, b, dd] of radUnit(Z / px)) { const rr = dd * k / 2; if (rr > 0) { P.moveTo(X + a * k + rr, Y + b * k); P.arc(X + a * k, Y + b * k, rr, 0, Math.PI * 2); } }
+        t.fillStyle = L.color; t.fill(P); continue;
+      }
+      const sp = radSprite(Z, px, L.color), k = Z / sp.z;
+      t.drawImage(sp.c, X - sp.h * k, Y - sp.h * k, sp.c.width * k, sp.c.height * k);
     }
-    x.globalCompositeOperation = plan.multiply ? 'multiply' : 'source-over'; x.fillStyle = L.color; x.fill(P);
+    if (L1) { x.globalCompositeOperation = plan.multiply ? 'multiply' : 'source-over'; x.drawImage(T, 0, 0); }
   }
   x.globalCompositeOperation = 'source-over';
   return { glass: PrismSprite.lens(B, S2), flat: B };
