@@ -62,11 +62,6 @@
     { name: 'Blue', colors: ['#0075F5', '#4CA2FF', '#84BFFF'] },
     { name: 'Yellow', colors: ['#976E07', '#E0A40A', '#F5B921'] },
     { name: 'Green', colors: ['#26735B', '#40BF97', '#6BCDAE'] },
-    // complementary colours, outside the brand palette (each its three tones, dark → light); shown apart in the menu
-    { name: 'Turquoise', colors: ['#22A3AF', '#39C8D5', '#A0E5EB'], group: 'Complementary' },
-    { name: 'Lime', colors: ['#6AA21A', '#9FD94E', '#DAF2B9'], group: 'Complementary' },
-    { name: 'Red', colors: ['#B01926', '#E75A66', '#F7C7CB'], group: 'Complementary' },
-    { name: 'Cobalt', colors: ['#2D47C3', '#6378DE', '#CBD2F6'], group: 'Complementary' },
   ];
   window.PerceptaMono = {
     // Palettes are ordered shadow → midtone → highlight. Keep the exact brand shades.
@@ -446,7 +441,7 @@
     if (!document.querySelector('aside') || document.querySelector('script[data-dialkit]')) return;
     const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('vendor/dialkit/styles.css', root).href; document.head.appendChild(css);
     const st = document.createElement('style');
-    st.textContent = `.pdk-m { display: none !important; } .pdk { margin: -4px -6px 0; } .pdk .dialkit-root, .pdk .dialkit-panel { width: 100% !important; max-width: none !important; box-shadow: none !important; } .pdk .dialkit-panel-toolbar, .pdk .dialkit-panel-section-toolbar, .pdk .dialkit-panel-section-toolbar-clip, .pdk .dialkit-folder-copy, .pdk [class*=dialkit-version] { display: none !important; } .pdk-sw { display: inline-flex; flex: none; height: 12px; margin-right: 6px; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px rgb(127 127 127 / .35); vertical-align: middle; } .pdk-sw i { display: block; width: 7px; height: 100%; } .dialkit-select-option .pdk-sw { margin-right: 8px; } .pdk-grp { margin: 6px 4px 2px; padding: 10px 6px 4px; border-top: 1px solid rgb(127 127 127 / .25); font-size: 11px; opacity: .6; pointer-events: none; } .dialkit-select-option { display: flex; align-items: center; }`;
+    st.textContent = `.pdk-m { display: none !important; } .pdk { margin: -4px -6px 0; } .pdk .dialkit-root, .pdk .dialkit-panel { width: 100% !important; max-width: none !important; box-shadow: none !important; } .pdk .dialkit-panel-toolbar, .pdk .dialkit-panel-section-toolbar, .pdk .dialkit-panel-section-toolbar-clip, .pdk .dialkit-folder-copy, .pdk [class*=dialkit-version] { display: none !important; } .pdk .dialkit-folder-root > .dialkit-panel-header { display: none !important; } .pdk .dialkit-folder-root > .dialkit-folder-content > .dialkit-folder-inner > .dialkit-folder:not(.dialkit-folder ~ .dialkit-folder) { border-top: 0 !important; margin-top: 0 !important; padding-top: 0 !important; } .pdk-sw { display: inline-flex; flex: none; height: 12px; margin-right: 6px; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px rgb(127 127 127 / .35); vertical-align: middle; } .pdk-sw i { display: block; width: 7px; height: 100%; } .dialkit-select-option .pdk-sw { margin-right: 8px; } .pdk-grp { margin: 6px 4px 2px; padding: 10px 6px 4px; border-top: 1px solid rgb(127 127 127 / .25); font-size: 11px; opacity: .6; pointer-events: none; } .dialkit-select-option { display: flex; align-items: center; }`;
     document.head.appendChild(st);
     const js = document.createElement('script'); js.src = new URL('vendor/dialkit/browser.global.js', root).href; js.dataset.dialkit = '';
     js.onload = () => { try { dialPanel(); } catch (e) { console.warn('DialKit:', e); } };

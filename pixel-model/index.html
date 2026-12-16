@@ -54,6 +54,7 @@ main { position: relative; display: grid; place-items: center; overflow: hidden;
 .hud { position: absolute; top: 54px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: var(--surface); color: var(--text-2); border-radius: 8px; padding: 6px 12px; font-size: 12px; box-shadow: 0 0 0 1px var(--line); font-variant-numeric: tabular-nums; }
 .tt { position: absolute; bottom: 30px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: 12px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 4px 16px rgb(0 0 0 / .06); white-space: nowrap; z-index: 5; }
 .tt { flex-wrap: wrap; justify-content: center; width: max-content; max-width: calc(100% - 400px); } /* (clear of the tools on the left and the light / dark toggle and Timeline on the right: it wraps to a second row before it reaches them) */
+.tt[hidden] { display: none !important; }
 .tt-sep { width: 1px; height: 28px; background: var(--line); flex: none; }
 .tt-check { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); cursor: pointer; }
 .tt-check input { accent-color: var(--text); margin: 0; }
@@ -220,6 +221,22 @@ main.kf-open .crop-hud { bottom: calc(72px + var(--kfh)); }
 .loupe-zoom label { display: contents; }
 .loupe-zoom { position: absolute; left: 0; top: 0; z-index: 5; display: grid; grid-template-columns: auto 110px auto; align-items: center; gap: 4px 8px; white-space: nowrap; padding: 6px 10px; border-radius: 10px; background: var(--surface); color: var(--text-2); font-size: 12px; box-shadow: 0 0 0 1px var(--line), 0 4px 14px rgb(0 0 0 / .08); }
 .loupe-zoom input { width: 110px; accent-color: var(--text); } .loupe-zoom output { min-width: 40px; text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+.ptools .tool-sep { height: 1px; margin: 2px 6px; background: var(--line); }
+/* Info: the basic controls, over the page dimmed (20 % of #111111) and blurred 20 px; both fade with the veil's
+   opacity, so closing it lets the blur go by opacity too */
+.info-veil { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgb(17 17 17 / .2); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); opacity: 0; transition: opacity .45s cubic-bezier(.2, .7, .2, 1); }
+.info-veil.on { opacity: 1; }
+.info-card { position: relative; width: min(580px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: 22px 24px 20px; border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--line), 0 18px 50px rgb(0 0 0 / .14); font: 400 13px/1.45 var(--font); }
+.info-card h3 { margin: 0 0 14px; font: 500 15px var(--font); }
+.info-card h4 { margin: 14px 0 4px; font: 500 11px var(--font); letter-spacing: .02em; text-transform: uppercase; color: var(--text-3); }
+.info-card .ir { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: center; min-height: 34px; padding: 5px 0; border-top: 1px solid var(--line); }
+.info-card .ir > :first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; color: var(--text); }
+.info-card .ir > :last-child { color: var(--text-2); }
+.info-card kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border-radius: 5px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); font: 500 11px/18px var(--mono); text-align: center; color: var(--text); }
+.info-card .ico { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: var(--fill); color: var(--text-2); }
+.info-x { position: absolute; top: 14px; right: 14px; width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--text-2); cursor: pointer; }
+.info-x:hover { background: var(--fill); color: var(--text); }
+@media (max-width: 520px) { .info-card .ir { grid-template-columns: 1fr; gap: 2px; } }
 .ptools button[aria-pressed="true"] { background: var(--text); color: var(--surface); }
 .grad-h .a, .grad-h .m { border-color: #8a8a8a !important; } .grad-h .b, .grad-h .lab { background: #8a8a8a !important; } .grad-h line { stroke: #8a8a8a; }
 .dof-h .a, .dof-h .m { border-color: #7B52D4 !important; } .dof-h .b, .dof-h .lab { background: #7B52D4 !important; } .dof-h line { stroke: #7B52D4; }
@@ -265,7 +282,7 @@ main.kf-open .crop-hud { bottom: calc(72px + var(--kfh)); }
         <button class="ic" id="kf-fold" title="Fold the timeline" aria-label="Fold the timeline"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5l3-3"/></svg></button>
       </div>
       <div class="kf-body">
-        <div class="kf-names"><span></span><span>Rotation</span><span>Position</span><span>Zoom</span><span>Shape</span><span>Depth</span><span>Pixel size</span><span>Color</span><span title="Loupe position">Loupe position</span><span title="Loupe magnification">Loupe mag.</span><span>Loupe size</span><span title="Loupe line spacing">Loupe spacing</span><span>Loupe scale</span></div>
+        <div class="kf-names"><span></span><span>Rotation</span><span>Position</span><span>Zoom</span><span>Shape</span><span>Depth</span><span>Particle size</span><span>Color</span><span title="Loupe position">Loupe position</span><span title="Loupe magnification">Loupe mag.</span><span>Loupe size</span><span title="Loupe line spacing">Loupe spacing</span><span>Loupe scale</span></div>
         <div class="kf-area" id="kf-area">
           <div class="kf-ruler" id="kf-ruler"></div>
           <div class="kf-rows" id="kf-rows"><div class="kf-row" data-track="rot"></div><div class="kf-row" data-track="pos"></div><div class="kf-row" data-track="zoom"></div><div class="kf-row" data-track="shape"></div><div class="kf-row" data-track="depth"></div><div class="kf-row" data-track="pixels"></div><div class="kf-row" data-track="color"></div><div class="kf-row" data-track="lPos"></div><div class="kf-row" data-track="lMag"></div><div class="kf-row" data-track="lSize"></div><div class="kf-row" data-track="lSpace"></div><div class="kf-row" data-track="lScale"></div></div>
@@ -273,7 +290,7 @@ main.kf-open .crop-hud { bottom: calc(72px + var(--kfh)); }
         </div>
       </div>
     </div>
-    <div class="tt" role="toolbar" aria-label="Animation">
+    <div class="tt" role="toolbar" aria-label="Animation" hidden><!-- (hidden on purpose: Stable is always on; Hover, Reveal, Interactive and Turntable stay in the code. To bring them back, remove `hidden` and set ANIM_HIDDEN to false) -->
       <div class="seg" data-key="anim" aria-label="Animation">
         <button data-v="none" hidden>Still</button><button data-v="stable" title="Stable: the particles stay stuck to the model and follow its form as it turns, with no jumps or recomputing (with Turntable, keyframes or dragging)">Stable</button><button data-v="hover">Hover</button><button data-v="reveal">Reveal</button><button data-v="paint" title="Hold down on the canvas: the pixels come out of the cursor and go to their place">Interactive</button>
       </div>
@@ -382,7 +399,7 @@ main.kf-open .crop-hud { bottom: calc(72px + var(--kfh)); }
       </section>
 
       <section>
-        <h2>Pixels</h2>
+        <h2>Particles</h2>
         <div class="gone"><div class="row ord-row" style="grid-template-columns:56px 1fr" title="Chaotic: the circles with their Chaos. Passage: from Chaos to clean lines across the canvas, with handles">
           <span>Order</span>
           <div class="seg" id="ord-seg" aria-label="Pixel order"><button data-ord="chaos">Chaotic</button><button data-ord="blend">Passage</button></div>
@@ -422,12 +439,12 @@ main.kf-open .crop-hud { bottom: calc(72px + var(--kfh)); }
           <div id="sl-mTo" title="The Scale at which they are whole: the particle's whole animation is spread between the two"></div>
           <div id="e-rows">
             <div id="sl-eLevels" title="How many times the disc is halved up close: 4, up to 16 × 16 dots"></div>
-            <div id="sl-eRot" title="The grid of dots, rotated about the particle's center"></div>
+            <div class="gone"><div id="sl-eRot" title="The grid of dots, rotated about the particle's center"></div></div>
             <div id="sl-eGap" title="Room between a dot and the next (none in the whole disc)"></div>
             <div id="sl-eSize" title="The dots larger or smaller than their part of the disc"></div>
           </div>
           <label class="check" id="round-row" title="The edges between the circles round off and everything merges like a metaball, little by little"><input type="checkbox" data-check="oRound"> Round</label>
-          <div id="opt-rows">
+          <div id="opt-rows" class="gone">
             <label class="check" title="Some balls, at random, blurred"><input type="checkbox" data-check="oBlur"> Blur</label>
             <div id="sl-oBlurShare"></div>
             <div id="sl-oBlurAmt"></div>
@@ -458,7 +475,7 @@ main.kf-open .crop-hud { bottom: calc(72px + var(--kfh)); }
       <section>
         <h2>Color</h2>
         <div class="seg" data-key="colorSrc" aria-label="Color">
-          <button data-v="ink">One color</button><button data-v="mono" title="Three shades of one color by the light: shadows, midtones and highlights">Monochrome</button><button data-v="pal" title="The palette's colors, at random (yellow only in dark mode); black and white are kept for the background">Palette</button><button data-v="orig" title="The model's original color (its materials), one per particle">Original</button><button data-v="grad" title="Two palette colors, one dominant and one accent (about 70 / 30)">Gradients</button>
+          <button data-v="ink">One color</button><button data-v="mono" title="Three shades of one color by the light: shadows, midtones and highlights">Monochrome</button><button data-v="pal" title="The palette's colors, at random (yellow only in dark mode); black and white are kept for the background">Palette</button><button data-v="grad" title="Two palette colors, one dominant and one accent (about 70 / 30)">Gradients</button>
         </div>
         <div class="row gone" id="how-row" style="grid-template-columns:auto 1fr">
           <span>Behavior</span>
@@ -472,8 +489,8 @@ main.kf-open .crop-hud { bottom: calc(72px + var(--kfh)); }
           <div class="seg" data-key="gradHow" aria-label="Gradient mode" title="Linear: from one color to the other along a line (its two handles over the image). By light: the two colors mixed at random, each in three shades by the light"><button data-v="linear">Linear</button><button data-v="tone">By light</button></div>
         </div>
         <div id="palsets" class="gone"></div>
-        <div id="sl-bloom"></div>
-        <label class="check" title="Only the yellow, white and lavender pixels glow"><input type="checkbox" data-check="bloomSel"> Selective bloom</label>
+        <div class="gone"><div id="sl-bloom"></div>
+        <label class="check" title="Only the yellow, white and lavender pixels glow"><input type="checkbox" data-check="bloomSel"> Selective bloom</label></div>
         <div class="levels" id="inks" aria-label="Color"></div>
         <div class="gone">
         <div class="row" style="grid-template-columns:56px 1fr auto">
@@ -1608,9 +1625,9 @@ const SLIDERS = {
   ambient: { label: 'Ambient', min: 0, max: .8, step: .01, fmt: pct },
   shadow: { label: 'Shadows', min: 0, max: 1, step: .01, fmt: pct },
   count: { label: 'Density', min: 2000, max: 200000, step: 1000, fmt: v => Math.round(v / 1000) + 'k', emph: true },
-  size: { label: 'Pixel size', min: 1, max: 24, step: .5, fmt: v => v + ' px', emph: true },
+  size: { label: 'Particle size', min: 1, max: 24, step: .5, fmt: v => v + ' px', emph: true },
   sizeMin: { label: 'Min size', min: .2, max: 24, step: .1, fmt: v => v.toLocaleString('en') + ' px', emph: true },
-  sizeMax: { label: 'Pixel size', min: .5, max: 24, step: .5, fmt: v => v.toLocaleString('en') + ' px', emph: true },
+  sizeMax: { label: 'Particle size', min: .5, max: 24, step: .5, fmt: v => v.toLocaleString('en') + ' px', emph: true },
   threshold: { label: 'Threshold', min: 0, max: .9, step: .01, fmt: v => v ? Math.round(v * 100) + '%' : 'none' },
   contrast: { label: 'Contrast', min: .5, max: 12, step: .05, fmt: v => v.toFixed(2) },
   hoverRadius: { label: 'Radius', min: 30, max: 500, step: 5, fmt: v => v + ' px', emph: true },
@@ -1657,8 +1674,8 @@ const SLIDERS = {
   bFins: { label: 'Fins', min: 0, max: 12, step: 1, fmt: String },
   bSlab: { label: 'Projecting slabs', min: 0, max: 1, step: .01, fmt: v => v ? Math.round(v * 100) + '%' : 'none' },
   ttDur: { label: 'Loop duration', min: 1, max: 30, step: .5, fmt: v => v + ' s', emph: true },
-  lineGap: { label: 'Line spacing', min: 3, max: 80, step: 1, fmt: v => v + ' px', emph: true },
-  lineDot: { label: 'Pixel spacing', min: 0, max: 23, step: 1, values: [0, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5, 6, 8, 10, 15, 20], fmt: v => v.toLocaleString('en', { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + ' px', emph: true },
+  lineGap: { label: 'Line spacing', min: 4, max: 80, step: 1, fmt: v => v + ' px', emph: true },
+  lineDot: { label: 'Particle spacing', min: 0, max: 23, step: 1, values: [0, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5, 6, 8, 10, 15, 20], fmt: v => v.toLocaleString('en', { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + ' px', emph: true },
   lineFollow: { label: 'Follow shape', min: 0, max: 1, step: .01, fmt: pct },
 };
 for (const [key, d] of Object.entries(SLIDERS)) {
@@ -1749,7 +1766,18 @@ let artKey = '';
 // Imagen doesn't turn unless Rotación (the tool on the left) is on: then it is straight on, dragging it moves it, and
 // Giro, Inclinación and Turntable are not offered.
 const rotLocked = () => preset === 'relief' && !modelName.includes('.') && !S.imgRot;
+// Removed from the interface on request; kept in the code with these fixed values, so a preset or saved animation
+// that still carries them opens as the tool is now (no hidden animation, blur, turbulence or bloom left switched on).
+// ANIM_HIDDEN: the Hover / Reveal / Interactive / Turntable bar is hidden and Stable is always on.
+const ANIM_HIDDEN = true;
+function lockRemoved() {
+  if (ANIM_HIDDEN) { if (S.anim !== 'stable') S.anim = 'stable'; S.turn = false; }
+  S.eRot = 45; S.oBlur = false; S.oWarp = false; S.bloom = 0; S.bloomSel = false;
+  if (S.colorSrc === 'orig') S.colorSrc = 'pal';
+  if (!PERCEPTA_MONO_PALETTES[S.monoPalette]) S.monoPalette = 0; // (the Complementary ones were deleted)
+}
 function sync(fast) {
+  lockRemoved();
   // (an animation's loop lasts the timeline's Duration: one length, set there; the bar's Loop duration is gone)
   try { S.ttDur = KF.dur; } catch (e) {}
   if (kfColorT !== null && JSON.stringify(kfColorState()) !== kfColorSig) { kfColorT = null; kfMix = null; kfColorMid = false; } // the colour changed by hand
@@ -2595,7 +2623,8 @@ $('#video').addEventListener('click', async () => {
   const bar = document.createElement('div'); bar.className = 'ptools'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Tools');
   bar.innerHTML = '<button id="tool-dof" aria-pressed="false" title="Depth: two points over the image, Far (small pixels) and Near (large pixels); drag them into place"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="4" cy="13" r="1.6"/><circle cx="12.5" cy="6.5" r="3.8"/><path d="M5.4 11.6 9.6 7.6" stroke-dasharray="1.6 1.6"/></svg></button>'
     + '<button id="tool-rot" aria-pressed="false" title="Rotation: the image turns (by dragging, with Turn and Tilt, or with Turntable). Off, it faces front"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 9A5.5 5.5 0 1 1 12.9 5.1"/><path d="M13.4 1.9v3.6H9.8"/></svg></button>'
-    + '<button id="tool-lupa" aria-pressed="false" title="Loupe: wherever you put it, you see up close, each pixel as its particle fully subdivided"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5"/><path d="M11.2 11.2 16 16"/></svg></button>';
+    + '<button id="tool-lupa" aria-pressed="false" title="Loupe: wherever you put it, you see up close, each pixel as its particle fully subdivided"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5"/><path d="M11.2 11.2 16 16"/></svg></button>'
+    + '<div class="tool-sep"></div><button id="tool-info" title="Basic controls" aria-label="Basic controls" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6.75"/><path d="M9 8.2v4.3"/><circle cx="9" cy="5.6" r=".4" fill="currentColor"/></svg></button>';
   stage.appendChild(bar);
   for (const t of ['pointerdown', 'pointerup', 'click', 'dblclick', 'wheel']) bar.addEventListener(t, e => e.stopPropagation());
   bar.querySelector('#tool-dof').addEventListener('click', () => { S.dof = !S.dof; sync(); toast(S.dof ? 'Depth: drag Far and Near over the image' : 'Depth off'); });
@@ -2605,6 +2634,53 @@ $('#video').addEventListener('click', async () => {
     if (LP.on) return lupaOff(), toast('Loupe off');
     LP.on = true; LP.at = null; window.syncTools(); loupePaint(); toast('Loupe: click to set it down');
   });
+  // Info: a pop-up with the basic controls. It comes in with the page's stagger (the card, then its rows) over the
+  // page dimmed and blurred; closing fades the veil (and so its blur) out by opacity before it is removed.
+  const icon = id => bar.querySelector(id).querySelector('svg').outerHTML, K = (...k) => k.map(x => `<kbd>${x}</kbd>`).join(' ');
+  const mac = /Mac|iP/.test(navigator.platform), mod = mac ? '⌘' : 'Ctrl';
+  const row = (a, b) => `<div class="ir"><div>${a}</div><div>${b}</div></div>`;
+  const infoHTML = () => '<div class="info-card" role="dialog" aria-modal="true" aria-label="Basic controls"><button class="info-x" aria-label="Close"><svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg></button>'
+    + '<h3>Basic controls</h3>'
+    + '<h4>Canvas</h4>'
+    + row('Drag', 'Turns the model (an image, only with Rotation on).')
+    + row(K('Shift') + ' + drag', 'Moves it in the frame; double-click centers it again.')
+    + row('Wheel', 'Zooms. Close enough, each particle opens into its full form.')
+    + row(K('R'), 'A new seed: particles and colors drawn again.')
+    + '<h4>Tools on the left</h4>'
+    + row(`<span class="ico">${icon('#tool-dof')}</span> Depth`, 'Two points to drag, Far and Near: smaller particles towards Far, larger towards Near.')
+    + row(`<span class="ico">${icon('#tool-rot')}</span> Rotation`, 'Only for an image: lets it turn. Off, it faces front.')
+    + row(`<span class="ico">${icon('#tool-lupa')}</span> Loupe`, 'Follows the cursor; a click sets it down. Drag to move it (with Shift, on one axis), wheel over it to magnify, edges to resize. Inside, each particle fully subdivided; it comes out in the exports.')
+    + '<h4>Timeline</h4>'
+    + row(K('I'), 'Inserts a keyframe on a track, or on all of them. With the loupe selected, on the loupe\'s tracks.')
+    + row(K('Space'), 'Plays or pauses the timeline.')
+    + row(K('Delete'), 'Deletes the selected keyframes (Shift + click or a box selects several).')
+    + row(K(mod, 'C') + ' ' + K(mod, 'V'), 'Copies keyframes and pastes them at the playhead.')
+    + '<h4>Panel</h4>'
+    + row('Double-click a slider', 'Back to its default value.')
+    + row('Light / dark', 'The toggle at the bottom right of the canvas.')
+    + '</div>';
+  let veil = null, twin = null;
+  // Pixel runs inside the shell's iframe and the top bar belongs to the shell: a twin veil there covers what lies
+  // above the iframe, so the whole page is dimmed and blurred, not only this frame
+  const twinMake = () => { try { const fe = window.frameElement, d = fe && window.parent.document; if (!d) return null;
+    const top = fe.getBoundingClientRect().top; if (top <= 0) return null;
+    const t = d.createElement('div'); t.style.cssText = `position:fixed;left:0;right:0;top:0;height:${top}px;z-index:1000;background:rgb(17 17 17 / .2);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);opacity:0;transition:opacity .45s cubic-bezier(.2,.7,.2,1)`;
+    t.addEventListener('pointerdown', () => infoClose()); d.body.appendChild(t); t.getBoundingClientRect(); t.style.opacity = 1; return t; } catch (e) { return null; } };
+  const infoClose = () => { if (!veil) return; const v = veil; veil = null; v.classList.remove('on');
+    if (twin) { const t = twin; twin = null; t.style.opacity = 0; setTimeout(() => t.remove(), 600); } bar.querySelector('#tool-info').setAttribute('aria-pressed', false);
+    const end = () => v.remove(); v.addEventListener('transitionend', end, { once: true }); setTimeout(end, 600); };
+  const infoOpen = () => {
+    if (veil) return infoClose();
+    veil = document.createElement('div'); veil.className = 'info-veil'; veil.innerHTML = infoHTML(); document.body.appendChild(veil);
+    bar.querySelector('#tool-info').setAttribute('aria-pressed', true);
+    veil.addEventListener('pointerdown', e => { if (e.target === veil) infoClose(); });
+    veil.querySelector('.info-x').addEventListener('click', infoClose);
+    veil.getBoundingClientRect(); veil.classList.add('on'); twin = twinMake();
+    const card = veil.querySelector('.info-card'); window.PerceptaStagger?.([card, ...card.querySelectorAll('h3, h4, .ir')]);
+    veil.querySelector('.info-x').focus({ preventScroll: true });
+  };
+  bar.querySelector('#tool-info').addEventListener('click', infoOpen);
+  addEventListener('keydown', e => { if (veil && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); infoClose(); } }, true);
   loupeCv = document.createElement('canvas'); loupeCv.className = 'loupe'; loupeCv.style.display = 'none'; loupeCv.setAttribute('aria-hidden', 'true'); frame.appendChild(loupeCv);
   loupeUI = document.createElement('div'); loupeUI.className = 'loupe-ui'; loupeUI.hidden = true;
   loupeUI.innerHTML = '<button class="loupe-x" title="Exit the loupe" aria-label="Exit the loupe"><svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg></button>'
@@ -2748,7 +2824,7 @@ const loupeLerp = (tr, a, b, e) => a.map((x, j) => LOUPE_TR[tr].log ? x * (b[j] 
 const LOUPE_NAMES = Object.fromEntries(Object.entries(LOUPE_TR).map(([k, d]) => [k, d.name]));
 const KF = { multi: new Set(), dur: 5, t: 0, rot: [], pos: [], zoom: [], shape: [], depth: [], pixels: [], color: [], lPos: [], lMag: [], lSize: [], lSpace: [], lScale: [], mRot: 180, mNoise: 50, mSpread: 60, sel: null, playing: false, open: false };
 const kfDepthState = () => [S.rlDepth, ...S.dofA, ...S.dofB, Number(S.dof)];
-const KF_TRACKS = { rot: 'Rotation', pos: 'Position', zoom: 'Zoom', shape: 'Shape', depth: 'Depth', pixels: 'Pixel size', color: 'Color', ...LOUPE_NAMES };
+const KF_TRACKS = { rot: 'Rotation', pos: 'Position', zoom: 'Zoom', shape: 'Shape', depth: 'Depth', pixels: 'Particle size', color: 'Color', ...LOUPE_NAMES };
 // the timeline's clipboard (Ctrl / ⌘ C, V): copies of keys, with their track; Forma's keys share their model
 let kfClip = null;
 const kfClone = (tr, v) => Array.isArray(v) ? v.slice() : tr === 'shape' ? { ...v } : structuredClone(v);
@@ -3089,7 +3165,7 @@ let kfMouse = null;
 addEventListener('pointermove', e => { kfMouse = [e.clientX, e.clientY]; });
 function kfInsertMenu(x, y) {
   const it = (v, label, key) => `<button role="menuitem" data-v="${v}" data-key="${key}">${label}<kbd>${key.toUpperCase()}</kbd></button>`;
-  kfMenu(`<h4>Insert keyframe</h4>${it('pos', 'Position', 'p')}${it('rot', 'Rotation', 'r')}${it('zoom', 'Zoom', 'z')}${it('shape', 'Shape (the current model)', 'f')}${it('depth', 'Depth (Far / Near and relief)', 'd')}${it('pixels', 'Pixel size', 's')}${it('color', 'Color (mode, palette, ink and background)', 'c')}${it('loupe', 'Loupe (all its properties)', 'u')}<hr>${it('all', 'All properties', 't')}`, x, y,
+  kfMenu(`<h4>Insert keyframe</h4>${it('pos', 'Position', 'p')}${it('rot', 'Rotation', 'r')}${it('zoom', 'Zoom', 'z')}${it('shape', 'Shape (the current model)', 'f')}${it('depth', 'Depth (Far / Near and relief)', 'd')}${it('pixels', 'Particle size', 's')}${it('color', 'Color (mode, palette, ink and background)', 'c')}${it('loupe', 'Loupe (all its properties)', 'u')}<hr>${it('all', 'All properties', 't')}`, x, y,
     v => v === 'loupe' ? kfLoupeAll() : v === 'all' ? ['rot', 'pos', 'zoom', 'depth', 'pixels', 'color'].forEach(kfInsert) : kfInsert(v));
 }
 // I with the loupe selected: a menu of its own tracks, each on its own, or all of them at once

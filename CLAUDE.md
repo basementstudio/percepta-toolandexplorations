@@ -135,7 +135,9 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
 - **El amarillo no aparece en modo claro** (Paleta, Un color, las partículas). **Excepciones:**
   **Monocromática** y **Gradientes**, cuyos amarillos se ven también en claro.
 - **Modos de color:** Un color (tinta solo Oscuro o Claro), Monocromática (paletas de 3 tonos por luz: Violeta, Azul,
-  Amarillo, Verde; aparte, bajo el subtítulo "Complementarios": Turquesa, Lima, Rojo, Cobalto), Paleta, Original (colores del archivo). El comportamiento es siempre "al azar".
+  Amarillo, Verde), Paleta. El comportamiento es siempre "al azar". **Se borraron a pedido** (16/12): Original (los
+  colores del archivo; un preset con Original abre Paleta) y los Complementarios de Monocromática (Turquesa, Lima, Rojo,
+  Cobalto; borrados de `PERCEPTA_MONO_PALETTES`). También **Bloom** y Selective bloom (en `.gone`, fijos en 0).
 - **Gradientes** (modo de color): dos colores de la paleta, dominante y acento (~70 / 30), con nombre de sector:
   Healthcare (celeste + lavanda), Finance (verde + celeste), Supply Chain (amarillo + verde), Government (violeta +
   celeste), Energy (verde + amarillo), Manufacturing (celeste + violeta), Alternative (violeta + amarillo). Modo
@@ -161,6 +163,14 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   Rótulos largos: acortalos en el mapa `SHORT` de `toolbar.js`. Solo el dial que se mueve llega a la herramienta.
 - Lo que se saca de la interfaz pero el código sigue leyendo va envuelto en `.gone` (queda en su valor fijo).
 - **Escala** (slider) hasta ×12.
+- **Nombres** (16/12): la sección **Pixels** se llama **Particles**, y Pixel size / Pixel spacing son **Particle size** /
+  **Particle spacing** (también la pista de la timeline). **Line spacing** arranca en 4 (antes 3).
+- **Panel derecho sin título**: no se ve el "Pixel" / "Halftone" grande de DialKit ni las líneas de arriba; arranca con
+  la primera sección (`toolbar.js`, en las dos herramientas).
+- **Info** (barra izquierda, abajo de la Lupa, separada por una línea): abre un popup con los controles básicos (cuadro,
+  herramientas de la izquierda, timeline, panel). Entra con el stagger de la página (la tarjeta y después sus filas)
+  sobre el fondo al 20 % de #111111 con un desenfoque de 20 px, que se van por opacidad al cerrar (Esc, la cruz o un
+  clic afuera). Pixel corre en un iframe: un velo gemelo en la página de afuera tapa la barra de arriba (`twinMake`).
 - **Mover el modelo en el cuadro** (Shift + arrastrar, o la pista Posición) **no lo corta**: lo que se dibuja es el cuadro
   donde está el modelo (`viewBoxNow` incluye `panX` / `panY`; Estable captura sus vistas ahí, `stb.pan`). Mientras se
   arrastra, son los mismos puntos corridos; al soltar se dibuja de nuevo (`panSet` en la clave). Antes se dibujaba el
@@ -208,6 +218,10 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   12 px mientras pasa de 0 a 100 % de opacidad en 1 s; entre uno y otro, 40 ms como mucho (el último empieza antes de
   0,9 s). Solo lo que está en pantalla; mueve `translate` (no pisa el `transform` propio); sin animación si el sistema
   pide menos movimiento.
+- **La barra de animación está escondida** (16/12, a pedido): Stable siempre prendido; Hover, Reveal, Interactive y
+  Turntable siguen en el código para recuperarlos (el `.tt` lleva `hidden` y `ANIM_HIDDEN = true` en `pixel-model`;
+  `lockRemoved()` deja `S.anim = 'stable'` y `S.turn` apagado aunque un preset traiga otra cosa). Lo de abajo describe
+  la barra para cuando vuelva.
 - Barra de animación centrada sobre el viewport, abajo: **Stable** prendido por defecto, Hover, Reveal, Interactive y sus
   parámetros. **Lo que repetía la timeline se sacó de la barra** (cuadros por segundo, formato, Export video, Loop
   duration): **elegir Hover, Reveal o Interactive abre la timeline**, y su **Export**, sin keyframes, exporta esa
@@ -250,7 +264,8 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   la trama radial, `radialHT`), a pedido: se borraron de la interfaz las demás (Plano y Option A, B, D, E) y el desplegable
   para elegirla (`PTYPES` es `['oj']`; `S.pType` queda en `'oj'` y un preset con otra abre esta). Su código sigue en
   `prism-sprite.js` (lo de abajo las describe, por su letra de código E–L), sin ofrecerse. Quedan Change, Morph from / to,
-  Giro de la grilla, Desenfoque y Desplazamiento turbulento. Cada píxel es un punto de color hasta **Morph desde**.
+  Morph from / to. **Giro de la grilla, Desenfoque y Desplazamiento turbulento se sacaron a pedido** (16/12; en `.gone`,
+  fijos: giro 45°, sin desenfoque ni turbulencia, `lockRemoved()`). Cada píxel es un punto de color hasta **Morph desde**.
 - **Morph** (de punto a partícula), en **Escala** (el zoom, lo que mueve la rueda): **Morph desde** (×17 por defecto:
   menos, son puntos) y **Morph hasta** (×285: enteras); entre los dos se reparte **toda** la animación de la partícula,
   pareja en escala (`prismGrow`). Antes iban en px en pantalla y el mismo valor caía en otro zoom con cada Tamaño del
