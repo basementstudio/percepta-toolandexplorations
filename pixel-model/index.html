@@ -222,21 +222,6 @@ main.kf-open .crop-hud { bottom: calc(72px + var(--kfh)); }
 .loupe-zoom { position: absolute; left: 0; top: 0; z-index: 5; display: grid; grid-template-columns: auto 110px auto; align-items: center; gap: 4px 8px; white-space: nowrap; padding: 6px 10px; border-radius: 10px; background: var(--surface); color: var(--text-2); font-size: 12px; box-shadow: 0 0 0 1px var(--line), 0 4px 14px rgb(0 0 0 / .08); }
 .loupe-zoom input { width: 110px; accent-color: var(--text); } .loupe-zoom output { min-width: 40px; text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
 .ptools .tool-sep { height: 1px; margin: 2px 6px; background: var(--line); }
-/* Info: the basic controls, over the page dimmed (20 % of #111111) and blurred 20 px; both fade with the veil's
-   opacity, so closing it lets the blur go by opacity too */
-.info-veil { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgb(17 17 17 / .2); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); opacity: 0; transition: opacity .45s cubic-bezier(.2, .7, .2, 1); }
-.info-veil.on { opacity: 1; }
-.info-card { position: relative; width: min(580px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: 22px 24px 20px; border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--line), 0 18px 50px rgb(0 0 0 / .14); font: 400 13px/1.45 var(--font); }
-.info-card h3 { margin: 0 0 14px; font: 500 15px var(--font); }
-.info-card h4 { margin: 14px 0 4px; font: 500 11px var(--font); letter-spacing: .02em; text-transform: uppercase; color: var(--text-3); }
-.info-card .ir { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: center; min-height: 34px; padding: 5px 0; border-top: 1px solid var(--line); }
-.info-card .ir > :first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; color: var(--text); }
-.info-card .ir > :last-child { color: var(--text-2); }
-.info-card kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border-radius: 5px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); font: 500 11px/18px var(--mono); text-align: center; color: var(--text); }
-.info-card .ico { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: var(--fill); color: var(--text-2); }
-.info-x { position: absolute; top: 14px; right: 14px; width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--text-2); cursor: pointer; }
-.info-x:hover { background: var(--fill); color: var(--text); }
-@media (max-width: 520px) { .info-card .ir { grid-template-columns: 1fr; gap: 2px; } }
 .ptools button[aria-pressed="true"] { background: var(--text); color: var(--surface); }
 .grad-h .a, .grad-h .m { border-color: #8a8a8a !important; } .grad-h .b, .grad-h .lab { background: #8a8a8a !important; } .grad-h line { stroke: #8a8a8a; }
 .dof-h .a, .dof-h .m { border-color: #7B52D4 !important; } .dof-h .b, .dof-h .lab { background: #7B52D4 !important; } .dof-h line { stroke: #7B52D4; }
@@ -2659,28 +2644,7 @@ $('#video').addEventListener('click', async () => {
     + row('Double-click a slider', 'Back to its default value.')
     + row('Light / dark', 'The toggle at the bottom right of the canvas.')
     + '</div>';
-  let veil = null, twin = null;
-  // Pixel runs inside the shell's iframe and the top bar belongs to the shell: a twin veil there covers what lies
-  // above the iframe, so the whole page is dimmed and blurred, not only this frame
-  const twinMake = () => { try { const fe = window.frameElement, d = fe && window.parent.document; if (!d) return null;
-    const top = fe.getBoundingClientRect().top; if (top <= 0) return null;
-    const t = d.createElement('div'); t.style.cssText = `position:fixed;left:0;right:0;top:0;height:${top}px;z-index:1000;background:rgb(17 17 17 / .2);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);opacity:0;transition:opacity .45s cubic-bezier(.2,.7,.2,1)`;
-    t.addEventListener('pointerdown', () => infoClose()); d.body.appendChild(t); t.getBoundingClientRect(); t.style.opacity = 1; return t; } catch (e) { return null; } };
-  const infoClose = () => { if (!veil) return; const v = veil; veil = null; v.classList.remove('on');
-    if (twin) { const t = twin; twin = null; t.style.opacity = 0; setTimeout(() => t.remove(), 600); } bar.querySelector('#tool-info').setAttribute('aria-pressed', false);
-    const end = () => v.remove(); v.addEventListener('transitionend', end, { once: true }); setTimeout(end, 600); };
-  const infoOpen = () => {
-    if (veil) return infoClose();
-    veil = document.createElement('div'); veil.className = 'info-veil'; veil.innerHTML = infoHTML(); document.body.appendChild(veil);
-    bar.querySelector('#tool-info').setAttribute('aria-pressed', true);
-    veil.addEventListener('pointerdown', e => { if (e.target === veil) infoClose(); });
-    veil.querySelector('.info-x').addEventListener('click', infoClose);
-    veil.getBoundingClientRect(); veil.classList.add('on'); twin = twinMake();
-    const card = veil.querySelector('.info-card'); window.PerceptaStagger?.([card, ...card.querySelectorAll('h3, h4, .ir')]);
-    veil.querySelector('.info-x').focus({ preventScroll: true });
-  };
-  bar.querySelector('#tool-info').addEventListener('click', infoOpen);
-  addEventListener('keydown', e => { if (veil && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); infoClose(); } }, true);
+  window.PerceptaInfo(bar.querySelector('#tool-info'), infoHTML);
   loupeCv = document.createElement('canvas'); loupeCv.className = 'loupe'; loupeCv.style.display = 'none'; loupeCv.setAttribute('aria-hidden', 'true'); frame.appendChild(loupeCv);
   loupeUI = document.createElement('div'); loupeUI.className = 'loupe-ui'; loupeUI.hidden = true;
   loupeUI.innerHTML = '<button class="loupe-x" title="Exit the loupe" aria-label="Exit the loupe"><svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg></button>'

@@ -610,6 +610,47 @@
     els.forEach((el, i) => el.animate([{ opacity: 0, translate: '0 12px' }, { opacity: 1, translate: '0 0' }],
       { duration: 1000, delay: i * step, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' }));
   };
+  // PerceptaInfo(button, html): the tools' Info pop-up (the basic controls), the same in Particles and Halftone. It comes
+  // in with the stagger above (the card, then its rows) over the page dimmed (20 % of #111111) and blurred 20 px; both
+  // belong to the veil, so closing fades the blur out by opacity too. Particles runs inside the shell's iframe and the
+  // top bar belongs to the shell: a twin veil there covers what lies above the frame, so the whole page is dimmed.
+  // html() gives the card's inner rows; Esc, its cross or a click outside closes it.
+  window.PerceptaInfo = (btn, html) => {
+    if (!document.getElementById('p-info-css')) { const st = document.createElement('style'); st.id = 'p-info-css'; st.textContent = `.info-veil { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgb(17 17 17 / .2); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); opacity: 0; transition: opacity .45s cubic-bezier(.2, .7, .2, 1); }
+.info-veil.on { opacity: 1; }
+.info-card { position: relative; width: min(580px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: 22px 24px 20px; border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--line), 0 18px 50px rgb(0 0 0 / .14); font: 400 13px/1.45 var(--font); }
+.info-card h3 { margin: 0 0 14px; font: 500 15px var(--font); }
+.info-card h4 { margin: 14px 0 4px; font: 500 11px var(--font); letter-spacing: .02em; text-transform: uppercase; color: var(--text-3); }
+.info-card .ir { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: center; min-height: 34px; padding: 5px 0; border-top: 1px solid var(--line); }
+.info-card .ir > :first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; color: var(--text); }
+.info-card .ir > :last-child { color: var(--text-2); }
+.info-card kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border-radius: 5px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); font: 500 11px/18px var(--mono); text-align: center; color: var(--text); }
+.info-card .ico { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; background: var(--fill); color: var(--text-2); }
+.info-x { position: absolute; top: 14px; right: 14px; width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--text-2); cursor: pointer; }
+.info-x:hover { background: var(--fill); color: var(--text); }
+@media (max-width: 520px) { .info-card .ir { grid-template-columns: 1fr; gap: 2px; } }`; document.head.appendChild(st); }
+    let veil = null, twin = null;
+    const twinMake = () => { try { const fe = window.frameElement, d = fe && window.parent.document; if (!d) return null;
+      const top = fe.getBoundingClientRect().top; if (top <= 0) return null;
+      const t = d.createElement('div'); t.style.cssText = `position:fixed;left:0;right:0;top:0;height:${top}px;z-index:1000;background:rgb(17 17 17 / .2);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);opacity:0;transition:opacity .45s cubic-bezier(.2,.7,.2,1)`;
+      t.addEventListener('pointerdown', () => close()); d.body.appendChild(t); t.getBoundingClientRect(); t.style.opacity = 1; return t; } catch (e) { return null; } };
+    const close = () => { if (!veil) return; const v = veil; veil = null; v.classList.remove('on'); btn.setAttribute('aria-pressed', false);
+      if (twin) { const t = twin; twin = null; t.style.opacity = 0; setTimeout(() => t.remove(), 600); }
+      const end = () => v.remove(); v.addEventListener('transitionend', end, { once: true }); setTimeout(end, 600); };
+    const open = () => {
+      if (veil) return close();
+      veil = document.createElement('div'); veil.className = 'info-veil'; veil.innerHTML = html(); document.body.appendChild(veil);
+      btn.setAttribute('aria-pressed', true);
+      veil.addEventListener('pointerdown', e => { if (e.target === veil) close(); });
+      veil.querySelector('.info-x')?.addEventListener('click', close);
+      veil.getBoundingClientRect(); veil.classList.add('on'); twin = twinMake();
+      const card = veil.querySelector('.info-card'); window.PerceptaStagger?.([card, ...card.querySelectorAll('h3, h4, .ir')]);
+      veil.querySelector('.info-x')?.focus({ preventScroll: true });
+    };
+    btn.addEventListener('click', open);
+    addEventListener('keydown', e => { if (veil && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); } }, true);
+    return { open, close };
+  };
   (() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !document.documentElement.animate) return;
     const ORDER = [

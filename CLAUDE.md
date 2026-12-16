@@ -76,7 +76,11 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   suave y Salida suave: un solo giro, más rápido de canto); después **Imagen**. Cada transición guarda sus tramos (`SETS`, `S.phAll`); **Ctrl / ⌘ Z** deshace y Ctrl Shift Z / Ctrl Y rehace. Exporta MP4 2K / Full HD. (No es la
   "Transition" descartada: esta la pidieron así.)
 - `halftone/` — **Halftone**: una **imagen** (SVG, PNG o JPG: subir, arrastrar o pegar; **nunca texto**, se sacó a pedido)
-  en trama de semitono, **vectorial** (cada punto es una figura). Arranca con la lupa (`halftone/default.png`).
+  en trama de semitono, **vectorial** (cada punto es una figura). **Arranca con el texto "Out of the lab, into the Real
+  World."** (`halftone/default.svg`, el SVG que mandó la persona, 16/12; se abre como cualquier SVG subido: letras oscuras
+  sobre papel blanco, en claro). Antes arrancaba con la lupa (`default.png`, queda en el repo sin usarse).
+  **Info** (barra izquierda, abajo de la Lupa): el mismo popup que en Particles, con los controles de Halftone (imagen,
+  rueda, lupa, timeline, panel).
   Una imagen **con transparencia** (SVG, PNG recortado) se ve por su forma: si lo que se ve es **claro** (un logo
   blanco), va sobre papel negro, con Invertir y en oscuro (#FAFAFA sobre #111111); si es **oscuro**, sobre papel blanco,
   sin Invertir y en claro: nunca queda vacía (antes, un SVG blanco sobre el papel blanco no daba ningún punto). Después
@@ -175,7 +179,8 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
 - **Info** (barra izquierda, abajo de la Lupa, separada por una línea): abre un popup con los controles básicos (cuadro,
   herramientas de la izquierda, timeline, panel). Entra con el stagger de la página (la tarjeta y después sus filas)
   sobre el fondo al 20 % de #111111 con un desenfoque de 20 px, que se van por opacidad al cerrar (Esc, la cruz o un
-  clic afuera). Pixel corre en un iframe: un velo gemelo en la página de afuera tapa la barra de arriba (`twinMake`).
+  clic afuera). Pixel corre en un iframe: un velo gemelo en la página de afuera tapa la barra de arriba. El popup es
+  compartido: `PerceptaInfo(botón, html)` en `toolbar.js` (estilos, velo, stagger, cierre); cada herramienta pone sus filas.
 - **Mover el modelo en el cuadro** (Shift + arrastrar, o la pista Posición) **no lo corta**: lo que se dibuja es el cuadro
   donde está el modelo (`viewBoxNow` incluye `panX` / `panY`; Estable captura sus vistas ahí, `stb.pan`). Mientras se
   arrastra, son los mismos puntos corridos; al soltar se dibuja de nuevo (`panSet` en la clave). Antes se dibujaba el

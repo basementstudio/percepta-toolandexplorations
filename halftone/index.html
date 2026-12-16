@@ -111,6 +111,7 @@ footer { border-top: 1px solid var(--line); padding: 16px; display: flex; flex-d
 .ptools { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); z-index: 5; display: flex; flex-direction: column; gap: 2px; padding: 4px; border-radius: 11px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 4px 14px rgb(0 0 0 / .06); }
 .ptools button { width: 34px; height: 34px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: var(--text-2); cursor: pointer; padding: 0; }
 .ptools button:hover { background: var(--fill); color: var(--text); }
+.ptools .tool-sep { height: 1px; margin: 2px 6px; background: var(--line); }
 .ptools button[aria-pressed="true"] { background: var(--text); color: var(--surface); }
 .frame canvas.loupe { position: absolute; inset: auto; left: 0; top: 0; width: 170px; height: 170px; border-radius: 50%; pointer-events: none; z-index: 4; transition: none; }
 .frame canvas.loupe.placed { pointer-events: auto; cursor: grab; } .frame canvas.loupe.dragging { cursor: grabbing; }
@@ -290,7 +291,7 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const hash = (i, j, k) => { let h = Math.imul(i * 374761393 + j * 668265263 + k * 1442695041 + S.seed * 974634, 2246822519); h = Math.imul(h ^ h >>> 13, 3266489917); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 
 // ---------- the source, as a picture of the design's width ----------
-let image = null, imageName = 'magnifier';
+let image = null, imageName = 'out-of-the-lab';
 // the picture, W wide (its height in proportion); none yet: a blank sheet
 function sourceCanvas(W) {
   const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
@@ -616,9 +617,34 @@ function loupePaint() {
 }
 {
   const bar = document.createElement('div'); bar.className = 'ptools'; bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Tools');
-  bar.innerHTML = '<button id="tool-lupa" aria-pressed="false" title="Loupe: where you place it, a close-up, with the dots subdivided in halftone"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5"/><path d="M11.2 11.2 16 16"/></svg></button>';
+  bar.innerHTML = '<button id="tool-lupa" aria-pressed="false" title="Loupe: where you place it, a close-up, each dot as the particle of Particles"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="7.5" cy="7.5" r="5"/><path d="M11.2 11.2 16 16"/></svg></button>';
+  bar.insertAdjacentHTML('beforeend', '<div class="tool-sep"></div><button id="tool-info" title="Basic controls" aria-label="Basic controls" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="9" r="6.75"/><path d="M9 8.2v4.3"/><circle cx="9" cy="5.6" r=".4" fill="currentColor"/></svg></button>');
   view.appendChild(bar);
   for (const t of ['pointerdown', 'pointerup', 'click', 'dblclick', 'wheel']) bar.addEventListener(t, e => e.stopPropagation());
+  // Info: the basic controls (the pop-up is toolbar.js's PerceptaInfo, the same as in Particles)
+  { const K = (...k) => k.map(x => `<kbd>${x}</kbd>`).join(' '), mod = /Mac|iP/.test(navigator.platform) ? '⌘' : 'Ctrl';
+    const row = (a, b) => `<div class="ir"><div>${a}</div><div>${b}</div></div>`, ico = `<span class="ico">${bar.querySelector('#tool-lupa svg').outerHTML}</span>`;
+    window.PerceptaInfo(bar.querySelector('#tool-info'), () => '<div class="info-card" role="dialog" aria-modal="true" aria-label="Basic controls"><button class="info-x" aria-label="Close"><svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg></button>'
+      + '<h3>Basic controls</h3>'
+      + '<h4>Image</h4>'
+      + row('Upload, drag or paste', 'An SVG, PNG or JPG becomes a halftone screen, every dot a vector shape. One with transparency goes on the paper its colour needs, so it always shows.')
+      + row('Wheel', 'Subdivides: zooming in, each dot splits into four; out, every four join into one. One level past the finest cell is the original image.')
+      + row('Light / dark', 'The toggle at the bottom right: the ink and the paper swap.')
+      + '<h4>Loupe</h4>'
+      + row(`${ico} Loupe`, 'Follows the cursor; a click sets it down. Inside, each dot is Particles\' particle, opening up as it grows.')
+      + row('Set down', 'Drag it to move it (it snaps to the middle; with Shift, on one axis); its edges resize it; the cross takes it off.')
+      + row('Wheel over it', 'Changes Magnification, only inside the loupe: the particles open as you zoom in.')
+      + row('Size, Line spacing', 'Each particle larger on its own scale, and the rows closer or apart, without zooming.')
+      + row('Loupe only', 'Outside the loupe, the original image; only the inside in halftone. The exports too.')
+      + '<h4>Timeline</h4>'
+      + row(K('I'), 'Inserts a keyframe on a track (Cell, Angle, Dots, Tone, Texture, Color) or all of them. With the loupe selected, on the loupe\'s tracks.')
+      + row(K('Space'), 'Plays or pauses the timeline.')
+      + row(K('Delete'), 'Deletes the selected keyframes (Shift + click or a box selects several).')
+      + row(K(mod, 'C') + ' ' + K(mod, 'V'), 'Copies keyframes and pastes them at the playhead.')
+      + '<h4>Panel</h4>'
+      + row('Double-click a slider', 'Back to its default value.')
+      + row('Export', 'PNG (no background), JPG (with it) or SVG (vector); the video from the timeline.')
+      + '</div>'); }
   const btn = bar.querySelector('#tool-lupa'), syncBtn = () => btn.setAttribute('aria-pressed', LP.on);
   const lupaOff = () => { LP.on = false; LP.at = null; syncBtn(); loupePaint(); if (LP.only) schedule(); };
   btn.addEventListener('click', () => {
@@ -1186,7 +1212,9 @@ window.PERCEPTA_SLIDERS = SLIDERS;
 // (once the fonts are in, the text again in them)
 document.fonts && document.fonts.ready.then(() => { fields.clear(); srcKey = ''; schedule(); });
 // the picture it starts with
-{ const el = new Image(); el.onload = () => { image = { el, w: el.naturalWidth, h: el.naturalHeight, id: 'default' }; fields.clear(); srcKey = ''; sync(); }; el.src = 'default.png'; }
+// (an SVG, opened as any uploaded one: drawn at 4× and, having transparency, put on the paper its colour asks for:
+// dark letters on the white; until 16/12 it was the magnifier, default.png)
+fetch('default.svg').then(r => r.blob()).then(b => openFile(new File([b], 'out-of-the-lab.svg', { type: 'image/svg+xml' }))).catch(() => toast('Could not load the default image.'));
 sync();
 </script>
 </body>
