@@ -193,11 +193,16 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   o **Todas las de la lupa** (T); en el menú general de I, "Lupa (todas sus propiedades)" con la U. Aumento y escala van
   parejos en escala, el resto en línea recta; con el cabezal sobre una key, mover o cambiar la lupa la reescribe, y el
   video la sigue. Todo igual en la lupa de Halftone. **La lupa está atada a la Partícula**: adentro, cada píxel es la
-  partícula elegida en su unidad más chica, subdividida del todo (`g = 0`, sea cual sea el zoom; `loupeIn` en `draw`): con
-  Option A, su trama de semitono; con Option B, el racimo abierto; con Plano, el punto. (Antes era siempre la trama de
+  partícula elegida en su unidad más chica, subdividida del todo (`g = 0`, sea cual sea el zoom; `loupeIn` en `draw`): ahora,
+  la trama radial de la C. (Antes era siempre la trama de
   Halftone, `PrismSprite.halftone`, con celdas de ~3 px: la que sigue usando la lupa de Halftone.) Apoyada, es parte de la
   imagen: vive en unidades del cuadro (`LP.at`, `LP.r`) y **sale en las exportaciones** (PNG, video; `drawX`, el recorte
   la incluye, `loupeBox`), sin la cruz ni el slider. No entra en presets. `loupePaint` en `pixel-model`.
+- **Entrada escalonada** (`toolbar.js`, en Pixel y Halftone): al abrir la página, sus elementos entran uno tras otro
+  (la barra de arriba, la barra izquierda, el viewport, las filas del panel, las barras de abajo), cada uno subiendo
+  12 px mientras pasa de 0 a 100 % de opacidad en 1 s; entre uno y otro, 40 ms como mucho (el último empieza antes de
+  0,9 s). Solo lo que está en pantalla; mueve `translate` (no pisa el `transform` propio); sin animación si el sistema
+  pide menos movimiento.
 - Barra de animación centrada sobre el viewport, abajo (sin "Quieta": es el estado por defecto). Formato por defecto 16:9.
 - Se sacaron a pedido: Caos, Pasaje, Convertir en imagen, Fondo de paleta, Comportamiento del color, "Solo la paleta".
 
@@ -227,11 +232,11 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
 
 ## Prism (la Partícula de Pixel)
 
-- Pixel y Prism son **una sola herramienta**. Sección **Partícula**: **Plano** (siempre un punto de color) y
-  **Option A** (por defecto), **Option B**, **Option C**, **Option D** y **Option E**. **Por ahora solo se ofrecen estas cinco** (a pedido): la **A** es la que era D
-  (`'oh'`, la de Halftone, **2 Subdivisiones** por defecto) y la **B** la que era E (`'oi'`, la de Figma 6434:3378) y la **C** (`'oj'`, la trama radial) y la **D** (`'ok'`, tintas) y la **E** (`'ol'`, el punto de Halftone); las demás
-  (`'oe'`, `'of'`, `'og'` y las viejas A–D) siguen en el código y en la barra, con `hidden` ("(vieja)"), y `PTYPES` es
-  `['oh', 'oi', 'oj', 'ok', 'ol']`; un preset con otra abre la A. Abajo, por su letra de código (E–I). Cada píxel es un punto de color hasta **Morph desde**.
+- Pixel y Prism son **una sola herramienta**. Sección **Partícula**: **una sola partícula, la que era Option C** (`'oj'`,
+  la trama radial, `radialHT`), a pedido: se borraron de la interfaz las demás (Plano y Option A, B, D, E) y el desplegable
+  para elegirla (`PTYPES` es `['oj']`; `S.pType` queda en `'oj'` y un preset con otra abre esta). Su código sigue en
+  `prism-sprite.js` (lo de abajo las describe, por su letra de código E–L), sin ofrecerse. Quedan Change, Morph from / to,
+  Giro de la grilla, Desenfoque y Desplazamiento turbulento. Cada píxel es un punto de color hasta **Morph desde**.
 - **Morph** (de punto a partícula), en **Escala** (el zoom, lo que mueve la rueda): **Morph desde** (×17 por defecto:
   menos, son puntos) y **Morph hasta** (×285: enteras); entre los dos se reparte **toda** la animación de la partícula,
   pareja en escala (`prismGrow`). Antes iban en px en pantalla y el mismo valor caía en otro zoom con cada Tamaño del

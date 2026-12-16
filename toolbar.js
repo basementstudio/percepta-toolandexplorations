@@ -589,6 +589,43 @@
   }
   addEventListener('load', dialkit);
 
+  // Entrance: when a page opens, its elements come in one after another (a stagger), each rising a little from below
+  // as it fades from 0 to 100 % over a second: the bar on top, the tools on the left, the viewport, the panel's rows,
+  // the bars under the viewport. They are held hidden by a class from the start (so nothing shows first and then
+  // jumps back to invisible) and the stagger starts once the panel has been built, as DialKit draws it after load.
+  // It moves `translate`, not `transform`, so an element's own transform (a bar centred with one) stays as it is.
+  // Only what is on screen takes part (what is below the panel's fold just shows), so the whole stagger stays short.
+  (() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !document.documentElement.animate) return;
+    const ORDER = [
+      'nav.toolbar .tb-brand, nav.toolbar .tb-tabs > a',
+      '.ptools > button',
+      '#frame',
+      '.dialkit-panel-header, .dialkit-folder .dialkit-folder-header, .dialkit-folder-inner > :not(.dialkit-folder), aside .controls > section:not(.pdk-m), aside footer:not(.pdk-m)',
+      '.tt > *, .pth > *',
+    ];
+    const hold = document.createElement('style');
+    hold.textContent = `html.p-enter :is(${ORDER.join(', ')}) { opacity: 0; }`;
+    document.head.appendChild(hold);
+    const html = document.documentElement; html.classList.add('p-enter');
+    const t0 = performance.now();
+    const ready = () => !document.querySelector('aside') || document.querySelector('.dialkit-folder-inner') || performance.now() - t0 > 3000;
+    const go = () => {
+      if (!ready()) return requestAnimationFrame(go);
+      const seen = new Set(), els = [];
+      for (const sel of ORDER) for (const el of document.querySelectorAll(sel)) {
+        if (seen.has(el)) continue; seen.add(el);
+        const r = el.getBoundingClientRect();
+        if (r.width && r.height && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth) els.push(el);
+      }
+      const step = Math.min(40, 900 / Math.max(1, els.length)); // (ms between one and the next; the last starts within 0.9 s)
+      els.forEach((el, i) => el.animate([{ opacity: 0, translate: '0 12px' }, { opacity: 1, translate: '0 0' }],
+        { duration: 1000, delay: i * step, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' }));
+      html.classList.remove('p-enter');
+    };
+    addEventListener('load', () => requestAnimationFrame(go));
+  })();
+
   // Every image a tool downloads (PNG, JPG, SVG) is cropped to its pixels: whatever around them holds nothing is
   // cut away. Without a background that is what is transparent; with one, what is the background's colour (the
   // colour of all four corners). Tools hand their file to a link and click it; the click is caught here, the file
