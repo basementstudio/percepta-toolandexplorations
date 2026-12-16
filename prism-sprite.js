@@ -1292,6 +1292,13 @@ void main() {
       const o = optSub; optSub = { ...o, levels: Math.max(1, Math.ceil(n - 1e-9)), rot }; // (n may be part way: its dots splitting into the next level's)
       try { return n <= 0 ? [[0, 0, 2 * r]] : halftoned(r, n); } finally { optSub = o; }
     },
+    // Halftone's Lupa: Particles' particle (the radial screen, Option C) for a dot of radius r, u its morph (0: open, its
+    // 13 × 13 dots; 1: the one flat disc), the grid turned rot degrees; [x, y, diameter] from its middle. Its patch
+    // reaches 1.25 r (RADIAL_R / 136).
+    radial(r, u, rot = 45) {
+      const o = optSub; optSub = { ...o, rot }; const k = r / 136;
+      try { return radialHT(Math.max(0, Math.min(1, u))).dots.map(([x, y, d]) => [x * k, y * k, d * k]); } finally { optSub = o; }
+    },
     lens: lensDraw,
     // The loupe's inner shadow (Figma: white at 25 %, X 0, Y 1, blur 2.8, spread 1), only over a dark background: a
     // faint light rim inside the glass's edge. Drawn on ctx over a loupe S device px across centred at (X, Y), in

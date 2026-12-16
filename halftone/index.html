@@ -510,7 +510,8 @@ view.addEventListener('wheel', e => {
 // ---------- Lupa ----------
 // The same loupe as Pixel's (Figma 6235:9559): 170 px of Figma's glass (PrismSprite.lens, its bending measured on Figma's
 // render) with a drop shadow of 10 px at 10 % black, showing what is under it LP.mag times larger (Aumento), each
-// dot drawn as Halftone's screen of its own disc (PrismSprite.halftone): up close, the dots subdivided. On, it follows
+// dot drawn as Particles' particle, the radial screen (PrismSprite.radial), opening as it grows in the loupe as it opens
+// in Particles as you zoom in (until 16/12 it was Halftone's own finer screen, PrismSprite.halftone, still kept below). On, it follows
 // the pointer; a click sets it down, then it is dragged to move it; its cross leaves it. Set down, it is part of the
 // picture (LP.at, LP.r in the design's pixels): every export draws it (PNG, JPG, the video; the SVG as a picture
 // inside it), without the cross and the slider.
@@ -526,6 +527,11 @@ let viewK = 1, loupeMouse = null, loupeCv = null, loupeBuf = null, loupeUI = nul
 const htUnits = new Map();
 // a dot of radius 100 as the screen, n halvings deep (scaled to each dot's size). n goes part way too (in 32nds, kept
 // once each): zooming the loupe, its dots split as the wheel splits the picture's, never jumping a level at once.
+// Particles' particle for a dot Zl px across in a 170 px loupe: a flat disc up to 8 px, fully open from 48 px, evenly in
+// scale between (as Morph from / to spread it over the zoom in Particles); kept once per 256th of the morph
+const radUnits = new Map(), RAD_FROM = 8, RAD_TO = 48;
+function radUnit(Zl) { const u = Math.round(Math.max(0, Math.min(1, Math.log(RAD_TO / Zl) / Math.log(RAD_TO / RAD_FROM))) * 256) / 256;
+  let d = radUnits.get(u); if (!d) radUnits.set(u, d = PrismSprite.radial(100, u, 45)); return d; }
 function htUnit(n) { n = Math.round(n * 32) / 32; let u = htUnits.get(n); if (!u) htUnits.set(n, u = PrismSprite.halftone(100, n, 45)); return u; }
 // the loupe as a picture S device pixels square: the plan within r of (cx, cy) (design px), magnified, through its glass
 function loupeImage(cx, cy, r, S2) {
@@ -538,9 +544,9 @@ function loupeImage(cx, cy, r, S2) {
     for (let q = 0; q < d.length; q += 3) {
       // Tamaño grows each dot around its own middle (its screen with it: the same subdivision, larger); Espacio entre
       // líneas moves each dot up or down from the loupe's middle (the rows come closer or spread). Neither zooms.
-      const z = d[q + 2], m = z * LP.ps / 2 + R; if (Math.abs(d[q] - cx) > m || Math.abs(d[q + 1] - cy) * LP.ls > m) continue;
+      const z = d[q + 2], m = z * LP.ps * .625 + R; // (the particle's patch reaches 1.25 of its disc) if (Math.abs(d[q] - cx) > m || Math.abs(d[q + 1] - cy) * LP.ls > m) continue;
       const X = S2 / 2 + (d[q] - cx) * sc, Y = S2 / 2 + (d[q + 1] - cy) * sc * LP.ls, Z = z * sc;
-      const n = Math.max(0, Math.min(5, Math.log2(Z / .95 / cell))), u = htUnit(n), k = Z * LP.ps / 200;
+      const u = radUnit(Z * LP.ps / (S2 / LOUPE_PX)), k = Z * LP.ps / 200;
       for (const e of u) { const a = X + e[0] * k, b = Y + e[1] * k, h = e[2] * k / 2; P.moveTo(a + h, b); P.arc(a, b, h, 0, Math.PI * 2); }
     }
     x.globalCompositeOperation = plan.multiply ? 'multiply' : 'source-over'; x.fillStyle = L.color; x.fill(P);

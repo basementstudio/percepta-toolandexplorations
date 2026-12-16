@@ -102,15 +102,18 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   Pixel**: ×1 / ×2 / ×4, **PNG** (sin fondo), **JPG** (con fondo), **SVG** (vectorial, sin fondo); como toda descarga del
   repo, recortada a su contenido (`toolbar.js`).
   **Lupa** (barra izquierda, la misma de Pixel: mismo botón, vidrio, clic para apoyarla, arrastrar, cruz, Aumento ×6):
-  cada punto de la trama, agrandado, es la trama de Halftone de su disco (`PrismSprite.halftone`; carga
-  `prism-sprite.js`); apoyada sale en PNG, JPG y video, y en el SVG como una imagen adentro (`loupeExport`, `loupeOnto`).
+  cada punto de la trama, agrandado, es **la partícula de Particles** (16/12, a pedido: la trama radial de la C,
+  `PrismSprite.radial`; carga `prism-sprite.js`) y **se abre como en Particles**: un disco plano hasta 8 px (en una lupa
+  de 170 px), abierta del todo desde 48 px, pareja en escala entre los dos (`radUnit`, `RAD_FROM` / `RAD_TO`); con la
+  rueda sobre la lupa (Aumento) se ve el morph. Antes era la trama fina de Halftone de su disco (`PrismSprite.halftone`,
+  `htUnit`, sigue en el código); apoyada sale en PNG, JPG y video, y en el SVG como una imagen adentro (`loupeExport`, `loupeOnto`).
   **Con el puntero sobre la lupa, la rueda hace zoom solo adentro de ella** (apoyada, afuera subdivide como siempre; tiene los mismos manejadores de tamaño que la de Pixel) (no subdivide el cuadro entero). Abajo de Aumento, **Tamaño** y **Espacio entre líneas**, como en Pixel (`LP.ps`,
   `LP.ls`: cada punto con su trama, más grande desde su centro; las líneas más juntas o separadas). Abajo, el toggle **Lupa**
   (`LP.only`): prendido, afuera de la lupa se ve la imagen original (sus colores, sin trama) y solo lo de adentro va en
   halftone; las exportaciones también (en el SVG, la imagen original adentro). El Aumento de Halftone baja hasta **×1,25**:
   el slider se detiene en ×1,25, ×1,5 y ×2 y de ahí sigue continuo hasta ×48 (`magOfSlider`); la rueda baja continua hasta ×1,25. Aumento sigue a la
   rueda (suavizado, por factores; hacia arriba acerca, como en Pixel, ×2 a **×48**, más que el ×16 de Pixel) y los puntos de adentro se
-  subdividen a medida que crecen, de a poco (la trama de cada punto con niveles a medias, en 32 avos, sin saltos).
+  subdividen a medida que crecen, de a poco (antes: la trama de cada punto con niveles a medias, en 32 avos; ahora la partícula, en 256 pasos del morph).
   **Timeline** (la de Pixel, para videos): pistas **Celda** (entre dos keys los puntos se subdividen o se juntan como
   con la rueda: tantas mitades enteras como la razón más cercana a una potencia de 2, y el resto de la razón lo hace la
   celda misma, así llega a la key siguiente sin nada a medias), **Ángulo** (y los cuatro de CMYK), **Puntos** (mínimo y
