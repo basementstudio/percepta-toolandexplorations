@@ -39,9 +39,10 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   largo, desplazadas por su largo, para un puente más largo; otro modelo, así que se reencuadra; `bridgeTris`), Procedural Building, Manzanas, Formas, o un archivo .obj/.fbx/.glb/.gltf). Una
   **imagen** también es un modelo: un relieve levantado por su mapa de profundidad ("Imagen"). Videos y GIFs también. **Plana** (toggle en
   Fuente, apagado por defecto, `S.rlFlat`): la imagen **sin profundidad**: no corre la IA de profundidad (ni la descarga),
-  no se descarta nada por "lejano", las filas van rectas y los puntos salen **más densos donde la imagen es más oscura**
-  (probabilidad = oscuridad ^ Contraste, todos del mismo tamaño), con la luz de la imagen sola (sin la de la escena);
-  el blanco queda vacío. Se ocultan Profundidad y Cortar saltos. Se hizo porque una imagen sin foto (un círculo blanco
+  no se descarta nada por "lejano", las filas van rectas y los puntos salen **más grandes donde la imagen es más oscura**
+  y más chicos hacia el blanco (17/12, a pedido; como un halftone: parejos a lo largo de la fila, de Min size en lo
+  claro a Particle size en el negro, tamaño = oscuridad ^ Contraste; antes, todos del mismo tamaño y más densos en lo
+  oscuro), con la luz de la imagen sola (sin la de la escena); el blanco queda vacío (oscuridad < 3 %). Se ocultan Profundidad y Cortar saltos. Se hizo porque una imagen sin foto (un círculo blanco
   con su sombra) salía rara: la IA veía una esfera sobre un fondo lejano, cortaba la sombra como "fondo" y curvaba las
   líneas alrededor del círculo (`flat` en `reliefMesh`, `flatPic` en `linePick`, `relief({ flat })` en `pixel-image`).
 - `pixel-image/index.html` — oculto: lee las fotos y calcula su profundidad (Depth Anything V2 en el navegador, WebGPU

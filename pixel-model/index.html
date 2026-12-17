@@ -330,7 +330,7 @@ main.kf-open .crop-hud { bottom: calc(72px + var(--kfh)); }
         <div class="presets" id="presets" aria-label="Source"></div>
         <div id="relief-controls">
           <button class="btn" id="relief-upload" title="An image or a video: it becomes a 3D relief">Upload image, video or GIF</button>
-          <label class="check" id="rlFlat-row" title="The image as it is, with no depth: the dots in straight rows, denser where the image is darker; nothing where it is white"><input type="checkbox" data-check="rlFlat"> Flat</label>
+          <label class="check" id="rlFlat-row" title="The image as it is, with no depth: the dots in straight rows, bigger where the image is darker; nothing where it is white"><input type="checkbox" data-check="rlFlat"> Flat</label>
           <div id="sl-rlDepth"></div>
           <div id="sl-rlCut"></div>
           <p class="hint" id="relief-status" hidden></p>
@@ -1146,7 +1146,9 @@ function contour(buf, cp, spn, fo, gap, pitch) {
 // Each is a circle, and none comes closer to another than Espacio entre píxeles (the darkest are placed first; on a
 // line the pitch already keeps them apart, between lines this check does).
 function linePick(raw, kA, r, at) {
-  // (Plana: as many pixels as the picture is dark, all one size, rather than evenly spaced and sized by the dark)
+  // (Plana: the pixels even along the straight rows and sized by the dark, from Min size where the picture is light to
+  // Particle size where it is black, as a halftone; nothing where it is white. Before, all one size and as many as the
+  // picture was dark: asked for bigger dots in the dark instead)
   const flatPic = preset === 'relief' && S.rlFlat && !modelName.includes('.');
   const out = [], t = S.threshold, dens = clamp(count() / 40000, .03, 1), tone = dark => t ? (dark < t ? 0 : (dark - t) / (1 - t)) : dark;
   // (the candidates in flat arrays, and the placed circles in flat cells: this runs on every frame of a video, and
@@ -1154,8 +1156,9 @@ function linePick(raw, kA, r, at) {
   const n = raw.length / 4, ci = [], cs = new Float64Array(n), ct = new Float64Array(n);
   for (let i = 0; i < raw.length; i += 4) {
     const tn = tone(raw[i + 3]), q = i / 4;
-    if (S.lineAM && !flatPic) { const sc = Math.pow(tn, .75 * S.contrast / 1.6); if (sc >= .08) { ci.push(q); cs[q] = (S.sizeMin + (S.sizeMax - S.sizeMin) * sc) / S.sizeMax; ct[q] = tn; } }
-    else if (r() < (flatPic ? Math.pow(tn, S.contrast) : Math.min(1, (Math.pow(tn, S.contrast * .55) * 1.7 + .03) * dens))) { ci.push(q); cs[q] = NaN; ct[q] = tn; } // FM: dark lines nearly full, light ones broken
+    if (flatPic) { const sc = Math.pow(tn, S.contrast); if (tn >= .03) { ci.push(q); cs[q] = (S.sizeMin + (S.sizeMax - S.sizeMin) * sc) / S.sizeMax; ct[q] = tn; } }
+    else if (S.lineAM) { const sc = Math.pow(tn, .75 * S.contrast / 1.6); if (sc >= .08) { ci.push(q); cs[q] = (S.sizeMin + (S.sizeMax - S.sizeMin) * sc) / S.sizeMax; ct[q] = tn; } }
+    else if (r() < Math.min(1, (Math.pow(tn, S.contrast * .55) * 1.7 + .03) * dens)) { ci.push(q); cs[q] = NaN; ct[q] = tn; } // FM: dark lines nearly full, light ones broken
   }
   ci.sort((a, b) => ct[b] - ct[a] || a - b); // (the darkest first; ties in their order)
   const gap = S.lineDot, cell = S.size + gap, grid = new Map(), key = (cx, cy) => cx * 100003 + cy, sq = S.square;
