@@ -1277,10 +1277,18 @@ function stableFrame(yaw = S.yaw, fast, main) {
   });
   return out;
 }
+const placePick = (x, y) => {
+  let h = Math.imul(Math.round(x * 64) | 0, 0x27d4eb2d) ^ Math.imul(Math.round(y * 64) | 0, 0x165667b1) ^ Math.imul(S.seed | 0, 0x9e3779b1);
+  h = Math.imul(h ^ h >>> 15, 0x85ebca6b); h = Math.imul(h ^ h >>> 13, 0xc2b2ae35); return ((h ^ h >>> 16) >>> 0) / 4294967296;
+};
 function lineStipple(sc, r) {
   const { buf, box } = sc, kA = AW / (box.x1 - box.x0), p = S.pitch * Math.PI / 180;
   const raw = jitterRaw(contour(buf, Math.cos(p), Math.sin(p), S.lineFollow, S.lineGap / kA, (S.size + S.lineDot) / kA), S.chaos * S.lineGap * 1.6 / kA, r, box, kA);
-  return linePick(raw, kA, r, box).map(([i, s]) => ({ x: (raw[i] - box.x0) * kA, y: (raw[i + 1] - box.y0) * kA, tone: raw[i + 3], pick: r(), sc: s, rgb: colAt(buf, raw[i], raw[i + 1]) }));
+  // A pixel's random colour comes from where it sits on its line (a hash of its place, 1/64 px), not from its turn in
+  // the list: the lines don't depend on the light, but which pixels are picked does, so a list-order draw reshuffled
+  // the colours of every pixel after one that came or went (animating the light made Palette flicker). r() is still
+  // drawn so everything after it stays as it was.
+  return linePick(raw, kA, r, box).map(([i, s]) => (r(), { x: (raw[i] - box.x0) * kA, y: (raw[i + 1] - box.y0) * kA, tone: raw[i + 3], pick: placePick((raw[i] - box.x0) * kA, (raw[i + 1] - box.y0) * kA), sc: s, rgb: colAt(buf, raw[i], raw[i + 1]) }));
 }
 function stipple(n, r, sc = scene) {
   if (S.lines) return lineStipple(sc, r);

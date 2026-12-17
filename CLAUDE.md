@@ -248,7 +248,7 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
 
 ## Timeline
 
-- Pistas: Rotación, Posición, Zoom, Forma (morph entre modelos), Profundidad, Tamaño del píxel y Color, y **Luz** (17/12: Direction, Height, Ambient y Shadows en una pista; la L en el menú de I; entra en "Todas" y en Guardar animación; la dirección gira por el lado corto, 350° → 10° pasa por 0°; `kfLightState`) (una pista
+- Pistas: Rotación, Posición, Zoom, Forma (morph entre modelos), Profundidad, Tamaño del píxel y Color, y **Luz** (17/12: Direction, Height, Ambient y Shadows en una pista; la L en el menú de I; entra en "Todas" y en Guardar animación; la dirección gira por el lado corto, 350° → 10° pasa por 0°; `kfLightState`. En Paleta (al azar) **el color de cada punto sale de su lugar en la línea** (`placePick`, un hash a 1/64 px con la Semilla), no de su turno en la lista: la luz cambia qué puntos se eligen, y con el orden de la lista la mitad de los puntos cambiaba de color en cada cuadro, un parpadeo; ahora 0. En Monocromática y Por luz sí cambian, a propósito: su color es la luz.) (una pista
   Reveal para el morph de las partículas se probó y se sacó a pedido: "está bien raro"). Curvas por tramo: Suave, Lineal, Entrada, Salida, Constante. Y **Lupa** (la lupa apoyada; ver Lupa).
 - **Morph** (Forma): los píxeles se reutilizan (pares por transporte óptimo); Giro (180° por defecto, sigue la curva
   del tramo y nada más), Dispersión y Ruido. Para mantener una forma quieta: dos keyframes iguales con curva Constante.
