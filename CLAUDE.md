@@ -248,7 +248,7 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
 
 ## Timeline
 
-- Pistas: Rotación, Posición, Zoom, Forma (morph entre modelos), Profundidad, Tamaño del píxel y Color (una pista
+- Pistas: Rotación, Posición, Zoom, Forma (morph entre modelos), Profundidad, Tamaño del píxel y Color, y **Luz** (17/12: Direction, Height, Ambient y Shadows en una pista; la L en el menú de I; entra en "Todas" y en Guardar animación; la dirección gira por el lado corto, 350° → 10° pasa por 0°; `kfLightState`) (una pista
   Reveal para el morph de las partículas se probó y se sacó a pedido: "está bien raro"). Curvas por tramo: Suave, Lineal, Entrada, Salida, Constante. Y **Lupa** (la lupa apoyada; ver Lupa).
 - **Morph** (Forma): los píxeles se reutilizan (pares por transporte óptimo); Giro (180° por defecto, sigue la curva
   del tramo y nada más), Dispersión y Ruido. Para mantener una forma quieta: dos keyframes iguales con curva Constante.

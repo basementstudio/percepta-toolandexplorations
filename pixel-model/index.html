@@ -247,7 +247,7 @@ main.kf-open .crop-hud { bottom: calc(72px + var(--kfh)); }
     <div class="drop" id="drop" hidden>Drop a GIF, a video, an image or a model (.obj, .fbx, .glb, .gltf)</div>
     <div class="hud" id="stats">—</div>
     <div class="crop-hud gone" id="crop-hud"><button id="crop-tool" aria-pressed="false" title="Crop (C): drag a box over the model, or click to zoom in ×2. The arrow keys move it">Crop</button><b id="crop-label" hidden>Crop</b><button id="crop-back" hidden title="Back to the previous crop">Previous view</button><button id="crop-clear" hidden title="Shows the whole frame">Remove crop</button></div>
-    <button class="kf-tab" id="kf-tab" title="Timeline with keyframes for rotation, position, zoom, shape, depth and size (I inserts a keyframe)"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h12" stroke="currentColor" stroke-width="1.2"/><rect x="3.2" y="4.7" width="4.6" height="4.6" transform="rotate(45 5.5 7)" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/></svg>Timeline <b id="kf-count" hidden></b></button>
+    <button class="kf-tab" id="kf-tab" title="Timeline with keyframes for rotation, position, zoom, shape, depth, size, color and light (I inserts a keyframe)"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h12" stroke="currentColor" stroke-width="1.2"/><rect x="3.2" y="4.7" width="4.6" height="4.6" transform="rotate(45 5.5 7)" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/></svg>Timeline <b id="kf-count" hidden></b></button>
     <div class="kf" id="kf" hidden role="region" aria-label="Keyframe timeline">
       <div class="kf-head">
         <button class="ic" id="kf-pp" title="Play (space bar with the timeline open)" aria-label="Play"></button>
@@ -267,10 +267,10 @@ main.kf-open .crop-hud { bottom: calc(72px + var(--kfh)); }
         <button class="ic" id="kf-fold" title="Fold the timeline" aria-label="Fold the timeline"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5l3-3"/></svg></button>
       </div>
       <div class="kf-body">
-        <div class="kf-names"><span></span><span>Rotation</span><span>Position</span><span>Zoom</span><span>Shape</span><span>Depth</span><span>Particle size</span><span>Color</span><span title="Loupe position">Loupe position</span><span title="Loupe magnification">Loupe mag.</span><span>Loupe size</span><span title="Loupe line spacing">Loupe spacing</span><span>Loupe scale</span></div>
+        <div class="kf-names"><span></span><span>Rotation</span><span>Position</span><span>Zoom</span><span>Shape</span><span>Depth</span><span>Particle size</span><span>Color</span><span>Light</span><span title="Loupe position">Loupe position</span><span title="Loupe magnification">Loupe mag.</span><span>Loupe size</span><span title="Loupe line spacing">Loupe spacing</span><span>Loupe scale</span></div>
         <div class="kf-area" id="kf-area">
           <div class="kf-ruler" id="kf-ruler"></div>
-          <div class="kf-rows" id="kf-rows"><div class="kf-row" data-track="rot"></div><div class="kf-row" data-track="pos"></div><div class="kf-row" data-track="zoom"></div><div class="kf-row" data-track="shape"></div><div class="kf-row" data-track="depth"></div><div class="kf-row" data-track="pixels"></div><div class="kf-row" data-track="color"></div><div class="kf-row" data-track="lPos"></div><div class="kf-row" data-track="lMag"></div><div class="kf-row" data-track="lSize"></div><div class="kf-row" data-track="lSpace"></div><div class="kf-row" data-track="lScale"></div></div>
+          <div class="kf-rows" id="kf-rows"><div class="kf-row" data-track="rot"></div><div class="kf-row" data-track="pos"></div><div class="kf-row" data-track="zoom"></div><div class="kf-row" data-track="shape"></div><div class="kf-row" data-track="depth"></div><div class="kf-row" data-track="pixels"></div><div class="kf-row" data-track="color"></div><div class="kf-row" data-track="light"></div><div class="kf-row" data-track="lPos"></div><div class="kf-row" data-track="lMag"></div><div class="kf-row" data-track="lSize"></div><div class="kf-row" data-track="lSpace"></div><div class="kf-row" data-track="lScale"></div></div>
           <div class="kf-play" id="kf-play"></div>
         </div>
       </div>
@@ -2786,9 +2786,10 @@ const LOUPE_TR = {
 const loupeSet = () => !!(LP.on && LP.at);
 const loupeLerp = (tr, a, b, e) => a.map((x, j) => LOUPE_TR[tr].log ? x * (b[j] / x) ** e : x + (b[j] - x) * e);
 const LOUPE_NAMES = Object.fromEntries(Object.entries(LOUPE_TR).map(([k, d]) => [k, d.name]));
-const KF = { multi: new Set(), dur: 5, t: 0, rot: [], pos: [], zoom: [], shape: [], depth: [], pixels: [], color: [], lPos: [], lMag: [], lSize: [], lSpace: [], lScale: [], mRot: 180, mNoise: 50, mSpread: 60, sel: null, playing: false, open: false };
+const KF = { multi: new Set(), dur: 5, t: 0, rot: [], pos: [], zoom: [], shape: [], depth: [], pixels: [], color: [], light: [], lPos: [], lMag: [], lSize: [], lSpace: [], lScale: [], mRot: 180, mNoise: 50, mSpread: 60, sel: null, playing: false, open: false };
+const kfLightState = () => [S.lightAz, S.lightEl, S.ambient, S.shadow];
 const kfDepthState = () => [S.rlDepth, ...S.dofA, ...S.dofB, Number(S.dof)];
-const KF_TRACKS = { rot: 'Rotation', pos: 'Position', zoom: 'Zoom', shape: 'Shape', depth: 'Depth', pixels: 'Particle size', color: 'Color', ...LOUPE_NAMES };
+const KF_TRACKS = { rot: 'Rotation', pos: 'Position', zoom: 'Zoom', shape: 'Shape', depth: 'Depth', pixels: 'Particle size', color: 'Color', light: 'Light', ...LOUPE_NAMES };
 // the timeline's clipboard (Ctrl / ⌘ C, V): copies of keys, with their track; Forma's keys share their model
 let kfClip = null;
 const kfClone = (tr, v) => Array.isArray(v) ? v.slice() : tr === 'shape' ? { ...v } : structuredClone(v);
@@ -2814,15 +2815,18 @@ function kfValue(track, t) {
   // zoom moves evenly in scale (×1 → ×10 passes ×3.2 halfway), the rest in a straight line
   if (track === 'zoom') return a.v.map((v, j) => Math.exp(Math.log(v) + (Math.log(b.v[j]) - Math.log(v)) * e));
   if (LOUPE_TR[track]) return loupeLerp(track, a.v, b.v, e);
+  // the light's direction turns the short way round (350° → 10° passes 0°, not 180°)
+  if (track === 'light') return a.v.map((v, j) => j === 0 ? ((v + wrapDeg(b.v[0] - v) * e) % 360 + 360) % 360 : v + (b.v[j] - v) * e);
   return a.v.map((v, j) => track === 'depth' && j === 5 ? (t < b.t ? v : b.v[j]) : v + (b.v[j] - v) * e);
 }
 // the view at time t: what the tracks say, the rest as it is
 function kfView(t) {
-  const r = kfValue('rot', t), p = kfValue('pos', t), z = kfValue('zoom', t), d = kfValue('depth', t), px = kfValue('pixels', t);
-  return { yaw: r ? r[0] : S.yaw, pitch: r ? r[1] : S.pitch, panX: p ? p[0] : S.panX, panY: p ? p[1] : S.panY, zoom: z ? z[0] : S.zoom, rlDepth: d ? d[0] : S.rlDepth, dofA: d?.length >= 6 ? d.slice(1, 3) : S.dofA.slice(), dofB: d?.length >= 6 ? d.slice(3, 5) : S.dofB.slice(), dof: d?.length >= 6 ? !!d[5] : S.dof, sizeMin: px ? px[0] : S.sizeMin, sizeMax: px ? px[1] : S.sizeMax, loupe: Object.keys(LOUPE_TR).map(tr => [tr, kfValue(tr, t)]) };
+  const r = kfValue('rot', t), p = kfValue('pos', t), z = kfValue('zoom', t), d = kfValue('depth', t), px = kfValue('pixels', t), li = kfValue('light', t);
+  return { yaw: r ? r[0] : S.yaw, pitch: r ? r[1] : S.pitch, panX: p ? p[0] : S.panX, panY: p ? p[1] : S.panY, zoom: z ? z[0] : S.zoom, rlDepth: d ? d[0] : S.rlDepth, dofA: d?.length >= 6 ? d.slice(1, 3) : S.dofA.slice(), dofB: d?.length >= 6 ? d.slice(3, 5) : S.dofB.slice(), dof: d?.length >= 6 ? !!d[5] : S.dof, sizeMin: px ? px[0] : S.sizeMin, sizeMax: px ? px[1] : S.sizeMax, light: li || kfLightState(), loupe: Object.keys(LOUPE_TR).map(tr => [tr, kfValue(tr, t)]) };
 }
 const kfApply = v => { if (loupeSet()) for (const [tr, x] of v.loupe || []) if (x) LOUPE_TR[tr].set(x); S.yaw = wrapDeg(v.yaw); S.pitch = v.pitch; S.panX = v.panX; S.panY = v.panY; S.zoom = v.zoom;
   S.dofA = v.dofA.slice(); S.dofB = v.dofB.slice(); S.dof = v.dof; window.syncTools?.();
+  [S.lightAz, S.lightEl, S.ambient, S.shadow] = v.light;
   S.rlDepth = v.rlDepth; S.sizeMax = v.sizeMax; S.sizeMin = Math.min(v.sizeMin, v.sizeMax); S.size = S.sizeMax;
   // Playback and export do not call sync(): rebuild the image relief here as its depth changes.
   if (preset === 'relief' && reliefSrc && !modelName.includes('.') && presetSeed !== presetSig()) loadPreset();
@@ -2872,7 +2876,7 @@ function kfFrame(t, fast) {
   // Píxeles fijos (or Estable): the pixels kept on the model as it moves
   if (!(S.ttFixed || S.anim === 'stable')) return build(fast);
   const n = t < KF.dur ? kfView(Math.min(KF.dur, t + 1 / (+$('#kf-fps').value || 30))) : v;
-  stbBrief = n.zoom !== v.zoom || n.panX !== v.panX || n.panY !== v.panY || n.sizeMin !== v.sizeMin || n.sizeMax !== v.sizeMax || n.rlDepth !== v.rlDepth;
+  stbBrief = n.zoom !== v.zoom || n.panX !== v.panX || n.panY !== v.panY || n.sizeMin !== v.sizeMin || n.sizeMax !== v.sizeMax || n.rlDepth !== v.rlDepth || n.light.some((x, i) => x !== v.light[i]);
   try { return stableFrame(v.yaw, fast); } finally { stbBrief = false; }
 }
 // ---- Forma: a track of models. Each key holds the model as it was (Rascacielos, Manzanas, a file…); between two keys
@@ -3101,7 +3105,7 @@ function kfHoldFrame(fast) {
 function kfInsert(track) {
   if (videoSource && !KF.open) kfOpen(true);
   const t = KF.t, K = KF[track];
-  let v = track === 'rot' ? [S.yaw, S.pitch] : track === 'pos' ? [S.panX, S.panY] : track === 'shape' ? { model, col: modelCol, alb: modelAlb, dep: modelDep, name: modelName, src: srcNow() } : track === 'depth' ? kfDepthState() : track === 'pixels' ? [S.sizeMin, S.sizeMax] : track === 'color' ? kfColorState() : [S.zoom];
+  let v = track === 'rot' ? [S.yaw, S.pitch] : track === 'pos' ? [S.panX, S.panY] : track === 'shape' ? { model, col: modelCol, alb: modelAlb, dep: modelDep, name: modelName, src: srcNow() } : track === 'depth' ? kfDepthState() : track === 'pixels' ? [S.sizeMin, S.sizeMax] : track === 'color' ? kfColorState() : track === 'light' ? kfLightState() : [S.zoom];
   if (track === 'shape' && !model) return toast('The model is still loading.');
   if (LOUPE_TR[track]) { if (!loupeSet()) return toast('Set the loupe down to add keyframes to it.'); v = LOUPE_TR[track].get(); }
   if (track === 'rot' && K.length) {
@@ -3129,8 +3133,8 @@ let kfMouse = null;
 addEventListener('pointermove', e => { kfMouse = [e.clientX, e.clientY]; });
 function kfInsertMenu(x, y) {
   const it = (v, label, key) => `<button role="menuitem" data-v="${v}" data-key="${key}">${label}<kbd>${key.toUpperCase()}</kbd></button>`;
-  kfMenu(`<h4>Insert keyframe</h4>${it('pos', 'Position', 'p')}${it('rot', 'Rotation', 'r')}${it('zoom', 'Zoom', 'z')}${it('shape', 'Shape (the current model)', 'f')}${it('depth', 'Depth (Far / Near and relief)', 'd')}${it('pixels', 'Particle size', 's')}${it('color', 'Color (mode, palette, ink and background)', 'c')}${it('loupe', 'Loupe (all its properties)', 'u')}<hr>${it('all', 'All properties', 't')}`, x, y,
-    v => v === 'loupe' ? kfLoupeAll() : v === 'all' ? ['rot', 'pos', 'zoom', 'depth', 'pixels', 'color'].forEach(kfInsert) : kfInsert(v));
+  kfMenu(`<h4>Insert keyframe</h4>${it('pos', 'Position', 'p')}${it('rot', 'Rotation', 'r')}${it('zoom', 'Zoom', 'z')}${it('shape', 'Shape (the current model)', 'f')}${it('depth', 'Depth (Far / Near and relief)', 'd')}${it('pixels', 'Particle size', 's')}${it('color', 'Color (mode, palette, ink and background)', 'c')}${it('light', 'Light (direction, height, ambient, shadows)', 'l')}${it('loupe', 'Loupe (all its properties)', 'u')}<hr>${it('all', 'All properties', 't')}`, x, y,
+    v => v === 'loupe' ? kfLoupeAll() : v === 'all' ? ['rot', 'pos', 'zoom', 'depth', 'pixels', 'color', 'light'].forEach(kfInsert) : kfInsert(v));
 }
 // I with the loupe selected: a menu of its own tracks, each on its own, or all of them at once
 function kfLoupeMenu(x, y) {
@@ -3307,7 +3311,7 @@ function kfAutoKey() {
   if (z && Math.abs(z.v[0] - S.zoom) > 1e-9) { z.v = [S.zoom]; changed = true; }
   { const c = kfNow('color'), v = kfColorState(); if (c && JSON.stringify(v) !== JSON.stringify(c.v)) { c.v = v; changed = true; } }
   if (loupeSet()) for (const tr of Object.keys(LOUPE_TR)) { const l = kfNow(tr), v = LOUPE_TR[tr].get(); if (l && v.some((x, i) => Math.abs(x - l.v[i]) > 1e-9)) { l.v = v; changed = true; } }
-  for (const [tr, value] of [['depth', kfDepthState()], ['pixels', [S.sizeMin, S.sizeMax]]]) {
+  for (const [tr, value] of [['depth', kfDepthState()], ['pixels', [S.sizeMin, S.sizeMax]], ['light', kfLightState()]]) {
     const k = kfNow(tr);
     if (k && value.some((v, i) => Math.abs(v - k.v[i]) > 1e-9)) { k.v = value; changed = true; }
   }
@@ -3317,7 +3321,7 @@ function kfAutoKey() {
   return changed;
 }
 // the diamonds in the panel: Giro and Inclinación (Rotación), Escala (Zoom), Posición
-const KF_DIAS = [['yaw', 'rot'], ['pitch', 'rot'], ['zoom', 'zoom'], ['rlDepth', 'depth'], ['sizeMin', 'pixels'], ['sizeMax', 'pixels']].map(([sl, tr]) => {
+const KF_DIAS = [['yaw', 'rot'], ['pitch', 'rot'], ['zoom', 'zoom'], ['rlDepth', 'depth'], ['sizeMin', 'pixels'], ['sizeMax', 'pixels'], ['lightAz', 'light'], ['lightEl', 'light'], ['ambient', 'light'], ['shadow', 'light']].map(([sl, tr]) => {
   const host = $('#sl-' + sl), b = document.createElement('button'); b.className = 'kf-dia'; b.dataset.track = tr; b.innerHTML = '<i></i>';
   host.classList.add('kf-has'); host.insertBefore(b, host.querySelector('input')); return b;
 });
@@ -3476,7 +3480,7 @@ async function srcModel(p, imgs, Rs, main) {
   else { ({ preset, reliefSrc, fitKey, fitAt, model, modelName, modelCol, modelAlb, modelDep } = keep); Object.assign(S, keep.params); }
   return out;
 }
-const KF_PLAIN = ['rot', 'pos', 'zoom', 'depth', 'pixels', 'color'];
+const KF_PLAIN = ['rot', 'pos', 'zoom', 'depth', 'pixels', 'color', 'light'];
 $('#anim-save').addEventListener('click', async () => {
   if (!model) return toast('The model is still loading.');
   const cur = presetAt(presetSel), name = prompt('Animation name', cur?.kind === 'anim' ? cur.name : '')?.trim(); if (!name) return;
