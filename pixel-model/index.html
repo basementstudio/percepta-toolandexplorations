@@ -1096,7 +1096,9 @@ function build(fast, yaw) {
   const tris = viewTris(yaw), box = viewBoxNow();
   const az = S.lightAz * Math.PI / 180, el = S.lightEl * Math.PI / 180;
   const light = [Math.cos(el) * Math.cos(az), -Math.sin(el), Math.cos(el) * Math.sin(az) * -1 + .0001];
-  const buf = withAlbedo(Stipple3D.render(tris, box, zRes(fast ? 420 : 900), [light[0], light[1], Math.abs(light[2]) + .35], { ambient: S.ambient, shadowDim: 1 - S.shadow }));
+  // (no abs on the depth part: with it the light was mirrored to the front, 0°–180° repeated 180°–360° and turning
+  // Direction a whole way round never put the light behind the model; from 180° to 360° it is as it was)
+  const buf = withAlbedo(Stipple3D.render(tris, box, zRes(fast ? 420 : 900), [light[0], light[1], light[2] + .35], { ambient: S.ambient, shadowDim: 1 - S.shadow }));
   const e = Stipple3D.edges(buf, .02 / zS()), r = rng(S.seed);
   // Cantidad is a density: the count for a model that would fill a third of the frame, scaled by the area it
   // actually covers, so a slender model is not crammed darker than a broad one.
@@ -1205,7 +1207,7 @@ function stbView(v) {
   const keep = [S.pitch, S.zoom, S.panX, S.panY]; [S.pitch, S.zoom, S.panX, S.panY] = [stb.pitch, stb.zoom, ...stb.pan]; // (where it was in the frame: the part that shows)
   const yaw = stb.yaw0 + v * 360 / STB_K, tris = viewTris(yaw), box = viewBoxNow(), k = AW / (box.x1 - box.x0);
   const az = S.lightAz * Math.PI / 180, el = S.lightEl * Math.PI / 180, light = [Math.cos(el) * Math.cos(az), -Math.sin(el), Math.cos(el) * Math.sin(az) * -1 + .0001];
-  const buf = withAlbedo(Stipple3D.render(tris, box, 900, [light[0], light[1], Math.abs(light[2]) + .35], { ambient: S.ambient, shadowDim: 1 - S.shadow }));
+  const buf = withAlbedo(Stipple3D.render(tris, box, 900, [light[0], light[1], light[2] + .35], { ambient: S.ambient, shadowDim: 1 - S.shadow }));
   const e = Stipple3D.edges(buf, .02 / zS()); let area = 0; for (let i = 0; i < buf.mask.length; i++) area += buf.mask[i];
   const list = stipple(Math.round(count() * Math.min(2, area / buf.mask.length * 3)), rng(S.seed + v * 977), { buf, e, box });
   const y = yaw * Math.PI / 180, p = S.pitch * Math.PI / 180, cy = Math.cos(y), sy = Math.sin(y), cp = Math.cos(p), sp = Math.sin(p);
@@ -2823,8 +2825,9 @@ function kfValue(track, t) {
   // zoom moves evenly in scale (×1 → ×10 passes ×3.2 halfway), the rest in a straight line
   if (track === 'zoom') return a.v.map((v, j) => Math.exp(Math.log(v) + (Math.log(b.v[j]) - Math.log(v)) * e));
   if (LOUPE_TR[track]) return loupeLerp(track, a.v, b.v, e);
-  // the light's direction turns the short way round (350° → 10° passes 0°, not 180°)
-  if (track === 'light') return a.v.map((v, j) => j === 0 ? ((v + wrapDeg(b.v[0] - v) * e) % 360 + 360) % 360 : v + (b.v[j] - v) * e);
+  // The light's direction goes in a straight line between its keys, the long way too: 0° → 360° is a whole turn of
+  // the light round the model (taking the short way made those two keys the same and the light stood still).
+  if (track === 'light') return a.v.map((v, j) => { const x = v + (b.v[j] - v) * e; return j === 0 ? (x % 360 + 360) % 360 : x; });
   return a.v.map((v, j) => track === 'depth' && j === 5 ? (t < b.t ? v : b.v[j]) : v + (b.v[j] - v) * e);
 }
 // the view at time t: what the tracks say, the rest as it is
