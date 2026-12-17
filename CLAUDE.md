@@ -131,6 +131,9 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   este CMYK lo pidieron así.
 - **Bonsai** (la pestaña con Pixel Model del 11/11): **se borró a pedido** (16/12), con su carpeta `bonsai/`. Su historia y
   sus etapas viven en el repo aparte `tomasv912/bonsai-private`.
+- `brandbook/` — **Brandbook** (17/12, en proceso): una página sola, en inglés, que a futuro va a ser su propia web; no
+  depende del repo salvo `../fonts/`. Capítulos: Introduction, Logo (pendiente), Color, Typography, Particles, Voice
+  (pendiente) y Changelog (cada cambio que pida la persona, con su fecha). Sin enlace en la barra de arriba.
 - `toolbar.js` — compartido: **barra de arriba** (Percepta · Pixel · Halftone; sumar una herramienta: `EXPLORATIONS`;
   sin Home), paletas, toggle claro / oscuro, panel DialKit, presets compartidos entre mitades, etc. `photo-preset/`
   sigue, sin enlaces: se abre por su dirección.
