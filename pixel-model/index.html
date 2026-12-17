@@ -1590,6 +1590,8 @@ const PAR = (() => {
 // the same dot twice is kept once) and then laid over the frame in its colour. A pixel's coverage by a disc is a
 // pixel-wide ramp over its edge; under two pixels across it is scaled so its ink is the disc's area (the ramp alone
 // adds π/12 of a pixel to each). The particles and the loupe are drawn on top, in 2D, as before.
+// Off: on the person's machine the export got slower with these (graphics-card dots, workers), so it runs as before.
+const FAST_EXPORT = false;
 const GLD = (() => {
   let cv = null, gl = null, pDot = null, pLay = null, vbo = null, quad = null, vaoDot = null, vaoLay = null, fbo = null, tex = null, U = {};
   let data = new Float32Array(5 * 8192), n = 0, groups = [], seen = new Map(), broken = false;
@@ -2724,7 +2726,9 @@ $('#video').addEventListener('click', async () => {
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const ctx = c.getContext('2d');
     // the frames with a capture of their own, worked out on the other cores (see PAR); the first one is checked
-    let par = kfFilm && !gif ? PAR.plan(N, fps, T) : null, parChecked = false; if (par) parAll.push(par);
+    // The graphics-card dots and the workers made exports slower on the person's machine (17/12), so the export runs
+    // as it did before them; the code stays behind FAST_EXPORT to measure it there before turning it back on.
+    let par = FAST_EXPORT && kfFilm && !gif ? PAR.plan(N, fps, T) : null, parChecked = false; if (par) parAll.push(par);
     const parFrame = async i => {
       const t = Math.min(T, i / fps); kfApply(kfView(t)); kfColorPut(t);
       try {
@@ -2767,7 +2771,7 @@ $('#video').addEventListener('click', async () => {
       // Lossless: every frame a PNG, numbered, in a .zip (stored: PNGs don't shrink further).
       const files = [];
       for (let i = 0; i < N; i++) {
-        const list = await paint(i); if (i === 0 && pickGpu(list)) await paint(0);
+        const list = await paint(i); if (i === 0 && FAST_EXPORT && pickGpu(list)) await paint(0);
         const blob = await new Promise(res => c.toBlob(res, 'image/png'));
         files.push([`${name}-${String(i + 1).padStart(4, '0')}.png`, new Uint8Array(await blob.arrayBuffer())]);
         btn.textContent = `Rendering ${i + 1} / ${N}`;
@@ -2797,13 +2801,13 @@ $('#video').addEventListener('click', async () => {
     for (let i = 0; i < N; i++) {
       if (failed) throw failed;
       const list = await paint(i);
-      if (i === 0) { const k = pickGpu(list); if (k) { await paint(0); console.info(`Export dots: ${GLD.on ? 'graphics card' : '2D'} (${k[0].toFixed(0)} / ${k[1].toFixed(0)} ms), ${par ? par.cores + ' workers' : 'one core'}`); } }
+      if (i === 0 && FAST_EXPORT) { const k = pickGpu(list); if (k) { await paint(0); console.info(`Export dots: ${GLD.on ? 'graphics card' : '2D'} (${k[0].toFixed(0)} / ${k[1].toFixed(0)} ms), ${par ? par.cores + ' workers' : 'one core'}`); } }
       const f = new VideoFrame(c, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) });
       enc.encode(f, { keyFrame: i % fps === 0 }); f.close();
       btn.textContent = `Rendering ${i + 1} / ${N}`;
       // (the encoder works alongside: wait only when it falls behind, until it takes the next frame)
-      while (enc.encodeQueueSize > 4) await new Promise(r => enc.addEventListener('dequeue', r, { once: true }));
-      await breathe();
+      while (enc.encodeQueueSize > 4) await new Promise(r => setTimeout(r, 5));
+      await new Promise(r => setTimeout(r, 0));
     }
     window.__lastExport = { ms: performance.now() - t0, N, gpu: GLD.on, workers: par ? par.cores : 0 };
     await enc.flush(); enc.close();

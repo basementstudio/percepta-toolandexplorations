@@ -265,7 +265,9 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   `sort` con comparador. Con la timeline en Estable, si la escala cambia al cuadro siguiente (Zoom, Tamaño del píxel,
   Relieve), la captura vive un solo cuadro (`stbBrief`): sin las vistas laterales (4 renders con sombra por cuadro, que
   aportan 0–2 % de la tinta en las siluetas). Un video de 2 s con zoom: de 47 s a 13 s; con morph y zoom, de 45 s a 22 s.
-  **Más rápido (17/12, solo Particles):** (1) **los puntos en la placa de video** (`GLD`, WebGL 2): al filmar, los
+  **Apagado (17/12):** en la compu de la persona el export quedó **más lento** con (1) y (2), así que exporta como antes
+  (`FAST_EXPORT = false` en `pixel-model`; las pausas también volvieron a las de antes). El código sigue, para medirlo
+  en su compu antes de volver a prenderlo. Lo que se había hecho: **Más rápido (17/12, solo Particles):** (1) **los puntos en la placa de video** (`GLD`, WebGL 2): al filmar, los
   puntos simples se dibujan de una vez en la placa, como los dibuja el 2D: cada color se junta en una hoja (donde dos
   puntos del mismo color se pisan, el píxel se cubre una vez, como la figura única del 2D; sin eso, los puntos de canto
   apilados en la silueta salían brillantes) y se apoya encima en su color, en el mismo orden; el borde con la rampa de
