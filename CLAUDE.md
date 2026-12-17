@@ -131,10 +131,16 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   este CMYK lo pidieron así.
 - **Bonsai** (la pestaña con Pixel Model del 11/11): **se borró a pedido** (16/12), con su carpeta `bonsai/`. Su historia y
   sus etapas viven en el repo aparte `tomasv912/bonsai-private`.
-- `brandbook/` — **Brandbook** (17/12, en proceso): una página sola, en inglés, que a futuro va a ser su propia web; no
-  depende del repo salvo `../fonts/`. Capítulos: Introduction, Logo (pendiente), Color, Typography, Particles, Voice
-  (pendiente) y Changelog (cada cambio que pida la persona, con su fecha). Sin enlace en la barra de arriba. También vive como artifact de
-  claude.ai (slug `63bd1bc7-cad8-4e91-892b-061e93e9e255`, con `fonts/` al lado): cada cambio se sube a los dos.
+- `brandbook/` — **Brandbook** (17/12, en proceso): la web del brandbook. **Son las slides del Figma** (archivo
+  `X2CidimNmWQuhwH4hAcxIq`, "Percepta – Brand (b.)", sección **Brandbook**, 6314:2254: una fila por capítulo, la
+  primera slide de cada fila es su portada), exportadas a `brandbook/slides/*.webp` (1920 × 1080), una abajo de la
+  otra en un scroll continuo. `CHAPTERS` en `index.html` lista cada capítulo con sus slides (archivo, nombre, nodo de
+  Figma). Cuando la persona dice que revisemos una sección: volver a leer esa fila del Figma (`get_metadata` de la
+  sección, `get_screenshot` de cada slide a 1920), reemplazar o sumar las slides y anotar el cambio en el Changelog.
+  Índice a la izquierda **desplegable** (cada capítulo se abre a sus slides; el índice entero se esconde). La numeración
+  va por orden (en Figma, desde Graphic System, todas las portadas dicen "05."). Solo depende de `../fonts/`. También
+  vive como artifact de claude.ai (slug `63bd1bc7-cad8-4e91-892b-061e93e9e255`, con `fonts/` y `slides/` al lado): cada
+  cambio se sube a los dos. Sin enlace en la barra de arriba.
 - `toolbar.js` — compartido: **barra de arriba** (Percepta · Pixel · Halftone; sumar una herramienta: `EXPLORATIONS`;
   sin Home), paletas, toggle claro / oscuro, panel DialKit, presets compartidos entre mitades, etc. `photo-preset/`
   sigue, sin enlaces: se abre por su dirección.

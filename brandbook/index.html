@@ -4,322 +4,157 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Percepta — Brandbook</title>
-<meta name="claude:search" content="A living brandbook for Percepta: color palette with copyable hex values, OKLCH shade ramps, monochrome palettes and sector gradients, typography specimens and the particle visual language. A design guidelines site with a light and dark mode.">
+<meta name="claude:search" content="The Percepta brand guidelines as a web page: the brandbook's slides one under another in a continuous scroll, grouped by chapter (logotype, typography, palette, graphic system, photography, layouts, iconography, UI design, visual system). A collapsible index on the left jumps to any chapter or slide.">
 <style>
-/* The brandbook is meant to become its own website: it depends on nothing in the repo but the fonts (../fonts). */
+/* The brandbook, as a website: the slides of the Figma brandbook (Percepta – Brand (b.), section "Brandbook"), one
+   under the other. It depends on nothing in the repo but the fonts (../fonts) and its own slides/ folder. */
 @font-face { font-family: "ABC Areal"; src: url("../fonts/ABCAreal-Regular.ttf") format("truetype"); font-weight: 100 450; font-display: swap; }
 @font-face { font-family: "ABC Areal"; src: url("../fonts/ABCAreal-Medium.ttf") format("truetype"); font-weight: 451 900; font-display: swap; }
-@font-face { font-family: "ABC Areal Mono"; src: url("../fonts/ABCArealMono-Regular.ttf") format("truetype"); font-weight: 100 450; font-display: swap; }
-@font-face { font-family: "ABC Areal Mono"; src: url("../fonts/ABCArealMono-Medium.ttf") format("truetype"); font-weight: 451 550; font-display: swap; }
-@font-face { font-family: "ABC Areal Mono"; src: url("../fonts/ABCArealMono-Bold.ttf") format("truetype"); font-weight: 551 900; font-display: swap; }
+@font-face { font-family: "ABC Areal Mono"; src: url("../fonts/ABCArealMono-Regular.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
 :root {
   --font: "ABC Areal", system-ui, sans-serif; --mono: "ABC Areal Mono", ui-monospace, monospace;
-  --page: #f4f4f4; --surface: #fafafa; --fill: #efefef; --line: #dcdcdc;
-  --text: #111111; --text-2: #5c5c5c; --text-3: #8c8c8c; --ink: #111111; --paper: #FAFAFA;
+  --page: #f4f4f4; --surface: #fafafa; --fill: #efefef; --line: #dcdcdc; --text: #111111; --text-2: #5c5c5c; --text-3: #8c8c8c;
+  --side: 264px;
 }
-:root.dark {
-  --page: #161616; --surface: #1d1d1d; --fill: #282828; --line: #333333;
-  --text: #eeeeee; --text-2: #ababab; --text-3: #7a7a7a; --ink: #FAFAFA; --paper: #111111;
+:root.dark { --page: #161616; --surface: #1d1d1d; --fill: #282828; --line: #333333; --text: #eeeeee; --text-2: #ababab; --text-3: #7a7a7a; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--page); color: var(--text); font: 400 14px/1.5 var(--font); -webkit-font-smoothing: antialiased; transition: background .3s, color .3s; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid #7B52D4; outline-offset: 2px; }
+
+/* the index: chapters fold open to their slides; the whole index folds away to a rail */
+.side { position: fixed; inset: 0 auto 0 0; width: var(--side); display: flex; flex-direction: column; background: var(--surface); border-right: 1px solid var(--line); transition: transform .35s cubic-bezier(.3,.7,.2,1), background .3s, border-color .3s; z-index: 2; }
+.side header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 20px 16px 16px 20px; }
+.side .brand { font-weight: 500; font-size: 15px; }
+.side .brand small { display: block; font: 400 11px var(--mono); color: var(--text-3); }
+.icon { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; cursor: pointer; color: var(--text-2); }
+.icon:hover { background: var(--fill); color: var(--text); }
+.icon svg { width: 16px; height: 16px; }
+.toc { flex: 1; overflow-y: auto; padding: 4px 10px 16px; scrollbar-width: thin; }
+.ch { border-radius: 10px; }
+.ch > button { width: 100%; display: grid; grid-template-columns: 26px 1fr 14px; align-items: center; gap: 4px; padding: 8px 10px; border: 0; background: none; border-radius: 8px; text-align: left; cursor: pointer; color: var(--text-2); }
+.ch > button:hover { background: var(--fill); color: var(--text); }
+.ch.on > button { color: var(--text); }
+.ch > button .n { font: 400 11px var(--mono); color: var(--text-3); }
+.ch > button .t { font-size: 13px; }
+.ch > button .t em { font-style: normal; color: var(--text-3); font: 400 11px var(--mono); margin-left: 6px; }
+.ch > button svg { width: 12px; height: 12px; transition: transform .25s; color: var(--text-3); }
+.ch.open > button svg { transform: rotate(90deg); }
+.ch ul { list-style: none; margin: 0; padding: 0 0 4px 30px; display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s cubic-bezier(.3,.7,.2,1); }
+.ch.open ul { grid-template-rows: 1fr; }
+.ch ul > div { overflow: hidden; }
+.ch li a { display: block; padding: 4px 10px; border-radius: 6px; color: var(--text-3); text-decoration: none; font-size: 12.5px; }
+.ch li a:hover { color: var(--text); background: var(--fill); }
+.ch li a.on { color: var(--text); background: var(--fill); }
+.side footer { padding: 12px 16px 18px 20px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; font: 400 11px var(--mono); color: var(--text-3); }
+.rail { position: fixed; top: 16px; left: 16px; z-index: 1; opacity: 0; pointer-events: none; transition: opacity .25s; background: var(--surface); border: 1px solid var(--line); }
+body.folded .side { transform: translateX(-100%); }
+body.folded .rail { opacity: 1; pointer-events: auto; }
+
+/* the slides, in one continuous scroll */
+main { margin-left: var(--side); padding: 32px 48px 120px; transition: margin .35s cubic-bezier(.3,.7,.2,1); }
+body.folded main { margin-left: 0; padding-left: 72px; }
+.deck { max-width: 1480px; margin: 0 auto; display: grid; gap: 40px; }
+.part { display: grid; gap: 28px; scroll-margin-top: 24px; }
+.part h2 { margin: 24px 0 -8px; font: 400 11px var(--mono); color: var(--text-3); display: flex; gap: 10px; letter-spacing: .02em; }
+.slide { margin: 0; scroll-margin-top: 24px; }
+.slide .img { aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--fill); box-shadow: 0 0 0 1px var(--line); }
+.slide img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.slide figcaption { display: flex; gap: 10px; padding: 10px 2px 0; font-size: 12px; color: var(--text-3); }
+.slide figcaption b { font: 400 11px var(--mono); font-weight: 400; }
+.log { max-width: 1480px; margin: 72px auto 0; border-top: 1px solid var(--line); padding-top: 20px; }
+.log h2 { font: 400 11px var(--mono); color: var(--text-3); margin: 0 0 10px; }
+.log li { list-style: none; display: grid; grid-template-columns: 100px 1fr; gap: 12px; padding: 6px 0; color: var(--text-2); font-size: 13px; }
+.log ul { margin: 0; padding: 0; }
+.log time { font: 400 11px var(--mono); color: var(--text-3); padding-top: 2px; }
+
+@media (max-width: 860px) {
+  .side { width: min(86vw, 300px); }
+  body:not(.folded) .side { box-shadow: 0 0 0 100vmax rgba(17,17,17,.3); }
+  main, body.folded main { margin-left: 0; padding: 72px 16px 80px; }
 }
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 24px; }
-body { margin: 0; background: var(--page); color: var(--text); font: 400 15px/1.55 var(--font); -webkit-font-smoothing: antialiased; transition: background .4s, color .4s; }
-.mono { font-family: var(--mono); }
-a { color: inherit; }
-
-/* layout: a fixed index on the left, the chapters on the right */
-.side { position: fixed; inset: 0 auto 0 0; width: 240px; padding: 28px 24px; border-right: 1px solid var(--line); background: var(--surface); display: flex; flex-direction: column; gap: 28px; transition: background .4s, border-color .4s; }
-.side .brand { font-weight: 500; font-size: 15px; letter-spacing: -.01em; }
-.side .brand small { display: block; font: 400 11px var(--mono); color: var(--text-3); letter-spacing: .04em; text-transform: uppercase; margin-top: 2px; }
-.side nav { display: flex; flex-direction: column; gap: 2px; }
-.side nav a { display: flex; align-items: baseline; gap: 10px; padding: 6px 10px; margin: 0 -10px; border-radius: 8px; text-decoration: none; color: var(--text-2); font-size: 13px; }
-.side nav a span { font: 400 11px var(--mono); color: var(--text-3); width: 18px; }
-.side nav a:hover, .side nav a.on { background: var(--fill); color: var(--text); }
-.side nav a.todo::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--text-3); margin-left: auto; align-self: center; opacity: .6; }
-.side .foot { margin-top: auto; font: 400 11px/1.6 var(--mono); color: var(--text-3); }
-.mode { display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--fill); color: var(--text); font: 500 12px var(--font); cursor: pointer; }
-.mode i { width: 12px; height: 12px; border-radius: 50%; background: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
-main { margin-left: 240px; padding: 0 56px 120px; max-width: 1160px; }
-@media (max-width: 860px) { .side { position: static; width: auto; border-right: 0; border-bottom: 1px solid var(--line); } .side nav { flex-direction: row; flex-wrap: wrap; } main { margin: 0; padding: 0 20px 80px; } }
-
-/* chapters */
-section { padding-top: 88px; }
-.eyebrow { font: 400 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); display: flex; gap: 12px; align-items: center; }
-.eyebrow .tag { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); }
-h1 { font-weight: 400; font-size: clamp(44px, 7vw, 88px); line-height: .98; letter-spacing: -.035em; margin: 18px 0 0; }
-h2 { font-weight: 400; font-size: 40px; line-height: 1.05; letter-spacing: -.025em; margin: 14px 0 16px; }
-h3 { font-weight: 500; font-size: 15px; margin: 48px 0 6px; }
-p.lead { font-size: 18px; line-height: 1.5; color: var(--text-2); max-width: 640px; margin: 0; }
-p.note { color: var(--text-2); max-width: 640px; margin: 0 0 18px; }
-.rules { list-style: none; padding: 0; margin: 20px 0 0; display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; max-width: 760px; }
-.rules li { background: var(--surface); padding: 12px 16px; display: grid; grid-template-columns: 64px 1fr; gap: 12px; font-size: 14px; }
-.rules li b { font: 500 11px var(--mono); letter-spacing: .04em; text-transform: uppercase; padding-top: 3px; }
-.rules li b.do { color: #40BF97; } .rules li b.dont { color: #D4524F; }
-.pending { margin-top: 24px; border: 1px dashed var(--line); border-radius: 16px; padding: 40px 28px; color: var(--text-3); font-size: 14px; text-align: center; background: repeating-linear-gradient(-45deg, transparent 0 10px, var(--fill) 10px 11px); }
-
-/* hero */
-.hero { position: relative; margin-top: 48px; border-radius: 20px; overflow: hidden; background: var(--paper); border: 1px solid var(--line); aspect-ratio: 16 / 7; transition: background .4s; }
-.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.hero .claim { position: absolute; left: 32px; bottom: 28px; font-size: clamp(22px, 3vw, 36px); line-height: 1.05; letter-spacing: -.02em; color: var(--ink); max-width: 14em; }
-
-/* color */
-.swatches { display: grid; gap: 12px; }
-.swatches.core { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 760px; }
-.swatches.pal { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
-.sw { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: var(--surface); cursor: copy; text-align: left; padding: 0; color: inherit; font: inherit; transition: opacity .4s, transform .2s; }
-.sw:hover { transform: translateY(-2px); }
-.sw .chip { height: 120px; position: relative; }
-.swatches.core .chip { height: 180px; }
-.sw .meta { padding: 10px 12px 12px; display: grid; gap: 1px; }
-.sw .meta b { font-weight: 500; font-size: 14px; }
-.sw .meta span { font: 400 12px var(--mono); color: var(--text-2); }
-.sw .flag { position: absolute; top: 10px; left: 10px; font: 500 10px var(--mono); letter-spacing: .04em; text-transform: uppercase; padding: 3px 7px; border-radius: 999px; background: rgba(17,17,17,.75); color: #FAFAFA; }
-:root:not(.dark) .sw.darkonly { opacity: .35; }
-.ramps { display: grid; gap: 8px; }
-.ramp { display: grid; grid-template-columns: 90px repeat(7, 1fr); gap: 4px; align-items: stretch; }
-.ramp > span { font-size: 13px; color: var(--text-2); align-self: center; }
-.ramp button { height: 56px; border: 0; border-radius: 8px; cursor: copy; position: relative; font: 400 10px var(--mono); padding: 0 0 6px; display: flex; align-items: flex-end; justify-content: center; }
-.ramp button.base { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--text); }
-.ramp.head div { font: 400 10px var(--mono); color: var(--text-3); text-align: center; }
-.monos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-.mono-card { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); }
-.mono-card .bars { display: flex; height: 72px; }
-.mono-card .bars button { flex: 1; border: 0; cursor: copy; }
-.mono-card .meta { padding: 10px 12px; display: flex; justify-content: space-between; font-size: 14px; }
-.mono-card .meta span { font: 400 11px var(--mono); color: var(--text-3); }
-.grads { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
-.grad { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); }
-.grad .g { height: 120px; }
-.grad .meta { padding: 10px 12px 12px; display: grid; gap: 2px; }
-.grad .meta b { font-weight: 500; font-size: 14px; }
-.grad .meta span { font: 400 11px var(--mono); color: var(--text-2); display: flex; gap: 6px; align-items: center; }
-.grad .meta i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
-
-/* type */
-.specimen { border: 1px solid var(--line); border-radius: 16px; background: var(--surface); padding: 28px; margin-top: 12px; display: grid; grid-template-columns: 220px 1fr; gap: 24px; align-items: center; }
-.specimen .who b { display: block; font-weight: 500; }
-.specimen .who span { font: 400 12px var(--mono); color: var(--text-3); }
-.specimen .big { font-size: clamp(40px, 6vw, 72px); line-height: 1; letter-spacing: -.03em; overflow-wrap: anywhere; }
-.specimen .big.m { font-family: var(--mono); letter-spacing: -.02em; font-size: clamp(28px, 4vw, 48px); }
-.scale { margin-top: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); overflow: hidden; }
-.scale div { display: grid; grid-template-columns: 140px 1fr; gap: 20px; padding: 14px 24px; border-top: 1px solid var(--line); align-items: baseline; }
-.scale div:first-child { border-top: 0; }
-.scale span { font: 400 11px var(--mono); color: var(--text-3); }
-.glyphs { font-family: var(--mono); font-size: 22px; letter-spacing: .12em; color: var(--text-2); margin-top: 16px; overflow-wrap: anywhere; }
-
-/* particles */
-.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
-.tile { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--surface); }
-.tile canvas { display: block; width: 100%; aspect-ratio: 1; background: var(--paper); transition: background .4s; }
-.tile .meta { padding: 10px 12px 12px; font-size: 14px; }
-.tile .meta span { display: block; font-size: 13px; color: var(--text-2); }
-
-/* changelog */
-.log { list-style: none; padding: 0; margin: 20px 0 0; max-width: 760px; }
-.log li { display: grid; grid-template-columns: 110px 1fr; gap: 16px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 14px; color: var(--text-2); }
-.log li time { font: 400 12px var(--mono); color: var(--text-3); }
-
-.toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 12px); opacity: 0; padding: 8px 14px; border-radius: 999px; background: var(--text); color: var(--page); font: 500 12px var(--mono); transition: opacity .2s, transform .2s; pointer-events: none; }
-.toast.on { opacity: 1; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
-<aside class="side">
-  <div class="brand">Percepta<small>Brandbook · draft</small></div>
-  <nav id="toc">
-    <a href="#intro"><span>00</span>Introduction</a>
-    <a href="#logo" class="todo"><span>01</span>Logo</a>
-    <a href="#color"><span>02</span>Color</a>
-    <a href="#type"><span>03</span>Typography</a>
-    <a href="#particles"><span>04</span>Particles</a>
-    <a href="#voice" class="todo"><span>05</span>Voice</a>
-    <a href="#changelog"><span>06</span>Changelog</a>
-  </nav>
-  <div class="foot">
-    <button class="mode" id="mode" type="button"><i></i><span>Dark</span></button>
-    <p>A living document. Sections marked ● are waiting for content.</p>
-  </div>
+<aside class="side" id="side">
+  <header>
+    <div class="brand">Percepta<small>Brand Guidelines</small></div>
+    <button class="icon" id="fold" type="button" aria-label="Hide index" title="Hide index"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M6 2.5v11"/></svg></button>
+  </header>
+  <nav class="toc" id="toc" aria-label="Index"></nav>
+  <footer><span>Draft · ©2026</span><button class="icon" id="mode" type="button" aria-label="Dark mode" title="Light / dark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11A5.5 5.5 0 0 0 8 2.5Z" fill="currentColor"/></svg></button></footer>
 </aside>
+<button class="icon rail" id="unfold" type="button" aria-label="Show index" title="Show index"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M6 2.5v11"/></svg></button>
 
 <main>
-  <section id="intro">
-    <div class="eyebrow">00 — Introduction <span class="tag">Draft</span></div>
-    <h1>Percepta<br>Brandbook</h1>
-    <div class="hero"><canvas id="heroDots"></canvas><div class="claim">Out of the lab, into the Real&nbsp;World.</div></div>
-    <p class="lead" style="margin-top:28px">The rules that make Percepta look like Percepta: color, type and the particle language that turns any image into points of light. This book grows as the brand does.</p>
-  </section>
-
-  <section id="logo">
-    <div class="eyebrow">01 — Logo <span class="tag">Pending</span></div>
-    <h2>Logo</h2>
-    <p class="note">Wordmark, symbol, clear space, minimum size and misuse.</p>
-    <div class="pending">Waiting for the logo files (SVG) and their rules.</div>
-  </section>
-
-  <section id="color">
-    <div class="eyebrow">02 — Color</div>
-    <h2>Color</h2>
-    <p class="note">Two neutrals for the ground, six colors for everything on it. Click any swatch to copy its value.</p>
-
-    <h3>Core</h3>
-    <p class="note">White and black are only for backgrounds, and for the ink of single-color work. Never pure #FFFFFF or #000000.</p>
-    <div class="swatches core" id="core"></div>
-
-    <h3>Palette</h3>
-    <p class="note">Used together, at random, never as backgrounds. Yellow is reserved for dark backgrounds: it is dimmed here in light mode.</p>
-    <div class="swatches pal" id="palette"></div>
-    <ul class="rules">
-      <li><b class="do">Do</b>Let the six colors mix at random across particles and dots.</li>
-      <li><b class="dont">Don't</b>Use yellow on a white background (except in Monochrome and Gradients, below).</li>
-      <li><b class="dont">Don't</b>Use white or black as a palette color, or a palette color as a background.</li>
-    </ul>
-
-    <h3>Shades</h3>
-    <p class="note">Every color has a ramp of seven, built in OKLCH: the hue is kept, three steps darker towards L 0.30 and three lighter towards L 0.95.</p>
-    <div class="ramps" id="ramps"></div>
-
-    <h3>Monochrome</h3>
-    <p class="note">Three tones of one color, assigned by light: shadow, midtone, highlight. Yellow is allowed in light mode here.</p>
-    <div class="monos" id="monos"></div>
-
-    <h3>Gradients</h3>
-    <p class="note">Two palette colors per sector, dominant and accent (~70 / 30). Linear, between two points, or by light, three shades of each mixed at random. The ones with yellow are used in light and dark alike.</p>
-    <div class="grads" id="grads"></div>
-  </section>
-
-  <section id="type">
-    <div class="eyebrow">03 — Typography</div>
-    <h2>Typography</h2>
-    <p class="note">ABC Areal for everything that reads; ABC Areal Mono for numbers, values and labels. Weights above 450 use Medium: never a synthetic bold.</p>
-    <div class="specimen"><div class="who"><b>ABC Areal</b><span>Regular 400 · Medium 500</span></div><div class="big">Into the Real World</div></div>
-    <div class="specimen"><div class="who"><b>ABC Areal Mono</b><span>Regular · Medium · Bold</span></div><div class="big m">#7B52D4 · ×16 · 0.75</div></div>
-    <div class="scale" id="scale"></div>
-    <div class="glyphs">0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz</div>
-  </section>
-
-  <section id="particles">
-    <div class="eyebrow">04 — Particles</div>
-    <h2>Particles</h2>
-    <p class="note">The visual language: every image, 3D model or video becomes points. Dots in the palette, a halftone screen, and the particle — a radial screen that opens as you get closer.</p>
-    <div class="tiles">
-      <div class="tile"><canvas id="pDots"></canvas><div class="meta">Dots<span>Points along lines, palette at random.</span></div></div>
-      <div class="tile"><canvas id="pHalf"></canvas><div class="meta">Halftone<span>One-color screen, dot area follows tone.</span></div></div>
-      <div class="tile"><canvas id="pRadial"></canvas><div class="meta">Particle<span>Radial screen: largest in the middle.</span></div></div>
-    </div>
-  </section>
-
-  <section id="voice">
-    <div class="eyebrow">05 — Voice <span class="tag">Pending</span></div>
-    <h2>Voice</h2>
-    <p class="note">How Percepta speaks: tone, vocabulary, taglines.</p>
-    <div class="pending">Waiting for content. Tagline so far: “Out of the lab, into the Real World.”</div>
-  </section>
-
-  <section id="changelog">
-    <div class="eyebrow">06 — Changelog</div>
+  <div class="deck" id="deck"></div>
+  <section class="log">
     <h2>Changelog</h2>
-    <ul class="log">
-      <li><time>2026-12-17</time>First draft: color (core, palette, shades, monochrome, gradients), typography and particles, from the rules already in use in the explorations.</li>
+    <ul>
+      <li><time>2026-12-17</time>The brandbook now follows the Figma slides (Percepta – Brand (b.), section Brandbook): index, Logotype, Typography and Palette; the other chapters have their cover only.</li>
+      <li><time>2026-12-17</time>First draft.</li>
     </ul>
   </section>
 </main>
-<div class="toast" id="toast"></div>
 
 <script>
-(() => {
-  const $ = s => document.querySelector(s);
-  const CORE = [['White', '#FAFAFA', 'Light background · ink on black'], ['Black', '#111111', 'Dark background · ink on white']];
-  const PALETTE = [['Violet', '#7B52D4'], ['Lilac', '#B386FF'], ['Sky', '#84BFFF'], ['Yellow', '#F5B921'], ['Green', '#6BCDAE'], ['Lavender', '#E3DCFD']];
-  const MONO = [['Violet', ['#3C1E7B', '#6333CC', '#7B52D4']], ['Blue', ['#0075F5', '#4CA2FF', '#84BFFF']], ['Yellow', ['#976E07', '#E0A40A', '#F5B921']], ['Green', ['#26735B', '#40BF97', '#6BCDAE']]];
-  const GRADS = [['Healthcare', '#84BFFF', '#E3DCFD'], ['Finance', '#6BCDAE', '#84BFFF'], ['Supply Chain', '#F5B921', '#6BCDAE'], ['Government', '#7B52D4', '#84BFFF'], ['Energy', '#6BCDAE', '#F5B921'], ['Manufacturing', '#84BFFF', '#7B52D4'], ['Alternative', '#7B52D4', '#F5B921']];
-  const NAME = Object.fromEntries(PALETTE.map(([n, h]) => [h, n]));
+{
+  // Each chapter: its slides as they are in Figma (row by row in the Brandbook section; node ids for updating them).
+  // The first slide of a chapter is its cover. Numbers are by order (the Figma covers from Graphic System on say "05.").
+  const CHAPTERS = [
+    { id: 'intro', t: 'Introduction', s: [['index', 'Index', '6309:1215']] },
+    { id: 'logotype', t: 'Logotype', s: [['logotype-00', 'Cover', '6290:1349'], ['logotype-01', 'Brandmark', '6309:1313'], ['logotype-02', 'Wordmark', '6309:1336'], ['logotype-03', 'Logomark', '6309:1366'], ['logotype-04', 'Clearspace', '6309:1485'], ['logotype-05', 'Logotype scale', '6309:1528'], ['logotype-06', 'Logomark scale', '6309:1580'], ['logotype-07', 'Favicon sizes', '6309:1623'], ['logotype-08', 'Correct use', '6309:1671'], ['logotype-09', 'Correct use on images', '6309:1712'], ['logotype-10', 'Logo misuse', '6309:1742'], ['logotype-11', 'Partnerships', '6309:1823'], ['logotype-12', 'Tagline', '6309:1883'], ['logotype-13', 'Apparel', '6309:1929'], ['logotype-14', 'App icon', '6309:1933'], ['logotype-15', 'Stationery', '6309:1951'], ['logotype-16', 'Covers', '6309:1979'], ['logotype-17', 'App icon, alone', '6309:2014']] },
+    { id: 'typography', t: 'Typography', s: [['typography-00', 'Cover', '6309:204'], ['typography-01', 'Typefaces: ABC Arizona Mix', '6321:2280'], ['typography-02', 'Typefaces: ABC Areal, ABC Areal Mono', '6321:2309'], ['typography-03', 'Type hierarchy', '6321:2337'], ['typography-04', 'Type hierarchy in use', '6321:2378'], ['typography-05', 'Type scale', '6321:2445'], ['typography-06', 'Layout examples', '6321:2522'], ['typography-07', 'Replacements', '6321:2606'], ['typography-08', 'Replacements: Google Fonts', '6321:2647']] },
+    { id: 'palette', t: 'Palette', s: [['palette-00', 'Cover', '6309:872'], ['palette-01', 'Primary colors', '6321:2683'], ['palette-02', 'Color proportions', '6321:2931'], ['palette-03', 'Color combinations', '6321:2984'], ['palette-04', 'Color modes', '6717:2399']] },
+    { id: 'graphic-system', t: 'Graphic System', s: [['graphic-system-00', 'Cover', '6309:892']] },
+    { id: 'photography', t: 'Photography Style', s: [['photography-00', 'Cover', '6309:922']] },
+    { id: 'layouts', t: 'Layouts', s: [['layouts-00', 'Cover', '6309:1123']] },
+    { id: 'iconography', t: 'Iconography', s: [['iconography-00', 'Cover', '6309:1143']] },
+    { id: 'ui-design', t: 'UI Design', s: [['ui-design-00', 'Cover', '6309:1167']] },
+    { id: 'visual-system', t: 'Visual System', s: [['visual-system-00', 'Cover', '6309:1187']] },
+  ];
+  const pad = n => String(n).padStart(2, '0');
+  const chev = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>';
+  const $ = s => document.querySelector(s), body = document.body, root = document.documentElement;
 
-  // The brand ramps (the same as PrismSprite.shade in the explorations): OKLCH, hue kept, chroma eased off at the ends.
-  const s2l = c => c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4, l2s = c => c <= .0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - .055;
-  function toOklch(hex) {
-    const n = parseInt(hex.slice(1), 16), r = s2l((n >> 16 & 255) / 255), g = s2l((n >> 8 & 255) / 255), b = s2l((n & 255) / 255);
-    let l = .4122214708 * r + .5363325363 * g + .0514459929 * b, m = .2119034982 * r + .6806995451 * g + .1073969566 * b, s = .0883024619 * r + .2817188376 * g + .6299787005 * b;
-    l = Math.cbrt(l); m = Math.cbrt(m); s = Math.cbrt(s);
-    const L = .2104542553 * l + .793617785 * m - .0040720468 * s, A = 1.9779984951 * l - 2.428592205 * m + .4505937099 * s, B = .0259040371 * l + .7827717662 * m - .808675766 * s;
-    return [L, Math.hypot(A, B), Math.atan2(B, A)];
-  }
-  function rgbOf(L, C, H) {
-    const A = C * Math.cos(H), B = C * Math.sin(H);
-    const l = (L + .3963377774 * A + .2158037573 * B) ** 3, m = (L - .1055613458 * A - .0638541728 * B) ** 3, s = (L - .0894841775 * A - 1.291485548 * B) ** 3;
-    return [4.0767416621 * l - 3.3077115913 * m + .2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - .3413193965 * s, -.0041960863 * l - .7034186147 * m + 1.707614701 * s];
-  }
-  function fromOklch(L, C, H) {
-    const ok = c => c.every(v => v >= -1e-4 && v <= 1 + 1e-4);
-    if (!ok(rgbOf(L, C, H))) { let lo = 0, hi = C; for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2; if (ok(rgbOf(L, mid, H))) lo = mid; else hi = mid; } C = lo; }
-    return '#' + rgbOf(L, C, H).map(v => Math.round(Math.max(0, Math.min(1, l2s(v))) * 255).toString(16).padStart(2, '0')).join('').toUpperCase();
-  }
-  function shade(hex, step) {
-    const [L, C, H] = toOklch(hex);
-    if (!step) return hex;
-    if (step < 0) { const i = -step; return fromOklch(L + (.30 - L) * i / 3, C * [1, .95, .88][i - 1], H); }
-    return fromOklch(L + (.95 - L) * step / 3, C * [.7, .42, .18][step - 1], H);
-  }
-  const lum = hex => toOklch(hex)[0];
-  const on = hex => lum(hex) > .62 ? '#111111' : '#FAFAFA';
+  $('#deck').innerHTML = CHAPTERS.map((c, ci) => `<section class="part" id="${c.id}"><h2><span>${pad(ci)}</span>${c.t}</h2>${c.s.map(([f, t], si) =>
+    `<figure class="slide" id="${f}"><div class="img"><img src="slides/${f}.webp" alt="${c.t}: ${t}" width="1920" height="1080"${ci + si ? ' loading="lazy"' : ''} decoding="async"></div><figcaption><b>${pad(ci)}.${pad(si)}</b>${t}</figcaption></figure>`).join('')}</section>`).join('');
+  $('#toc').innerHTML = CHAPTERS.map((c, ci) => `<div class="ch" data-ch="${c.id}"><button type="button" aria-expanded="false"><span class="n">${pad(ci)}</span><span class="t">${c.t}${c.s.length > 1 ? `<em>${c.s.length}</em>` : ''}</span>${chev}</button><ul><div>${c.s.map(([f, t]) => `<li><a href="#${f}" data-s="${f}">${t}</a></li>`).join('')}</div></ul></div>`).join('');
 
-  const toast = $('#toast'); let tt;
-  const copy = v => { navigator.clipboard?.writeText(v).catch(() => {}); toast.textContent = 'Copied ' + v; toast.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('on'), 1200); };
-  document.addEventListener('click', e => { const b = e.target.closest('[data-copy]'); if (b) copy(b.dataset.copy); });
+  // a chapter's title jumps to it and opens its list; the arrow (or a second click) folds it
+  const chs = [...document.querySelectorAll('.ch')];
+  const openCh = (el, v) => { el.classList.toggle('open', v); el.querySelector('button').setAttribute('aria-expanded', v); };
+  chs.forEach(el => el.querySelector('button').addEventListener('click', e => {
+    const was = el.classList.contains('open');
+    if (e.target.closest('svg') || was) return openCh(el, !was);
+    openCh(el, true); document.getElementById(el.dataset.ch).scrollIntoView();
+    if (matchMedia('(max-width: 860px)').matches) setFold(true);
+  }));
+  $('#toc').addEventListener('click', e => { if (e.target.closest('a') && matchMedia('(max-width: 860px)').matches) setFold(true); });
 
-  $('#core').innerHTML = CORE.map(([n, h, u]) => `<button class="sw" data-copy="${h}"><div class="chip" style="background:${h}"></div><div class="meta"><b>${n}</b><span>${h}</span><span>${u}</span></div></button>`).join('');
-  $('#palette').innerHTML = PALETTE.map(([n, h]) => `<button class="sw${n === 'Yellow' ? ' darkonly' : ''}" data-copy="${h}"><div class="chip" style="background:${h}">${n === 'Yellow' ? '<span class="flag">Dark only</span>' : ''}</div><div class="meta"><b>${n}</b><span>${h}</span></div></button>`).join('');
-  $('#ramps').innerHTML = `<div class="ramp head"><span></span>${[-3, -2, -1, 0, 1, 2, 3].map(s => `<div>${s > 0 ? '+' + s : s || 'Base'}</div>`).join('')}</div>` +
-    PALETTE.map(([n, h]) => `<div class="ramp"><span>${n}</span>${[-3, -2, -1, 0, 1, 2, 3].map(s => { const c = shade(h, s); return `<button class="${s ? '' : 'base'}" data-copy="${c}" title="${c}" style="background:${c};color:${on(c)}">${c.slice(1)}</button>`; }).join('')}</div>`).join('');
-  $('#monos').innerHTML = MONO.map(([n, cs]) => `<div class="mono-card"><div class="bars">${cs.map(c => `<button data-copy="${c}" title="${c}" style="background:${c}"></button>`).join('')}</div><div class="meta">${n}<span>${cs.join(' ')}</span></div></div>`).join('');
-  $('#grads').innerHTML = GRADS.map(([n, a, b]) => `<div class="grad"><div class="g" style="background:linear-gradient(120deg, ${a} 0%, ${a} 35%, ${b} 100%)"></div><div class="meta"><b>${n}</b><span><i style="background:${a}"></i>${NAME[a]} ${a} · 70%</span><span><i style="background:${b}"></i>${NAME[b]} ${b} · 30%</span></div></div>`).join('');
-  $('#scale').innerHTML = [['Display', 88, 400, -.035], ['Headline', 40, 400, -.025], ['Lead', 18, 400, 0], ['Body', 15, 400, 0], ['Label', 13, 500, 0]].map(([n, s, w, ls]) =>
-    `<div><span>${n} · ${s} / ${w}</span><p style="margin:0;font-size:${s}px;font-weight:${w};letter-spacing:${ls}em;line-height:1.05">Out of the lab</p></div>`).join('');
+  // the whole index folds away
+  const store = (k, v) => { try { v === undefined ? v = localStorage.getItem(k) : localStorage.setItem(k, v); } catch { v = null; } return v; };
+  const setFold = v => { body.classList.toggle('folded', v); store('bb-fold', v ? '1' : ''); };
+  $('#fold').onclick = () => setFold(true); $('#unfold').onclick = () => setFold(false);
+  setFold(matchMedia('(max-width: 860px)').matches || store('bb-fold') === '1');
 
-  // light / dark: as in the tools, the yellow "switches on" in dark
-  const root = document.documentElement, modeBtn = $('#mode');
-  const setMode = d => { root.classList.toggle('dark', d); modeBtn.querySelector('span').textContent = d ? 'Light' : 'Dark'; try { localStorage.setItem('bb-dark', d ? '1' : ''); } catch {} drawAll(); };
-  modeBtn.onclick = () => setMode(!root.classList.contains('dark'));
+  const setMode = d => { root.classList.toggle('dark', d); store('bb-dark', d ? '1' : ''); };
+  $('#mode').onclick = () => setMode(!root.classList.contains('dark'));
+  const saved = store('bb-dark'); setMode(saved ? saved === '1' : saved === '' ? false : root.dataset.theme === 'dark');
 
-  // the particle samples, drawn from a soft sphere (lit from the upper left), so they speak the tools' language
-  const rnd = s => () => (s = Math.imul(s ^ s >>> 15, 1 | s) + 0x6D2B79F5 | 0, ((s ^ s >>> 14) >>> 0) / 4294967296);
-  const fit = c => { const r = c.getBoundingClientRect(), d = devicePixelRatio || 1; c.width = Math.round(r.width * d); c.height = Math.round(r.height * d); const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); return [x, r.width, r.height]; };
-  const tone = (x, y, cx, cy, R) => { const dx = (x - cx) / R, dy = (y - cy) / R, d2 = dx * dx + dy * dy; if (d2 > 1) return 0; const z = Math.sqrt(1 - d2); return Math.max(.08, .35 + .65 * (-dx * .5 - dy * .55 + z * .67)); };
-  const pal = () => PALETTE.map(p => p[1]).filter(h => root.classList.contains('dark') || h !== '#F5B921');
-  function dots(c, seed, big) {
-    const [x, w, h] = fit(c), r = rnd(seed), P = pal(), cx = w * (big ? .72 : .5), cy = h * .5, R = Math.min(w, h) * (big ? .38 : .36), gap = big ? 7 : 6;
-    for (let y = gap / 2; y < h; y += gap) for (let px = 0; px < w; px += 1.2) {
-      const t = tone(px, y, cx, cy, R); if (!t || r() > t * .22) continue;
-      x.fillStyle = P[(r() * P.length) | 0]; x.beginPath(); x.arc(px, y + (r() - .5) * 1.2, .6 + t * 1.6, 0, 7); x.fill();
-    }
-  }
-  function halftone(c) {
-    const [x, w, h] = fit(c), cell = 9, a = Math.PI / 4, cx = w / 2, cy = h / 2, R = Math.min(w, h) * .36, ink = getComputedStyle(root).getPropertyValue('--ink');
-    x.fillStyle = ink;
-    for (let i = -40; i < 40; i++) for (let j = -40; j < 40; j++) {
-      const u = (i + .5) * cell, v = (j + .5) * cell, px = cx + u * Math.cos(a) - v * Math.sin(a), py = cy + u * Math.sin(a) + v * Math.cos(a);
-      const t = tone(px, py, cx, cy, R); if (t < .02) continue;
-      const rr = Math.sqrt(t) * cell * .55; x.beginPath(); x.arc(px, py, rr, 0, 7); x.fill();
-    }
-  }
-  function radial(c) {
-    const [x, w, h] = fit(c), cx = w / 2, cy = h / 2, R = Math.min(w, h) * .4, n = 13, step = 2 * R / (n - 1), col = '#7B52D4';
-    x.fillStyle = col;
-    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-      const u = -R + i * step, v = -R + j * step, d = Math.hypot(u, v); if (d > R) continue;
-      const s = Math.pow(1 - d / R, .9); x.beginPath(); x.arc(cx + u, cy + v, s * step * .62, 0, 7); x.fill();
-    }
-  }
-  function drawAll() { dots($('#heroDots'), 7, true); dots($('#pDots'), 3); halftone($('#pHalf')); radial($('#pRadial')); }
-  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawAll, 120); });
-  let saved = null; try { saved = localStorage.getItem('bb-dark'); } catch {}
-  setMode(saved !== null ? saved === '1' : root.dataset.theme === 'dark');
-  document.fonts?.ready.then(drawAll);
-
-  // the index follows the chapter in view
-  const links = [...document.querySelectorAll('#toc a')];
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-40% 0px -55% 0px' });
-  document.querySelectorAll('main section').forEach(s => io.observe(s));
-})();
+  // the index follows the slide in view: its chapter opens, the slide is marked
+  const links = new Map([...document.querySelectorAll('.toc a')].map(a => [a.dataset.s, a]));
+  let cur = '';
+  const spy = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting || e.target.id === cur) return;
+    cur = e.target.id; links.forEach(a => a.classList.remove('on')); const a = links.get(cur); a.classList.add('on');
+    const ch = a.closest('.ch'); chs.forEach(c => { c.classList.toggle('on', c === ch); if (c !== ch && c.classList.contains('on-was')) openCh(c, false); c.classList.toggle('on-was', c === ch); }); openCh(ch, true);
+    a.scrollIntoView({ block: 'nearest' });
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  document.querySelectorAll('.slide').forEach(s => spy.observe(s));
+}
 </script>
 </body>
 </html>
