@@ -265,6 +265,21 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   `sort` con comparador. Con la timeline en Estable, si la escala cambia al cuadro siguiente (Zoom, Tamaño del píxel,
   Relieve), la captura vive un solo cuadro (`stbBrief`): sin las vistas laterales (4 renders con sombra por cuadro, que
   aportan 0–2 % de la tinta en las siluetas). Un video de 2 s con zoom: de 47 s a 13 s; con morph y zoom, de 45 s a 22 s.
+  **Más rápido (17/12, solo Particles):** (1) **los puntos en la placa de video** (`GLD`, WebGL 2): al filmar, los
+  puntos simples se dibujan de una vez en la placa, como los dibuja el 2D: cada color se junta en una hoja (donde dos
+  puntos del mismo color se pisan, el píxel se cubre una vez, como la figura única del 2D; sin eso, los puntos de canto
+  apilados en la silueta salían brillantes) y se apoya encima en su color, en el mismo orden; el borde con la rampa de
+  un píxel y, bajo dos píxeles, con la tinta de su área. Las partículas y la lupa siguen en 2D, encima (idénticas). Con
+  el primer cuadro **se mide cuál dibuja más rápido** en esa compu (placa o 2D) y se usa ese: sin placa, o con una lenta,
+  queda el 2D. (2) **Los cuadros con captura propia** (zoom, posición, tamaño o luz que cambian) **se calculan en otros
+  núcleos** (`PAR`: un worker por núcleo libre, hasta 8; el código de las funciones de la página se copia al worker,
+  una sola versión; cada uno recibe el estado de su cuadro y devuelve los puntos). Los cuadros que reusan la captura
+  anterior (solo gira) quedan acá, en orden. El primero de los workers se compara con el de la página: si difiere o
+  falla, sigue en un solo núcleo. No con morph (Forma), Profundidad animada ni video. Salen **idénticos** (probado en
+  las siete fuentes). (3) Sin pausa después de cada cuadro (una cada 120 ms) y esperando al codificador por su evento.
+  Medido en la nube (4 núcleos, sin placa): la imagen con zoom y luz, 1 s, de ~8 s a ~5–6 s; el resto del tiempo es el
+  dibujo, que con placa de video baja mucho (no se pudo medir acá). (4) Full HD y 24 cuadros siguen a elección.
+  También: al terminar un export, la luz vuelve a como estaba (antes quedaba la del último cuadro).
 - **Previsualización** (al lado de Duración, como en After Effects): Alta, Mitad, Un tercio, Un cuarto. Baja la
   resolución del viewport mientras la timeline está abierta (píxeles cuadrados) y también la del mapa de profundidad
   interno del modelo (`zRes`, lo que más pesa por cuadro); en baja, los puntos se dibujan cuadrados. No cambia la

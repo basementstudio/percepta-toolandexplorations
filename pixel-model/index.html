@@ -1508,13 +1508,196 @@ function loupePaint() {
     loupeUI.querySelectorAll('.loupe-h').forEach(h => { const t = h.dataset.d * Math.PI / 2; h.style.transform = `translate(${X + Math.cos(t) * D / 2 - 6}px, ${Y + Math.sin(t) * D / 2 - 6}px)`; });
   }
 }
+// ---- Export: frames worked out on the other cores ----
+// A frame with Zoom, Position, Particle size or Light changing has to capture the model afresh (Estable's capture lives
+// that one frame): most of an export's time, on one core. Those frames are independent of each other, so while
+// filming they go to workers, one per spare core, each running the page's own functions (their source is copied into
+// the worker, so there is one version of them) on the state of that frame, and the results come back in order. Frames
+// that reuse the capture before them (a stretch where only the rotation moves) stay here, in order, as before: they
+// are cheap, and the capture they share must be this page's. The first worked-out frame is checked against this
+// page's own: any difference, or any error, and the export goes on here alone.
+const PAR = (() => {
+  const FNS = ['stableFrame', 'stbKey', 'zS', 'count', 'stbView', 'stbZ0', 'stbSide', 'stbSeen0', 'viewTris', 'viewBoxNow', 'withAlbedo', 'stipple', 'rng', 'lineStipple', 'jitterRaw', 'contour', 'linePick', 'clamp', 'placePick', 'colAt', 'zRes', 'sstep'];
+  const FIXED = ['model', 'ZS', 'modelName', 'presetSeed', 'AW', 'AH', 'STB_K', 'modelAlb', 'modelDep', 'fitAt', 'preset', 'modelCol'];
+  const G = n => (0, eval)(n);
+  let url = null;
+  function source() {
+    let code = `const window = self; importScripts(${JSON.stringify(new URL('../stipple3d.js', location.href).href)});\n`;
+    code += `const PerceptaCells = ${window.PerceptaCells ? window.PerceptaCells.toString() : '() => 0'};\nlet S, stb = null, stbBrief = false, KF = { open: false }, kfQ = 1, filming = true, ${FIXED.join(', ')};\n`;
+    for (const f of FNS) { const t = G(f).toString(); code += /^(async\s+)?function\b/.test(t) ? t + '\n' : `const ${f} = ${t};\n`; }
+    code += `onmessage = e => {
+  const d = e.data;
+  if (d.fixed) { ({ ${FIXED.join(', ')} } = d.fixed); return; }
+  try {
+    S = d.S; stb = null; stbBrief = d.brief; const L = stableFrame(d.yaw, false), b = new Float64Array(L.length * 7);
+    L.forEach((p, i) => { const o = i * 7; b[o] = p.id; b[o + 1] = p.x; b[o + 2] = p.y; b[o + 3] = p.tone; b[o + 4] = p.pick; b[o + 5] = p.sc === undefined ? NaN : p.sc; b[o + 6] = p.rgb === undefined ? NaN : p.rgb; });
+    postMessage({ i: d.i, b }, [b.buffer]);
+  } catch (err) { postMessage({ i: d.i, err: String(err) }); }
+};\n`;
+    return code;
+  }
+  const unpack = b => { const L = new Array(b.length / 7); for (let i = 0, o = 0; o < b.length; i++, o += 7) { const p = { id: b[o], x: b[o + 1], y: b[o + 2], tone: b[o + 3], pick: b[o + 4], sc: Number.isNaN(b[o + 5]) ? undefined : b[o + 5], rgb: Number.isNaN(b[o + 6]) ? undefined : b[o + 6] }; L[i] = p; } return L; };
+  return {
+    // the plan for an export of N frames at fps (null: nothing to share out). jobs[i]: frame i goes to a worker.
+    plan(N, fps, T) {
+      const cores = Math.min(8, (navigator.hardwareConcurrency || 2) - 1);
+      if (cores < 1 || typeof Worker === 'undefined' || !model || videoSource || KF.shape.length || KF.depth.length > 1 || !(S.ttFixed || S.anim === 'stable')) return null;
+      const keep = structuredClone(S), keepLP = structuredClone(LP), frames = [];
+      try {
+        // each frame's state and its capture's key, as kfFrame will find them (Estable's capture lives one frame when
+        // the scale changes on the next one)
+        const views = []; for (let i = 0; i < N; i++) views.push(kfView(Math.min(T, i / fps)));
+        for (let i = 0; i < N; i++) {
+          const v = views[i], n = i + 1 < N ? views[i + 1] : v; kfApply(v);
+          const brief = n.zoom !== v.zoom || n.panX !== v.panX || n.panY !== v.panY || n.sizeMin !== v.sizeMin || n.sizeMax !== v.sizeMax || n.rlDepth !== v.rlDepth || n.light.some((x, j) => x !== v.light[j]);
+          frames.push({ key: stbKey(), S: structuredClone(S), brief, yaw: v.yaw });
+        }
+      } finally { Object.assign(S, keep); Object.assign(LP, keepLP); }
+      // a frame whose capture key is new and the next frame's is new again: a capture of its own, for a worker (the
+      // first frame stays here: it may reuse the capture the view already has)
+      const jobs = frames.map((f, i) => i > 0 && f.key !== frames[i - 1].key && (i + 1 >= N || frames[i + 1].key !== f.key));
+      if (jobs.filter(Boolean).length < 4) return null;
+      url ||= URL.createObjectURL(new Blob([source()], { type: 'text/javascript' }));
+      const fixed = {}; for (const k of FIXED) fixed[k] = G(k);
+      const ws = Array.from({ length: cores }, () => { const w = new Worker(url); w.postMessage({ fixed }); return w; });
+      const want = []; jobs.forEach((j, i) => j && want.push(i));
+      const done = new Map(), waiting = new Map(), idle = [...ws]; let at = 0, cur = 0, failed = null;
+      const AHEAD = cores * 3;
+      const pump = () => { while (idle.length && at < want.length && want[at] < cur + AHEAD) { const i = want[at++], f = frames[i], w = idle.pop(); w.postMessage({ i, S: f.S, brief: f.brief, yaw: f.yaw }); } };
+      ws.forEach(w => { w.onmessage = e => { const d = e.data; if (d.err) failed ||= d.err; done.set(d.i, d.b || null); idle.push(w); waiting.get(d.i)?.(); pump(); }; w.onerror = e => { failed ||= e.message || 'worker'; ws.forEach(x => x.terminate()); waiting.forEach(r => r()); }; });
+      pump();
+      return {
+        jobs, frames, cores,
+        // frame i's points (after this the main thread has caught up to i)
+        async take(i) {
+          cur = i; pump();
+          if (!done.has(i) && !failed) await new Promise(r => waiting.set(i, r));
+          waiting.delete(i); const b = done.get(i); done.delete(i);
+          if (failed || !b) throw new Error('worker: ' + failed);
+          return unpack(b);
+        },
+        close() { ws.forEach(w => w.terminate()); },
+      };
+    },
+  };
+})();
+// ---- Export: the plain dots on the graphics card ----
+// Drawing tens of thousands of circles one by one on a 2D canvas at 2K was most of an export's time (70 ms a frame
+// for the picture, without a graphics card). While filming, the plain dots go to WebGL instead, drawn as the 2D canvas
+// draws them: each colour's dots are one shape there, filled once, so where two of a colour overlap the pixel is
+// covered once, not twice (dots seen edge-on stack by the dozen at the silhouette); the colours one over the other in
+// the same order. So here each colour's coverage is added up on a sheet of its own (capped at full: touching dots add,
+// the same dot twice is kept once) and then laid over the frame in its colour. A pixel's coverage by a disc is a
+// pixel-wide ramp over its edge; under two pixels across it is scaled so its ink is the disc's area (the ramp alone
+// adds π/12 of a pixel to each). The particles and the loupe are drawn on top, in 2D, as before.
+const GLD = (() => {
+  let cv = null, gl = null, pDot = null, pLay = null, vbo = null, quad = null, vaoDot = null, vaoLay = null, fbo = null, tex = null, U = {};
+  let data = new Float32Array(5 * 8192), n = 0, groups = [], seen = new Map(), broken = false;
+  const VS = `#version 300 es
+in vec2 aQ; in vec2 aC; in vec2 aH; in float aR; uniform vec2 uS; out vec2 vP; out vec2 vH; out float vR;
+void main() { vec2 e = aH + 1.0, p = aC + aQ * e; vP = aQ * e; vH = aH; vR = aR;
+  gl_Position = vec4(p.x / uS.x * 2.0 - 1.0, 1.0 - p.y / uS.y * 2.0, 0.0, 1.0); }`;
+  const FS = `#version 300 es
+precision highp float; in vec2 vP; in vec2 vH; in float vR; out vec4 o;
+void main() { float a;
+  if (vR > 0.5) { float r = vH.x, rr = max(r, 0.5), e = clamp(2.0 - r, 0.0, 1.0) / 12.0; a = clamp(rr - length(vP) + 0.5, 0.0, 1.0) * (r * r) / (rr * rr + e); }
+  else { vec2 c = clamp(vP + 0.5, -vH, vH) - clamp(vP - 0.5, -vH, vH); a = c.x * c.y; }
+  if (a <= 0.0) discard; o = vec4(a); }`;
+  const VL = `#version 300 es
+in vec2 aQ; out vec2 vT; void main() { vT = aQ * 0.5 + 0.5; gl_Position = vec4(aQ, 0.0, 1.0); }`;
+  const FL = `#version 300 es
+precision highp float; in vec2 vT; uniform sampler2D uT; uniform vec3 uC; out vec4 o;
+void main() { float a = texture(uT, vT).r; o = vec4(uC * a, a); }`;
+  function init() {
+    cv = document.createElement('canvas');
+    gl = cv.getContext('webgl2', { premultipliedAlpha: true, alpha: true, antialias: false, preserveDrawingBuffer: true });
+    if (!gl) throw new Error('webgl2');
+    const sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
+    const prog = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; };
+    pDot = prog(VS, FS); pLay = prog(VL, FL);
+    U = { s: gl.getUniformLocation(pDot, 'uS'), t: gl.getUniformLocation(pLay, 'uT'), c: gl.getUniformLocation(pLay, 'uC') };
+    quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    vaoDot = gl.createVertexArray(); gl.bindVertexArray(vaoDot);
+    { const l = gl.getAttribLocation(pDot, 'aQ'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); }
+    vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+    for (const [name, size, off] of [['aC', 2, 0], ['aH', 2, 2], ['aR', 1, 4]]) {
+      const l = gl.getAttribLocation(pDot, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 20, off * 4); gl.vertexAttribDivisor(l, 1);
+    }
+    vaoLay = gl.createVertexArray(); gl.bindVertexArray(vaoLay); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
+    { const l = gl.getAttribLocation(pLay, 'aQ'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); }
+    tex = gl.createTexture(); fbo = gl.createFramebuffer();
+  }
+  const rgb = c => { const m = parseInt(c.slice(1), 16); return [(m >> 16 & 255) / 255, (m >> 8 & 255) / 255, (m & 255) / 255]; };
+  return {
+    on: false, // (set while filming)
+    // can it draw onto this context now? (a plain scale and offset only: the exports draw so)
+    ok(ctx) { if (!this.on || broken) return false; const T = ctx.getTransform(); return T.b === 0 && T.c === 0; },
+    begin() { n = 0; groups = []; },
+    group(c) { groups.push([c, n]); seen = new Map(); },
+    // a dot, in device pixels: its middle, its half width and height, round or square (the same dot twice in a colour:
+    // the larger one, as the 2D canvas's single shape covers it once)
+    push(X, Y, hw, hh, round) {
+      const k = Math.round(X * 16) * 1e6 + Math.round(Y * 16), was = seen.get(k);
+      if (was !== undefined && data[was * 5 + 4] === (round ? 1 : 0)) { if (hw > data[was * 5 + 2]) { data[was * 5 + 2] = hw; data[was * 5 + 3] = hh; } return; }
+      if ((n + 1) * 5 > data.length) { const d = new Float32Array(data.length * 2); d.set(data); data = d; }
+      const o = n * 5; data[o] = X; data[o + 1] = Y; data[o + 2] = hw; data[o + 3] = hh; data[o + 4] = round ? 1 : 0; seen.set(k, n); n++;
+    },
+    // all of them onto ctx (whose canvas they are measured on), in one copy
+    flush(ctx) {
+      if (!n) return true;
+      try {
+        if (!gl) init();
+        const W = ctx.canvas.width, H = ctx.canvas.height;
+        if (cv.width !== W || cv.height !== H) {
+          cv.width = W; cv.height = H;
+          gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+        }
+        gl.viewport(0, 0, W, H); gl.enable(gl.BLEND);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, data.subarray(0, n * 5), gl.STREAM_DRAW);
+        for (let g = 0; g < groups.length; g++) {
+          const [c, from] = groups[g], to = g + 1 < groups.length ? groups[g + 1][1] : n; if (to <= from) continue;
+          // this colour's coverage, added up and capped at full …
+          gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.clear(gl.COLOR_BUFFER_BIT); gl.blendFunc(gl.ONE, gl.ONE);
+          gl.useProgram(pDot); gl.uniform2f(U.s, W, H); gl.bindVertexArray(vaoDot);
+          for (const [name, size, off] of [['aC', 2, 0], ['aH', 2, 2], ['aR', 1, 4]]) gl.vertexAttribPointer(gl.getAttribLocation(pDot, name), size, gl.FLOAT, false, 20, (from * 5 + off) * 4);
+          gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, to - from);
+          // … laid over what is there in its colour
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+          gl.useProgram(pLay); gl.bindVertexArray(vaoLay); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(U.t, 0); gl.uniform3f(U.c, ...rgb(c));
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        }
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(cv, 0, 0); ctx.restore();
+        n = 0; return true;
+      } catch (e) { console.warn('GPU dots off:', e); broken = true; n = 0; return false; }
+    },
+  };
+})();
 function draw(ctx, list, ox = 0, oy = 0, q = RES) {
   kfColorPrep(list); themePrep(list);
   if (gridded()) list = snapList(list);
   if (prismOn()) { list.forEach((p, i) => { p._pi = i; }); prismZoomS = S.sizeMax * lens() * prismCss(); }
   const groups = new Map(), T = ctx.getTransform(), dev = Math.hypot(T.a, T.b), prisms = [], fades = [], CW = ctx.canvas.width, CH = ctx.canvas.height;
   for (const p of list) { const c = colorOf(p); let l = groups.get(c); if (!l) groups.set(c, l = []); l.push(p); }
+  const gpu = !S.stroke && !loupeIn && GLD.ok(ctx); if (gpu) GLD.begin(); // (filming: the plain dots on the graphics card; the loupe's few in 2D)
   for (const [c, l] of groups) {
+    if (gpu) {
+      GLD.group(c);
+      const f = lens(), round = roundNow() && viewQ === 1;
+      for (const p of l) {
+        const s = sizeOf(p) * (loupeIn ? LP.ps : 1), z = p.sc === undefined ? s : s * p.sc; if (z <= .05) continue;
+        const cx = lensX(p.x + (p.dx || 0), f) - ox, cy0 = lensY(p.y + (p.dy || 0), f) - oy, cy = loupeIn ? loupeCy + (cy0 - loupeCy) * LP.ls : cy0;
+        const X = T.a * cx + T.e, Y = T.d * cy + T.f, m = z * dev; if (X < -m || Y < -m || X > CW + m || Y > CH + m) continue;
+        const css = z * dev / ((devicePixelRatio || 1) * viewQ);
+        if (loupeIn && prismOn()) { prisms.push([c, cx, cy, z, 1, p, 0]); continue; }
+        if (prismOn()) { const g = prismGrow(p, css); if (g >= 0) { prisms.push([c, cx, cy, z, 1, p, g]); continue; } }
+        if (round) GLD.push(X, Y, z / 2 * T.a, z / 2 * T.d, true);
+        else { const x0 = Math.round((cx - z / 2) * q) / q, y0 = Math.round((cy - z / 2) * q) / q; GLD.push(T.a * (x0 + z / 2) + T.e, T.d * (y0 + z / 2) + T.f, z / 2 * T.a, z / 2 * T.d, false); }
+      }
+      continue;
+    }
     ctx.fillStyle = c; ctx.beginPath();
     // Contorno: each pixel's outline, inside the pixel; one too small for its line stays filled
     const line = S.stroke, solid = line ? new Path2D() : null, f = lens();
@@ -1542,6 +1725,7 @@ function draw(ctx, list, ox = 0, oy = 0, q = RES) {
     }
     if (line) { ctx.stroke(); ctx.fill(solid); } else ctx.fill();
   }
+  if (gpu && !GLD.flush(ctx)) { GLD.on = false; try { return draw(ctx, list, ox, oy, q); } finally { GLD.on = true; } } // (no WebGL 2: in 2D, as before)
   prismSeen = prisms.length > 0;
   if (!prismSeen) return;
   // the dots on their way out, then the prisms (each one of the variants, by the pixel's own number)
@@ -2484,7 +2668,7 @@ function zipStored(files) {
 let kfFilm = false, kfAnim = false; // (kfAnim: the timeline's Export with no keyframes, for the chosen animation: its own frames, the timeline's format, frame rate and size) // Exportar video of the keyframe timeline: its length, frame rate and format, every frame its view
 $('#video').addEventListener('click', async () => {
   if (filming || (S.anim === 'none' && !S.turn && !kfFilm && !videoSource)) return;
-  const viaKf = kfFilm || kfAnim, format = viaKf ? $('#kf-fmt').value : S.vidFmt, png = format === 'png', gif = format === 'gif', view0 = [S.yaw, S.pitch, S.panX, S.panY, S.zoom, S.rlDepth, S.sizeMin, S.sizeMax, S.dof, S.dofA.slice(), S.dofB.slice()];
+  const viaKf = kfFilm || kfAnim, format = viaKf ? $('#kf-fmt').value : S.vidFmt, png = format === 'png', gif = format === 'gif', view0 = [S.yaw, S.pitch, S.panX, S.panY, S.zoom, S.rlDepth, S.sizeMin, S.sizeMax, S.dof, S.dofA.slice(), S.dofB.slice(), S.lightAz, S.lightEl, S.ambient, S.shadow];
   if (!png && !gif && (!('VideoEncoder' in window) || !window.Mp4Muxer)) return toast('This browser cannot export video: try Chrome, Edge or Safari.');
   const btn = viaKf ? $('#kf-video') : $('#video'), label = btn.textContent, fps = Math.min(gif ? 15 : Infinity, viaKf ? +$('#kf-fps').value : +S.ttFps);
   const source = videoSource, sourceTime = source?.currentTime, sourcePlaying = source && !source.paused;
@@ -2510,6 +2694,7 @@ $('#video').addEventListener('click', async () => {
     if (isMotion()) return motionFrame(i / N);
     return source ? build(false) : turnFrame(i / N, false);
   };
+  const parAll = []; // (the workers of this export, closed at its end)
   filming = true; btn.disabled = true; cancelAnimationFrame(player);
   try {
     source?.suspend();
@@ -2538,12 +2723,34 @@ $('#video').addEventListener('click', async () => {
     const bw = b.x1 - b.x0, bh = b.y1 - b.y0, [RL, RS] = gif ? [640, 640] : viaKf ? ({ '2k': [2560, 1440], hd: [1920, 1080] }[$('#kf-res').value] || [2560, 1440]) : [2560, 1440], sc = Math.min(RL / Math.max(bw, bh), RS / Math.min(bw, bh)), W = Math.round((b.x1 - b.x0) * sc / 2) * 2, H = Math.round((b.y1 - b.y0) * sc / 2) * 2;
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const ctx = c.getContext('2d');
+    // the frames with a capture of their own, worked out on the other cores (see PAR); the first one is checked
+    let par = kfFilm && !gif ? PAR.plan(N, fps, T) : null, parChecked = false; if (par) parAll.push(par);
+    const parFrame = async i => {
+      const t = Math.min(T, i / fps); kfApply(kfView(t)); kfColorPut(t);
+      try {
+        const L = await par.take(i);
+        if (!parChecked) { parChecked = true; stb = null; const M = kfFrame(t, false); if (JSON.stringify(M) !== JSON.stringify(L)) throw new Error('differs'); }
+        return L;
+      } catch (e) { console.warn('Export on one core:', e); par.close(); par = null; stb = null; return kfFrame(t, false); }
+    };
     const paint = async i => {
       if (source) { await source.seek(kfFilm ? Math.min(i / fps, source.duration) : (i / fps) % source.duration); pts = build(false); shown = null; }
-      const list = frameAt(i); prismT = prismClock = i / fps; // (the prisms' bubbles at this frame's time)
+      // (after a worker's frame, this page's capture is not the one before: the next frame here makes its own)
+      if (par && i > 0 && par.jobs[i - 1]) stb = null;
+      const list = par && par.jobs[i] ? await parFrame(i) : frameAt(i); prismT = prismClock = i / fps; // (the prisms' bubbles at this frame's time)
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = S.bg; ctx.fillRect(0, 0, W, H);
       ctx.setTransform(sc, 0, 0, sc, 0, 0); drawX(ctx, list, b.x0, b.y0);
+      return list;
     };
+    // The dots on the graphics card (GLD) or in 2D, whichever draws this video's first frame faster here: a computer
+    // whose graphics card is slow, or missing, keeps the 2D canvas (the two look the same).
+    const pickGpu = list => {
+      const time = on => { GLD.on = on; const t0 = performance.now(); ctx.setTransform(sc, 0, 0, sc, 0, 0); drawX(ctx, list, b.x0, b.y0); ctx.getImageData(0, 0, 1, 1); return performance.now() - t0; };
+      try { time(true); const g = Math.min(time(true), time(true)), c = Math.min(time(false), time(false)); GLD.on = g < c * .8; return [g, c]; } catch (e) { GLD.on = false; return null; }
+    };
+    // (a pause for the page now and then, not after every frame: a pause cost a few milliseconds each)
+    let lastYield = performance.now();
+    const breathe = async () => { if (performance.now() - lastYield < 120) return; await new Promise(r => setTimeout(r, 0)); lastYield = performance.now(); };
     const name = kfFilm ? 'keyframes' : source ? source.kind.toLowerCase() : [{ boil: 'by-hand', float: 'float', hover: 'hover', paint: 'interactive', reveal: 'reveal-' + S.revDir, enter: 'entrance-' + S.entDir + (S.entInf ? '-infinite' : '') }[S.anim], S.turn && 'turntable'].filter(Boolean).join('-');
     if (gif) {
       const encoder = PixelGif.encoder(W, H, [S.bg, ...S.palette]);
@@ -2560,7 +2767,7 @@ $('#video').addEventListener('click', async () => {
       // Lossless: every frame a PNG, numbered, in a .zip (stored: PNGs don't shrink further).
       const files = [];
       for (let i = 0; i < N; i++) {
-        await paint(i);
+        const list = await paint(i); if (i === 0 && pickGpu(list)) await paint(0);
         const blob = await new Promise(res => c.toBlob(res, 'image/png'));
         files.push([`${name}-${String(i + 1).padStart(4, '0')}.png`, new Uint8Array(await blob.arrayBuffer())]);
         btn.textContent = `Rendering ${i + 1} / ${N}`;
@@ -2586,15 +2793,19 @@ $('#video').addEventListener('click', async () => {
     const tag = meta => meta?.decoderConfig ? { ...meta, decoderConfig: { ...meta.decoderConfig, colorSpace: { matrix: 'bt709', fullRange: false, ...meta.decoderConfig.colorSpace, primaries: 'bt709', transfer: 'iec61966-2-1' } } } : meta;
     const enc = new VideoEncoder({ output: (chunk, meta) => muxer.addVideoChunk(chunk, tag(meta)), error: e => failed = e });
     enc.configure(config);
+    const t0 = performance.now();
     for (let i = 0; i < N; i++) {
       if (failed) throw failed;
-      await paint(i);
+      const list = await paint(i);
+      if (i === 0) { const k = pickGpu(list); if (k) { await paint(0); console.info(`Export dots: ${GLD.on ? 'graphics card' : '2D'} (${k[0].toFixed(0)} / ${k[1].toFixed(0)} ms), ${par ? par.cores + ' workers' : 'one core'}`); } }
       const f = new VideoFrame(c, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) });
       enc.encode(f, { keyFrame: i % fps === 0 }); f.close();
       btn.textContent = `Rendering ${i + 1} / ${N}`;
-      while (enc.encodeQueueSize > 4) await new Promise(r => setTimeout(r, 5));
-      await new Promise(r => setTimeout(r, 0));
+      // (the encoder works alongside: wait only when it falls behind, until it takes the next frame)
+      while (enc.encodeQueueSize > 4) await new Promise(r => enc.addEventListener('dequeue', r, { once: true }));
+      await breathe();
     }
+    window.__lastExport = { ms: performance.now() - t0, N, gpu: GLD.on, workers: par ? par.cores : 0 };
     await enc.flush(); enc.close();
     if (failed) throw failed;
     muxer.finalize();
@@ -2607,7 +2818,8 @@ $('#video').addEventListener('click', async () => {
       if (!KF.open) { source.start(); if (sourcePlaying) source.play().catch(() => {}); }
     }
     for (const p of pts) p.dx = p.dy = p.vx = p.vy = 0;
-    if (kfFilm) [S.yaw, S.pitch, S.panX, S.panY, S.zoom, S.rlDepth, S.sizeMin, S.sizeMax, S.dof, S.dofA, S.dofB] = view0;
+    if (kfFilm) [S.yaw, S.pitch, S.panX, S.panY, S.zoom, S.rlDepth, S.sizeMin, S.sizeMax, S.dof, S.dofA, S.dofB, S.lightAz, S.lightEl, S.ambient, S.shadow] = view0;
+    GLD.on = false; parAll.forEach(x => x.close());
     filming = false; kfFilm = false; kfAnim = false; btn.disabled = false; btn.textContent = label; key = ''; shown = null; sync();
   }
 });
