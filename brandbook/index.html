@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Percepta — Brandbook</title>
+<meta name="claude:search" content="A living brandbook for Percepta: color palette with copyable hex values, OKLCH shade ramps, monochrome palettes and sector gradients, typography specimens and the particle visual language. A design guidelines site with a light and dark mode.">
 <style>
 /* The brandbook is meant to become its own website: it depends on nothing in the repo but the fonts (../fonts). */
 @font-face { font-family: "ABC Areal"; src: url("../fonts/ABCAreal-Regular.ttf") format("truetype"); font-weight: 100 450; font-display: swap; }
@@ -276,7 +277,7 @@ p.note { color: var(--text-2); max-width: 640px; margin: 0 0 18px; }
 
   // light / dark: as in the tools, the yellow "switches on" in dark
   const root = document.documentElement, modeBtn = $('#mode');
-  const setMode = d => { root.classList.toggle('dark', d); modeBtn.querySelector('span').textContent = d ? 'Light' : 'Dark'; localStorage.setItem('bb-dark', d ? '1' : ''); drawAll(); };
+  const setMode = d => { root.classList.toggle('dark', d); modeBtn.querySelector('span').textContent = d ? 'Light' : 'Dark'; try { localStorage.setItem('bb-dark', d ? '1' : ''); } catch {} drawAll(); };
   modeBtn.onclick = () => setMode(!root.classList.contains('dark'));
 
   // the particle samples, drawn from a soft sphere (lit from the upper left), so they speak the tools' language
@@ -310,7 +311,8 @@ p.note { color: var(--text-2); max-width: 640px; margin: 0 0 18px; }
   }
   function drawAll() { dots($('#heroDots'), 7, true); dots($('#pDots'), 3); halftone($('#pHalf')); radial($('#pRadial')); }
   let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(drawAll, 120); });
-  setMode(localStorage.getItem('bb-dark') === '1');
+  let saved = null; try { saved = localStorage.getItem('bb-dark'); } catch {}
+  setMode(saved !== null ? saved === '1' : root.dataset.theme === 'dark');
   document.fonts?.ready.then(drawAll);
 
   // the index follows the chapter in view

@@ -133,7 +133,8 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   sus etapas viven en el repo aparte `tomasv912/bonsai-private`.
 - `brandbook/` — **Brandbook** (17/12, en proceso): una página sola, en inglés, que a futuro va a ser su propia web; no
   depende del repo salvo `../fonts/`. Capítulos: Introduction, Logo (pendiente), Color, Typography, Particles, Voice
-  (pendiente) y Changelog (cada cambio que pida la persona, con su fecha). Sin enlace en la barra de arriba.
+  (pendiente) y Changelog (cada cambio que pida la persona, con su fecha). Sin enlace en la barra de arriba. También vive como artifact de
+  claude.ai (slug `63bd1bc7-cad8-4e91-892b-061e93e9e255`, con `fonts/` al lado): cada cambio se sube a los dos.
 - `toolbar.js` — compartido: **barra de arriba** (Percepta · Pixel · Halftone; sumar una herramienta: `EXPLORATIONS`;
   sin Home), paletas, toggle claro / oscuro, panel DialKit, presets compartidos entre mitades, etc. `photo-preset/`
   sigue, sin enlaces: se abre por su dirección.
