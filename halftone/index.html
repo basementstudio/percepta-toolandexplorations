@@ -870,7 +870,7 @@ function kfSpan(K, t) {
   if (t <= K[0].t) return [K[0], K[0], 0];
   const L = K[K.length - 1]; if (t >= L.t) return [L, L, 0];
   let i = 0; while (K[i + 1].t < t) i++;
-  const a = K[i], b = K[i + 1]; return [a, b, easeFn(a.ease)((t - a.t) / ((b.t - a.t) || 1))];
+  const a = K[i], b = K[i + 1]; return [a, b, PerceptaEase.of(a, easeFn)((t - a.t) / ((b.t - a.t) || 1))];
 }
 // what each key holds: the screen as it is now (the cell as it is seen, the wheel's part way halvings counted in)
 const kfStateOf = tr => LOUPE_TR[tr] ? (loupeSet() ? LOUPE_TR[tr].get() : null) : tr === 'cell' ? [S.cell * 2 ** -subHT()] : tr === 'color' ? { mode: S.mode, dark: S.dark, invert: S.invert } : KF_FIELDS[tr].map(f => S[f]);
@@ -946,7 +946,7 @@ function kfDraw() {
     const tr = row.dataset.track, K = KF[tr]; let html = '';
     for (let i = 0; i + 1 < K.length; i++) {
       html += `<div class="seg" style="left:${kfX(K[i].t)};width:${(K[i + 1].t - K[i].t) / KF.dur * 100}%"></div>`;
-      html += `<button class="kf-ease" data-i="${i}" style="left:${kfX((K[i].t + K[i + 1].t) / 2)}" title="Curve: ${(EASES.find(e => e[0] === K[i].ease) || EASES[0])[1]}" aria-label="Curve between keyframes">${easeIcon(K[i].ease)}</button>`;
+      html += `<button class="kf-ease" data-i="${i}" style="left:${kfX((K[i].t + K[i + 1].t) / 2)}" title="Curve: ${K[i].ease === 'custom' ? 'Custom' : (EASES.find(e => e[0] === K[i].ease) || EASES[0])[1]}" aria-label="Curve between keyframes">${K[i].ease === 'custom' && K[i].bez ? PerceptaEase.icon(K[i].bez) : easeIcon(K[i].ease)}</button>`;
     }
     K.forEach((k, i) => { html += `<button class="kf-key${KF.multi.has(k) || (KF.sel && KF.sel.k === k) ? ' sel' : ''}" data-i="${i}" style="left:${kfX(k.t)}" title="${KF_TRACKS[tr][0].toUpperCase() + KF_TRACKS[tr].slice(1)} keyframe · ${k.t.toFixed(2)} s (drag to move it, Delete removes it)" aria-label="${KF_TRACKS[tr]} keyframe at ${k.t.toFixed(2)} s"></button>`; });
     row.innerHTML = html;
@@ -1026,15 +1026,15 @@ addEventListener('keydown', e => {
       const sel = new Set(KF.multi); if (KF.sel) sel.add(KF.sel.k);
       const items = [...sel].map(k => ({ tr: kfTrackOf(k), k })).filter(g => g.tr);
       if (!items.length) return;
-      e.preventDefault(); kfClip = items.map(({ tr, k }) => ({ tr, t: k.t, v: kfClone(tr, k.v), ease: k.ease }));
+      e.preventDefault(); kfClip = items.map(({ tr, k }) => ({ tr, t: k.t, v: kfClone(tr, k.v), ease: k.ease, bez: k.bez }));
       toast(kfClip.length > 1 ? `${kfClip.length} keyframes copied` : 'Keyframe copied');
     } else if (kfClip?.length) {
       e.preventDefault();
       const t0 = Math.min(...kfClip.map(c => c.t)), pasted = new Set();
       for (const c of kfClip) {
         const t = Math.min(KF.dur, KF.t + c.t - t0), K = KF[c.tr], same = K.find(k => Math.abs(k.t - t) < 1e-3), v = kfClone(c.tr, c.v);
-        if (same) { same.v = v; same.ease = c.ease; same.cache = null; pasted.add(same); }
-        else { const k = { t, v, ease: c.ease }; K.push(k); K.sort((a, b) => a.t - b.t); pasted.add(k); }
+        if (same) { same.v = v; same.ease = c.ease; if (c.bez) same.bez = c.bez.slice(); else delete same.bez; same.cache = null; pasted.add(same); }
+        else { const k = { t, v, ease: c.ease }; if (c.bez) k.bez = c.bez.slice(); K.push(k); K.sort((a, b) => a.t - b.t); pasted.add(k); }
       }
       KF.multi = pasted; KF.sel = null; kfDraw(); kfSeek(KF.t); 
       toast(pasted.size > 1 ? `${pasted.size} keyframes pasted at ${KF.t.toFixed(2)} s` : `Keyframe pasted at ${KF.t.toFixed(2)} s`);
@@ -1083,7 +1083,19 @@ kfArea.addEventListener('pointerdown', e => {
   const key = e.target.closest('.kf-key'), ease = e.target.closest('.kf-ease');
   if (ease) {
     const tr = ease.closest('.kf-row').dataset.track, k = KF[tr][+ease.dataset.i], r = ease.getBoundingClientRect();
-    kfMenu(`<h4>Curve</h4>${EASES.map(([v, l]) => `<button role="menuitemradio" aria-checked="${k.ease === v}" data-v="${v}">${easeIcon(v, 16)}${l}</button>`).join('')}`, r.left - 80, r.top - 220, v => { k.ease = v; kfDraw(); if (!KF.playing) kfSeek(KF.t); });
+    // the curves, and next to the chosen one a button that opens the editor (in the same menu): its handles bend it
+    const curveMenu = () => {
+      kfMenu(`<h4>Curve</h4>${PerceptaEase.rows(k, EASES, easeIcon)}`, r.left - 80, r.top - 220, v => { if (v !== 'custom') { k.ease = v; delete k.bez; } kfDraw(); if (!KF.playing) kfSeek(KF.t); });
+      kfMenuEl.querySelector('[data-edit]')?.addEventListener('click', e => {
+        e.stopPropagation(); let raf = 0;
+        PerceptaEase.editor(kfMenuEl, k, (bez, done) => {
+          k.ease = 'custom'; k.bez = bez; kfDraw();
+          if (KF.playing) return;
+          if (done) { cancelAnimationFrame(raf); raf = 0; kfSeek(KF.t); } else if (!raf) raf = requestAnimationFrame(() => { raf = 0; kfSeek(KF.t, true); });
+        }, curveMenu);
+      });
+    };
+    curveMenu();
     return;
   }
   if (KF.playing) kfToggle();

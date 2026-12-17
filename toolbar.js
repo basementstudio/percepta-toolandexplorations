@@ -615,6 +615,86 @@
   // belong to the veil, so closing fades the blur out by opacity too. Particles runs inside the shell's iframe and the
   // top bar belongs to the shell: a twin veil there covers what lies above the frame, so the whole page is dimmed.
   // html() gives the card's inner rows; Esc, its cross or a click outside closes it.
+  // ---- Curves you can shape: every preset curve of the timelines is a cubic Bézier with its handles a third of the way
+  // along (Smooth is 3u² − 2u³ exactly, Ease in u³, Ease out 1 − (1 − u)³), so the editor opens on the curve that was
+  // chosen and moving a handle bends that same curve. A stretch with its own curve keeps ease: 'custom' and bez.
+  window.PerceptaEase = (() => {
+    const BEZ = { inout: [1 / 3, 0, 2 / 3, 1], linear: [1 / 3, 1 / 3, 2 / 3, 2 / 3], in: [1 / 3, 0, 2 / 3, 0], out: [1 / 3, 1, 2 / 3, 1] };
+    const B = (a, b, t) => 3 * a * (1 - t) * (1 - t) * t + 3 * b * (1 - t) * t * t + t * t * t;
+    // y at x = u: x(t) only rises (both handles inside 0…1 across), so halving the range finds t
+    const fn = ([x1, y1, x2, y2]) => u => {
+      if (u <= 0) return 0; if (u >= 1) return 1;
+      let lo = 0, hi = 1, t = u;
+      for (let i = 0; i < 40; i++) { const x = B(x1, x2, t); if (Math.abs(x - u) < 1e-7) break; if (x < u) lo = t; else hi = t; t = (lo + hi) / 2; }
+      return B(y1, y2, t);
+    };
+    const icon = (bez, s = 14) => {
+      const f = fn(bez), pts = [];
+      for (let i = 0; i <= 24; i++) { const u = i / 24; pts.push(`${(2 + u * (s - 4)).toFixed(1)},${(s - 2 - f(u) * (s - 4)).toFixed(1)}`); }
+      return `<svg width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true"><path d="M${pts.join('L')}" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    };
+    const gear = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 4h6M11 4h1M2 10h1M6 10h6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="9.5" cy="4" r="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="4.5" cy="10" r="1.5" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>';
+    if (!document.getElementById('p-ease-css')) {
+      const st = document.createElement('style'); st.id = 'p-ease-css';
+      st.textContent = `.kf-menu .ke-row { display: flex; align-items: center; gap: 2px; }
+.kf-menu .ke-row > button[data-v] { flex: 1; }
+.kf-menu button.ke-set { width: auto; flex: none; padding: 7px 8px; color: var(--text-2); }
+.kf-menu button.ke-set:hover { color: var(--text); }
+.kf-menu .ke-row > button[aria-checked="true"] + .ke-set { background: #E4DEFC; color: #111111; }
+.kf-menu .ke-head { display: flex; align-items: center; gap: 4px; }
+.kf-menu .ke-head h4 { flex: 1; }
+.kf-menu .ke-head button { width: auto; padding: 5px 7px; color: var(--text-2); }
+.ke-box { padding: 4px 6px 2px; }
+.ke-box svg { display: block; width: 200px; height: 200px; touch-action: none; user-select: none; }
+.ke-box .ke-guide { stroke: var(--line); stroke-width: 1; }
+.ke-box .ke-arm { stroke: #7B52D4; stroke-width: 1.2; }
+.ke-box .ke-curve { fill: none; stroke: var(--text); stroke-width: 1.6; stroke-linecap: round; }
+.ke-box .ke-h { fill: var(--surface, #fafafa); stroke: #7B52D4; stroke-width: 1.4; cursor: grab; }
+.ke-box .ke-h:hover, .ke-box .ke-h.on { fill: #7B52D4; }
+.ke-box .ke-hit { fill: transparent; cursor: grab; }
+.ke-val { padding: 4px 10px 6px; font: 11px var(--mono, monospace); color: var(--text-3); text-align: center; }`;
+      document.head.appendChild(st);
+    }
+    // the rows of a Curve menu: each preset, the stretch's own curve if it has one, and next to the chosen one (not
+    // Constant: a jump has no handles) the button that opens the editor
+    const rows = (k, EASES, easeIcon) => {
+      const row = (v, ic, l) => `<div class="ke-row"><button role="menuitemradio" aria-checked="${k.ease === v}" data-v="${v}">${ic}${l}</button>${k.ease === v && v !== 'hold' ? `<button class="ke-set" data-edit title="Edit the curve" aria-label="Edit the curve">${gear}</button>` : ''}</div>`;
+      return EASES.map(([v, l]) => row(v, easeIcon(v, 16), l)).join('') + (k.ease === 'custom' && k.bez ? row('custom', icon(k.bez, 16), 'Custom') : '');
+    };
+    // the editor, in the menu itself: the unit square (time across, value up), its two handles on arms from the
+    // corners; dragging one gives the stretch its own curve, live
+    const editor = (m, k, onChange, onBack) => {
+      const bez = (k.ease === 'custom' && k.bez ? k.bez : BEZ[k.ease] || BEZ.inout).slice();
+      const S = 200, P = 14, Z = S - 2 * P, X = x => P + x * Z, Y = y => S - P - y * Z;
+      m.innerHTML = `<div class="ke-head"><button data-back title="Back to the curves" aria-label="Back">‹</button><h4>Custom curve</h4></div>
+<div class="ke-box"><svg viewBox="0 0 ${S} ${S}"><line class="ke-guide" x1="0" x2="${S}" y1="${Y(0)}" y2="${Y(0)}"/><line class="ke-guide" x1="0" x2="${S}" y1="${Y(1)}" y2="${Y(1)}"/>
+<line class="ke-arm" data-a="0"/><line class="ke-arm" data-a="1"/><path class="ke-curve"/>
+<circle class="ke-hit" r="12" data-h="0"/><circle class="ke-hit" r="12" data-h="1"/><circle class="ke-h" r="4.5" data-h="0"/><circle class="ke-h" r="4.5" data-h="1"/></svg></div><div class="ke-val"></div>`;
+      const svg = m.querySelector('svg'), val = m.querySelector('.ke-val');
+      const draw = () => {
+        const [x1, y1, x2, y2] = bez, ends = [[0, 0, x1, y1], [1, 1, x2, y2]];
+        m.querySelectorAll('.ke-arm').forEach((l, i) => { const [a, b, c, d] = ends[i]; l.setAttribute('x1', X(a)); l.setAttribute('y1', Y(b)); l.setAttribute('x2', X(c)); l.setAttribute('y2', Y(d)); });
+        m.querySelectorAll('[data-h]').forEach(h => { const i = +h.dataset.h; h.setAttribute('cx', X(bez[i * 2])); h.setAttribute('cy', Y(bez[i * 2 + 1])); });
+        m.querySelector('.ke-curve').setAttribute('d', `M${X(0)},${Y(0)}C${X(x1)},${Y(y1)} ${X(x2)},${Y(y2)} ${X(1)},${Y(1)}`);
+        val.textContent = `cubic-bezier(${bez.map(v => (+v.toFixed(2)).toString()).join(', ')})`;
+      };
+      let drag = null;
+      svg.addEventListener('pointerdown', e => { const h = e.target.closest('[data-h]'); if (!h) return; drag = +h.dataset.h; svg.setPointerCapture(e.pointerId); m.querySelectorAll(`.ke-h[data-h="${drag}"]`).forEach(c => c.classList.add('on')); e.preventDefault(); });
+      svg.addEventListener('pointermove', e => {
+        if (drag === null) return;
+        const r = svg.getBoundingClientRect(), x = ((e.clientX - r.left) * S / r.width - P) / Z, y = (S - P - (e.clientY - r.top) * S / r.height) / Z;
+        bez[drag * 2] = Math.min(1, Math.max(0, x)); bez[drag * 2 + 1] = Math.min(1, Math.max(0, y)); // (inside the square: no value goes past its keys)
+        draw(); onChange(bez.slice());
+      });
+      const up = () => { if (drag === null) return; m.querySelectorAll('.ke-h.on').forEach(c => c.classList.remove('on')); drag = null; onChange(bez.slice(), true); };
+      svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+      m.querySelector('[data-back]').addEventListener('click', e => { e.stopPropagation(); onBack(); });
+      draw();
+      // (taller than the list it replaces: kept inside the window)
+      const r = m.getBoundingClientRect(); m.style.top = Math.max(8, Math.min(r.top, innerHeight - r.height - 8)) + 'px'; m.style.left = Math.max(8, Math.min(r.left, innerWidth - r.width - 8)) + 'px';
+    };
+    return { BEZ, fn, icon, rows, editor, of: (k, easeFn) => k.ease === 'custom' && k.bez ? fn(k.bez) : easeFn(k.ease) };
+  })();
   window.PerceptaInfo = (btn, html) => {
     if (!document.getElementById('p-info-css')) { const st = document.createElement('style'); st.id = 'p-info-css'; st.textContent = `.info-veil { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 16px; background: rgb(17 17 17 / .2); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); opacity: 0; transition: opacity .45s cubic-bezier(.2, .7, .2, 1); }
 .info-veil.on { opacity: 1; }
