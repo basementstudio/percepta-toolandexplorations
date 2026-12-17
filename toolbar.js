@@ -441,7 +441,7 @@
     if (!document.querySelector('aside') || document.querySelector('script[data-dialkit]')) return;
     const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = new URL('vendor/dialkit/styles.css', root).href; document.head.appendChild(css);
     const st = document.createElement('style');
-    st.textContent = `.pdk-m { display: none !important; } .pdk { margin: -4px -6px 0; } .pdk .dialkit-root, .pdk .dialkit-panel { width: 100% !important; max-width: none !important; box-shadow: none !important; } .pdk .dialkit-panel-toolbar, .pdk .dialkit-panel-section-toolbar, .pdk .dialkit-panel-section-toolbar-clip, .pdk .dialkit-folder-copy, .pdk [class*=dialkit-version] { display: none !important; } .pdk .dialkit-folder-root > .dialkit-panel-header { display: none !important; } .pdk .dialkit-folder-root > .dialkit-folder-content > .dialkit-folder-inner > .dialkit-folder:not(.dialkit-folder ~ .dialkit-folder) { border-top: 0 !important; margin-top: 0 !important; padding-top: 0 !important; } .pdk-sw { display: inline-flex; flex: none; height: 12px; margin-right: 6px; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px rgb(127 127 127 / .35); vertical-align: middle; } .pdk-sw i { display: block; width: 7px; height: 100%; } .dialkit-select-option .pdk-sw { margin-right: 8px; } .pdk-grp { margin: 6px 4px 2px; padding: 10px 6px 4px; border-top: 1px solid rgb(127 127 127 / .25); font-size: 11px; opacity: .6; pointer-events: none; } .dialkit-select-option { display: flex; align-items: center; }`;
+    st.textContent = `.pdk-m { display: none !important; } .pdk { margin: -4px -6px 0; } .pdk .dialkit-root, .pdk .dialkit-panel { width: 100% !important; max-width: none !important; box-shadow: none !important; } .pdk .dialkit-panel-toolbar, .pdk .dialkit-panel-section-toolbar, .pdk .dialkit-panel-section-toolbar-clip, .pdk .dialkit-folder-copy, .pdk [class*=dialkit-version] { display: none !important; } .pdk .dialkit-folder-root > .dialkit-panel-header { display: none !important; } .pdk .dialkit-folder-root > .dialkit-folder-content > .dialkit-folder-inner > .dialkit-folder:not(.dialkit-folder ~ .dialkit-folder) { border-top: 0 !important; margin-top: 0 !important; padding-top: 0 !important; } .pdk-sw { display: inline-flex; flex: none; height: 12px; margin-right: 6px; border-radius: 3px; overflow: hidden; box-shadow: 0 0 0 1px rgb(127 127 127 / .35); vertical-align: middle; } .pdk-sw i { display: block; width: 7px; height: 100%; } .dialkit-select-option .pdk-sw { margin-right: 8px; } .pdk-grp { margin: 6px 4px 2px; padding: 10px 6px 4px; border-top: 1px solid rgb(127 127 127 / .25); font-size: 11px; opacity: .6; pointer-events: none; } .dialkit-select-option { display: flex; align-items: center; } .pdk-del { appearance: none; flex: none; display: grid; place-items: center; width: 18px; height: 18px; margin: 0 -4px 0 auto; padding: 0; border: 0; border-radius: 4px; background: none; color: inherit; opacity: .45; cursor: pointer; } .pdk-del:hover { opacity: 1; background: rgb(127 127 127 / .18); } .pdk-has-del { gap: 8px; }`;
     document.head.appendChild(st);
     const js = document.createElement('script'); js.src = new URL('vendor/dialkit/browser.global.js', root).href; js.dataset.dialkit = '';
     js.onload = () => { try { dialPanel(); } catch (e) { console.warn('DialKit:', e); } };
@@ -567,6 +567,20 @@
       if (heads) for (const o of document.querySelectorAll('.dialkit-select-option')) {
         const t = heads.get((o.querySelector('.pdk-lab')?.textContent ?? o.textContent).trim());
         if (t && !o.previousElementSibling?.matches('.pdk-grp')) { const h = document.createElement('div'); h.className = 'pdk-grp'; h.textContent = t; o.before(h); }
+      }
+      // a menu whose select has data-del (the presets) has an × next to each option: it asks the tool to delete that
+      // one (an 'option-delete' event on the select, with its value), without choosing it
+      const delSel = open && links.find(l => l.k === openLab && l.el.matches('select[data-del]'))?.el;
+      if (delSel) for (const o of document.querySelectorAll('.dialkit-select-option')) {
+        if (o.querySelector('.pdk-del')) continue;
+        const lab = (o.querySelector('.pdk-lab')?.textContent ?? o.textContent).trim(), opt = [...delSel.options].find(x => x.value && clean(x.textContent) === lab);
+        if (!opt) continue;
+        const x = document.createElement('button'); x.type = 'button'; x.className = 'pdk-del'; x.title = 'Delete'; x.setAttribute('aria-label', 'Delete ' + lab);
+        x.innerHTML = '<svg viewBox="0 0 12 12" width="10" height="10"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>';
+        const stop = e => { e.stopPropagation(); e.preventDefault(); };
+        for (const t of ['pointerdown', 'mousedown', 'pointerup', 'mouseup']) x.addEventListener(t, stop);
+        x.addEventListener('click', e => { stop(e); delSel.dispatchEvent(new CustomEvent('option-delete', { detail: opt.value })); });
+        o.classList.add('pdk-has-del'); o.append(x);
       }
       const get = open && SWATCH.get(openLab);
       if (!get) return;

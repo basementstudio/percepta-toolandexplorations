@@ -460,6 +460,9 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
 
 - `presets.json` en la raíz: compartidos por todo el repo. Con `npm run dev`, "Guardar preset" escribe ahí (commit para
   compartirlo); sin eso, se guardan en el navegador y se descargan. Un preset es el look, nunca la cámara ni el modelo.
+- **Borrar** (17/12): en el desplegable Preset, una **cruz** a la derecha de cada uno lo borra (pregunta antes) sin
+  elegirlo. Los del repo solo con `npm run dev` (si no, avisa que se borran en `presets.json`). Compartido: un `<select>`
+  con `data-del` muestra la cruz en su menú de DialKit y le manda `option-delete` (`toolbar.js`); `presetDelete`.
 - **Guardar animación** (en Presets): guarda todo para hacer el mismo video otra vez: todos los parámetros (la cámara
   también), la timeline (pistas, curvas, Duración, Giro / Dispersión / Ruido, Cuadros, tamaño, formato) y el modelo de la
   fuente y de cada keyframe de Forma, como **cómo hacerlo** (fuente, sus ajustes y su encuadre, `fit`), no sus triángulos.

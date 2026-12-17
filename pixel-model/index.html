@@ -491,7 +491,7 @@ main.kf-open .crop-hud { bottom: calc(72px + var(--kfh)); }
         <h2>Presets</h2>
         <div class="row" style="grid-template-columns:56px 1fr">
           <span>Preset</span>
-          <label class="swatch bg-pick"><select id="preset-list" aria-label="Preset"></select></label>
+          <label class="swatch bg-pick"><select id="preset-list" aria-label="Preset" data-del></select></label>
         </div>
         <button class="btn" id="preset-save" title="Saves the current parameters as a named preset (with npm run dev, in the repo's presets.json)">Save preset</button>
         <button class="btn" id="anim-save" title="Saves everything to make the same video again: the parameters, the camera, the keyframes and the models of each Shape keyframe (the image goes inside)">Save animation</button>
@@ -3633,12 +3633,20 @@ async function presetStore(item) {
   }
   renderPresets();
 }
-$('#preset-del').addEventListener('click', async () => {
-  const p = presetAt(presetSel); if (!p || !confirm(`Delete the preset "${p.name}"?`)) return;
-  if (presetSel.startsWith('l:')) { presetsLocal.splice(+presetSel.slice(2), 1); saveLocal(); }
-  else { presetsRepo.splice(+presetSel.slice(2), 1); try { await saveRepo(); } catch { toast('Could not write presets.json.'); } }
-  presetSel = ''; renderPresets(); toast(`Preset "${p.name}" deleted`);
-});
+// (by the chosen one's button, or the × next to any of them in the menu, which deletes it without choosing it)
+async function presetDelete(v) {
+  const p = presetAt(v); if (!p) return;
+  if (v.startsWith('r:') && !presetServer) return toast(`"${p.name}" is in the repo's presets.json: delete it there (or use npm run dev)`);
+  if (!confirm(`Delete the preset "${p.name}"?`)) return;
+  const cur = presetSel === v ? null : presetAt(presetSel);
+  if (v.startsWith('l:')) { presetsLocal.splice(+v.slice(2), 1); saveLocal(); }
+  else { presetsRepo.splice(+v.slice(2), 1); try { await saveRepo(); } catch { toast('Could not write presets.json.'); } }
+  // the chosen one keeps being chosen (its index may have moved down); the deleted one, if it was it, is not
+  presetSel = cur ? (presetSel[0] + ':' + (presetSel[0] === 'r' ? presetsRepo : presetsLocal).indexOf(cur)) : '';
+  renderPresets(); toast(`Preset "${p.name}" deleted`);
+}
+$('#preset-del').addEventListener('click', () => presetDelete(presetSel));
+$('#preset-list').addEventListener('option-delete', e => presetDelete(e.detail));
 $('#preset-dl').addEventListener('click', () => {
   const all = [...presetsRepo]; for (const p of presetsLocal) { const i = all.findIndex(q => q.name === p.name); if (i >= 0) all[i] = p; else all.push(p); }
   download('presets.json', new Blob([JSON.stringify({ presets: all }, null, 2) + '\n'], { type: 'application/json' }));
