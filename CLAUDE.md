@@ -162,10 +162,11 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   del Figma con el texto borrado (los píxeles entre el fondo y la tinta de cada texto: fondo plano → el color de
   alrededor; si no, inpaint). Fuentes: Arizona / Calvino → serif, *Mono* → Areal Mono, el resto (Geist, Arial,
   FK Grotesk…) → Areal; Medium / Bold → Medium. Quedan en la imagen los textos girados y los specimens de otras
-  tipografías (Spectral, Arimo). U+2028 (Shift+Enter de Figma) es un salto de línea. Para rehacer una slide: leer sus
+  tipografías (Spectral, Arimo). Una caja que cambia de fuente se angosta o ensancha lo que difieren las letras (Geist es 3 %
+  más ancha que Areal, Arial 1 % más angosta; medido con fontTools sobre sus textos: `WIDE`), así corta las líneas donde Figma. U+2028 (Shift+Enter de Figma) es un salto de línea. Para rehacer una slide: leer sus
   textos con `use_figma` (solo lectura) y su captura a 1920 **en el mismo momento** (si la persona está editando, no
-  coinciden), borrar el texto y regenerar. Palette 3.3 y Color modes (palette-04, -05) quedaron como imagen: cambiaron
-  en Figma a mitad del pasaje.
+  coinciden), borrar el texto y regenerar. 18/12, a la noche: todo al día con el Figma (68 slides: Graphic System nuevo,
+  9 slides; Photography, Layouts e Iconography con sus slides; portada nueva de Logotype).
 - `toolbar.js` — compartido: **barra de arriba** (Percepta · Pixel · Halftone; sumar una herramienta: `EXPLORATIONS`;
   sin Home), paletas, toggle claro / oscuro, panel DialKit, presets compartidos entre mitades, etc. `photo-preset/`
   sigue, sin enlaces: se abre por su dirección.

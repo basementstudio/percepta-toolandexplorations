@@ -172,7 +172,8 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   <section class="log">
     <h2>Changelog</h2>
     <ul>
-      <li><time>2026-12-18</time>The slides' text is now real text, not part of the image: it can be selected, copied and searched, and it stays sharp at any size. It is set in the brand fonts (texts drawn in Geist, Arial or other fonts in Figma now use ABC Areal). The type specimens of other typefaces and the rotated business card stay as image, and so do Color Combinations and Color modes for now.</li>
+      <li><time>2026-12-18</time>Updated from Figma: a new Logotype cover; Graphic System rewritten (The concept, Look closer, The dot, Following the shape, Built environments, Color modes, The magnifying glass, Creating an illustration, Imagery); Photography Style gets Portrait and Lifestyle photography; Layouts gets its grids and social media posts; Iconography gets the icon set, usage guidelines, application and instructions. Color combinations and Color modes have real text again.</li>
+      <li><time>2026-12-18</time>The slides' text is now real text, not part of the image: it can be selected, copied and searched, and it stays sharp at any size. It is set in the brand fonts (texts drawn in Geist, Arial or other fonts in Figma now use ABC Areal). The type specimens of other typefaces and the rotated business card stay as image.</li>
       <li><time>2026-12-18</time>Introduction updated from Figma: the cover (Brand Guidelines), a new index, and the revised About, Target audience, Brand personality and Brand concept slides.</li>
       <li><time>2026-12-18</time>Type: ABC Areal for text (Medium for highlights), ABC Areal Mono for figures, ABC Arizona Mix for titles. In the palette, the codes show when you hover a color, and switching format (Hex · RGB · CMYK · Pantone) is now one smooth crossfade instead of letter by letter.</li>
       <li><time>2026-12-18</time>Updated from Figma: a new Introduction chapter (8 slides), the Logomark grid and a new order in Logotype, Palette rebuilt (primary colors, shades and neutral tones are now live, with a Hex · RGB · CMYK · Pantone toggle and a copy button on every color; particle color), and Graphic System with its 5 slides.</li>
@@ -189,15 +190,15 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   // The first slide of a chapter is its cover. Numbers are by order (the Figma covers from Graphic System on say "05.").
   const CHAPTERS = [
     { id: 'intro', t: 'Introduction', s: [['intro-01', 'Cover', '6983:68'], ['intro-02', 'Index', '6309:1215'], ['intro-03', 'About Percepta', '6983:116'], ['intro-04', 'Mission, vision & positioning', '6983:126'], ['intro-05', 'Core values', '6983:140'], ['intro-06', 'Target audience', '6983:171'], ['intro-07', 'Brand personality', '6983:188'], ['intro-08', 'The brand concept', '6983:221']] },
-    { id: 'logotype', t: 'Logotype', s: [['logotype-00', 'Cover', '6290:1349'], ['logotype-01', 'Logomark', '6309:1366'], ['logotype-02', 'Logomark grid', '7043:1918'], ['logotype-03', 'Wordmark', '6309:1336'], ['logotype-04', 'Brandmark', '6309:1313'], ['logotype-05', 'Clearspace', '6309:1485'], ['logotype-06', 'Logotype scale', '6309:1528'], ['logotype-07', 'Logomark scale', '6309:1580'], ['logotype-08', 'Favicon sizes', '6309:1623'], ['logotype-09', 'Correct use', '6309:1671'], ['logotype-10', 'Correct use on images', '6309:1712'], ['logotype-11', 'Logo misuse', '6309:1742'], ['logotype-12', 'Partnerships', '6309:1823'], ['logotype-13', 'Tagline', '6309:1883'], ['logotype-14', 'Apparel', '6309:1929'], ['logotype-15', 'App icon', '6309:1933'], ['logotype-16', 'Stationery', '6309:1951'], ['logotype-17', 'Covers', '6309:1979'], ['logotype-18', 'App icon, alone', '6309:2014']] },
+    { id: 'logotype', t: 'Logotype', s: [['logotype-00', 'Cover', '7079:5232'], ['logotype-01', 'Logomark', '6309:1366'], ['logotype-02', 'Logomark grid', '7043:1918'], ['logotype-03', 'Wordmark', '6309:1336'], ['logotype-04', 'Brandmark', '6309:1313'], ['logotype-05', 'Clearspace', '6309:1485'], ['logotype-06', 'Logotype scale', '6309:1528'], ['logotype-07', 'Logomark scale', '6309:1580'], ['logotype-08', 'Favicon sizes', '6309:1623'], ['logotype-09', 'Correct use', '6309:1671'], ['logotype-10', 'Correct use on images', '6309:1712'], ['logotype-11', 'Logo misuse', '6309:1742'], ['logotype-12', 'Partnerships', '6309:1823'], ['logotype-13', 'Tagline', '6309:1883'], ['logotype-14', 'Apparel', '6309:1929'], ['logotype-15', 'App icon', '6309:1933'], ['logotype-16', 'Stationery', '6309:1951'], ['logotype-17', 'Covers', '6309:1979'], ['logotype-18', 'App icon, alone', '6309:2014']] },
     { id: 'typography', t: 'Typography', s: [['typography-00', 'Cover', '6309:204'], ['typography-01', 'Typefaces: ABC Arizona Mix', '6321:2280'], ['typography-02', 'Typefaces: ABC Areal, ABC Areal Mono', '6321:2309'], ['typography-03', 'Type hierarchy', '6321:2337'], ['typography-04', 'Type hierarchy in use', '6321:2378'], ['typography-05', 'Type scale', '6321:2445'], ['typography-06', 'Layout examples', '6321:2522'], ['typography-07', 'Replacements', '6321:2606'], ['typography-08', 'Replacements: Google Fonts', '6321:2647']] },
     // palette-01…03 are live (built below from PRIMARY / SHADES / NEUTRALS, with the Hex · RGB · CMYK · Pantone toggle);
     // their exports stay in slides/ as the picture shown before the script runs.
     { id: 'palette', t: 'Palette', s: [['palette-00', 'Cover', '6309:872'], ['palette-01', 'Primary colors', '7043:2662', 'primary'], ['palette-02', 'Color shades', '7043:2908', 'shades'], ['palette-03', 'Neutral tones', '7054:3946', 'neutrals'], ['palette-04', 'Color combinations', '6321:2984'], ['palette-05', 'Color modes', '6717:2399'], ['palette-06', 'Particle color', '7049:79']] },
-    { id: 'graphic-system', t: 'Graphic System', s: [['graphic-system-00', 'Cover', '6309:892'], ['graphic-system-01', 'The concept', '7046:4674'], ['graphic-system-02', 'The particle', '7038:73'], ['graphic-system-03', 'Particle states', '7038:283'], ['graphic-system-04', 'Zoom in & out', '7038:311'], ['graphic-system-05', 'Imagery', '7046:4689']] },
-    { id: 'photography', t: 'Photography Style', s: [['photography-00', 'Cover', '6309:922']] },
-    { id: 'layouts', t: 'Layouts', s: [['layouts-00', 'Cover', '6309:1123']] },
-    { id: 'iconography', t: 'Iconography', s: [['iconography-00', 'Cover', '6309:1143']] },
+    { id: 'graphic-system', t: 'Graphic System', s: [['graphic-system-00', 'Cover', '6309:892'], ['graphic-system-01', 'The concept', '7108:519'], ['graphic-system-02', 'Look closer', '7101:79'], ['graphic-system-03', 'The dot', '7101:105'], ['graphic-system-04', 'Following the shape', '7101:151'], ['graphic-system-05', 'Built environments', '7101:244'], ['graphic-system-06', 'Color modes', '7101:332'], ['graphic-system-07', 'The magnifying glass', '7106:79'], ['graphic-system-08', 'Creating an illustration', '7103:211'], ['graphic-system-09', 'Imagery', '7110:1073']] },
+    { id: 'photography', t: 'Photography Style', s: [['photography-00', 'Cover', '6309:922'], ['photography-01', 'Portrait photography', '7110:1095'], ['photography-02', 'Lifestyle photography', '7111:4576']] },
+    { id: 'layouts', t: 'Layouts', s: [['layouts-00', 'Cover', '6309:1123'], ['layouts-01', 'Horizontal grid 8×8', '7111:4624'], ['layouts-02', 'Vertical grid 5×8', '7111:4701'], ['layouts-03', 'Social media grids', '7111:4836'], ['layouts-04', 'Social media posts', '7111:4918']] },
+    { id: 'iconography', t: 'Iconography', s: [['iconography-00', 'Cover', '6309:1143'], ['iconography-01', 'Icon set: Remix Icons', '7115:5515'], ['iconography-02', 'Usage guidelines', '7115:5834'], ['iconography-03', 'Application', '7115:5608'], ['iconography-04', 'Instructions', '7115:5654']] },
     { id: 'ui-design', t: 'UI Design', s: [['ui-design-00', 'Cover', '6309:1167']] },
     { id: 'visual-system', t: 'Visual System', s: [['visual-system-00', 'Cover', '6309:1187']] },
   ];
@@ -293,7 +294,13 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   const esc = t => t.replace(/\u2028/g, '\n').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
   const CASE = { UPPER: 'uppercase', LOWER: 'lowercase', TITLE: 'capitalize' };
   const ALIGN = { L: 'left', C: 'center', R: 'right', J: 'justify' }, VA = { T: 'flex-start', C: 'center', B: 'flex-end' };
+  // Texts drawn in Figma in another font are set here in ABC Areal, whose letters are narrower than Geist's (3 %) and wider
+  // than Arial's (1 %; measured on these slides' own texts). A wrapping box shrinks or grows by as much, around its
+  // alignment, so its lines break where they break in Figma.
+  const WIDE = { Geist: .97, 'Geist Mono': 1.017, Arial: 1.012 };
   const textLayer = list => list.map(([x, y, w, h, ar, al, va, trim, op, runs]) => {
+    const k = ar === 'W' ? 1 : WIDE[runs[0][1]] || 1;
+    if (k !== 1) { x += w * (1 - k) * (al === 'C' ? .5 : al === 'R' ? 1 : 0); w *= k; }
     const st = [`left:${x}px`, `top:${y}px`, `text-align:${ALIGN[al]}`];
     if (ar === 'W') st.push('white-space:pre'); else st.push(`width:${w}px`, 'white-space:pre-wrap');
     if (ar === 'N' || ar === 'T') st.push(`height:${h}px`, `justify-content:${VA[va]}`);
@@ -320,12 +327,14 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     img.insertAdjacentHTML('beforeend', `<div class="tl">${textLayer(list)}</div>`);
   });
 
-  // A wrapped text that comes out a line taller than in Figma is a hair wider here (font builds differ slightly): it
-  // gets up to 6 % more width, so its lines break where Figma breaks them.
+  // A wrapped text that comes out a line taller than in Figma is a hair wider here (font builds differ, and texts drawn in
+  // Geist, Arial or FK Grotesk are set in ABC Areal, which runs wider): it gets up to 6 % more width and, if that is not
+  // enough, tighter word spacing, so its lines break where Figma breaks them.
   const fitLines = () => document.querySelectorAll('.tl > div[data-h]:not([data-h=""])').forEach(d => {
-    const want = +d.dataset.h, lh = +d.dataset.lh, w0 = parseFloat(d.style.width);
-    for (let w = w0, i = 0; d.offsetHeight > want + lh * .5 && i < 12; i++) { w += w0 * .005; d.style.width = w + 'px'; }
-    if (d.offsetHeight > want + lh * .5) d.style.width = w0 + 'px';
+    const want = +d.dataset.h, lh = +d.dataset.lh, w0 = parseFloat(d.style.width), tall = () => d.offsetHeight > want + lh * .5;
+    for (let w = w0, i = 0; tall() && i < 12; i++) { w += w0 * .005; d.style.width = w + 'px'; }
+    for (let i = 1; tall() && i <= 8; i++) d.style.wordSpacing = -i * .025 + 'em';
+    if (tall()) { d.style.width = w0 + 'px'; d.style.wordSpacing = ''; }
   });
   document.fonts?.ready.then(fitLines);
 
