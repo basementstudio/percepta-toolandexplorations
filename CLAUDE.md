@@ -140,7 +140,15 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   Figma). Cuando la persona dice que revisemos una sección: volver a leer esa fila del Figma (`get_metadata` de la
   sección, `get_screenshot` de cada slide a 1920), reemplazar o sumar las slides y anotar el cambio en el Changelog.
   Índice a la izquierda **desplegable** (cada capítulo se abre a sus slides; el índice entero se esconde). La numeración
-  va por orden (en Figma, desde Graphic System, todas las portadas dicen "05."). Solo depende de `../fonts/`. También
+  va por orden (en Figma, desde Graphic System, todas las portadas dicen "05.").
+  **Slides vivas** (18/12): Palette 3.1 Primary colors, 3.2 Color shades y Neutral tones son HTML, no imágenes (cuarto
+  valor en `CHAPTERS`: `primary`, `shades`, `neutrals`; datos en `PRIMARY`, `SHADES`, `NEUTRALS`), dibujadas a 1920 × 1080
+  y escaladas a la columna (`--k`). El toggle **Hex · RGB · CMYK · Pantone** es uno solo para toda la paleta (se recuerda):
+  la píldora viaja estirada entre los dos botones y se asienta con un rebote; cada valor rueda letra por letra (el viejo
+  sube y se desenfoca, el nuevo entra desde abajo) en una ola entre las celdas. Cada color tiene su botón de copiar (en
+  el formato elegido; el ícono pasa a un tilde). Los nombres de la izquierda llevan a la slide hermana. En Figma las filas
+  de Primary dicen #7783A6 (un placeholder): van los colores de marca. CMYK es la conversión directa del hex; Pantone no
+  tiene referencias todavía (muestra —). La slide vieja de índice (6309:1215) quedó afuera: la reemplaza Introduction / 02. Solo depende de `../fonts/`. También
   vive como artifact de claude.ai (slug `63bd1bc7-cad8-4e91-892b-061e93e9e255`, con `fonts/` y `slides/` al lado): cada
   cambio se sube a los dos. Sin enlace en la barra de arriba.
 - `toolbar.js` — compartido: **barra de arriba** (Percepta · Pixel · Halftone; sumar una herramienta: `EXPLORATIONS`;

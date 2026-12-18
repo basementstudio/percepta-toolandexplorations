@@ -69,6 +69,61 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 .log ul { margin: 0; padding: 0; }
 .log time { font: 400 11px var(--mono); color: var(--text-3); padding-top: 2px; }
 
+
+/* live slides: drawn at the Figma size (1920 × 1080) and scaled to the column, so they match the exports */
+.slide .img { position: relative; }
+.live img { visibility: hidden; }
+.live .stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform: scale(var(--k, .5)); transform-origin: 0 0; background: #fff; color: #111; font: 400 15px/21px var(--font); overflow: hidden; }
+.slide figcaption i { font-style: normal; font: 400 10px var(--mono); color: #7B52D4; border: 1px solid currentColor; border-radius: 999px; padding: 1px 7px; margin-left: 4px; align-self: center; opacity: .8; }
+.stage .hd { position: absolute; top: 23px; left: 0; right: 32px; font-size: 12px; line-height: 14px; }
+.stage .hd span { position: absolute; white-space: nowrap; }
+.stage .rule { position: absolute; top: 154px; height: 0; border-top: 1px dashed #d4d4d4; }
+.stage .ft { position: absolute; left: 32px; top: 1043px; font-size: 11px; color: #111; }
+.stage .lc { position: absolute; left: 32px; top: 172px; width: 290px; }
+.stage .lc h3 { margin: 0 0 22px; font-weight: 400; font-size: 22px; line-height: 26px; letter-spacing: -.01em; }
+.stage .lc p { margin: 0 0 21px; }
+.stage .lc a { display: block; margin: 0 0 22px; font-size: 22px; line-height: 26px; letter-spacing: -.01em; color: #c8c8c8; text-decoration: none; cursor: pointer; transition: color .25s; }
+.stage .lc a:hover { color: #111; }
+.stage .lc h3 + a, .stage .lc a + h3 { margin-top: 0; }
+.stage .lc .gap { height: 2px; }
+.cp { flex: none; width: 16px; height: 16px; border: 0; padding: 0; background: none; color: inherit; cursor: pointer; position: relative; opacity: .9; transition: transform .2s, opacity .2s; }
+.cp:hover { transform: scale(1.15); opacity: 1; }
+.cp svg { position: absolute; inset: 0; width: 16px; height: 16px; transition: transform .35s cubic-bezier(.3,1.6,.5,1), opacity .2s; }
+.cp .ok { transform: scale(.2) rotate(-40deg); opacity: 0; }
+.cp.done .ok { transform: none; opacity: 1; }
+.cp.done .cpy { transform: scale(.2) rotate(40deg); opacity: 0; }
+/* a value that rolls to its new format: one span per character */
+.roll { display: inline-flex; white-space: pre; position: relative; }
+.roll > span { display: inline-block; }
+/* primary colors */
+.pri { position: absolute; left: 662px; top: 180px; width: 1226px; }
+.pri .row { height: 125.33px; display: flex; align-items: center; padding: 0 20px 0 16px; gap: 10px; position: relative; overflow: hidden; }
+.pri .row b { font-weight: 500; font-size: 14px; flex: 1; }
+.pri .row .fmt { font-weight: 500; font-size: 13px; }
+.pri .row .val { font-size: 13px; min-width: 1px; margin-right: 12px; }
+/* shades */
+.shd { position: absolute; left: 662px; top: 174px; }
+.shd .heads { display: flex; margin-left: 63px; height: 50px; }
+.shd .heads div { width: 194.2px; padding-left: 0; font-size: 15px; line-height: 32px; }
+.shd .grid { display: grid; grid-template-columns: 63px repeat(6, 194.2px); }
+.shd .lv { font: 400 12px/64px var(--mono); color: #9a9a9a; text-align: right; padding-right: 15px; }
+.shd .lv.main { color: #111; }
+.cell { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px 0 8px; font: 400 11px var(--mono); position: relative; }
+.cell .cp { width: 13px; height: 13px; } .cell .cp svg { width: 13px; height: 13px; }
+
+/* neutrals */
+.neu { position: absolute; left: 662px; top: 206px; }
+.neu h4 { margin: 0 0 14px 78px; font-weight: 400; font-size: 17px; line-height: 21px; }
+.neu .grid { display: grid; grid-template-columns: 62px 1148px; column-gap: 16px; }
+.neu .lv { font: 400 12px/48px var(--mono); color: #9a9a9a; text-align: right; }
+.neu .cell { height: 48px; }
+/* the format toggle */
+.fmtgl { position: absolute; left: 1110px; top: 946px; height: 62px; padding: 11px; display: flex; gap: 0; border-radius: 999px; background: #fff; box-shadow: 0 10px 30px rgba(17,17,17,.06), 0 0 0 1px rgba(17,17,17,.03); isolation: isolate; }
+.fmtgl button { position: relative; z-index: 1; height: 40px; padding: 0 23px; border: 0; background: none; border-radius: 999px; font: 400 13px var(--font); color: #9a9a9a; cursor: pointer; transition: color .35s; }
+.fmtgl button:hover { color: #111; }
+.fmtgl button[aria-pressed="true"] { color: #fafafa; }
+.fmtgl .pill { position: absolute; z-index: 0; top: 11px; height: 40px; border-radius: 999px; background: #111; box-shadow: 0 1px 0 rgba(255,255,255,.12) inset, 0 6px 14px rgba(17,17,17,.22); }
+
 @media (max-width: 860px) {
   .side { width: min(86vw, 300px); }
   body:not(.folded) .side { box-shadow: 0 0 0 100vmax rgba(17,17,17,.3); }
@@ -93,6 +148,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   <section class="log">
     <h2>Changelog</h2>
     <ul>
+      <li><time>2026-12-18</time>Updated from Figma: a new Introduction chapter (8 slides), the Logomark grid and a new order in Logotype, Palette rebuilt (primary colors, shades and neutral tones are now live, with a Hex · RGB · CMYK · Pantone toggle and a copy button on every color; particle color), and Graphic System with its 5 slides.</li>
       <li><time>2026-12-17</time>The brandbook now follows the Figma slides (Percepta – Brand (b.), section Brandbook): index, Logotype, Typography and Palette; the other chapters have their cover only.</li>
       <li><time>2026-12-17</time>First draft.</li>
     </ul>
@@ -104,11 +160,13 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   // Each chapter: its slides as they are in Figma (row by row in the Brandbook section; node ids for updating them).
   // The first slide of a chapter is its cover. Numbers are by order (the Figma covers from Graphic System on say "05.").
   const CHAPTERS = [
-    { id: 'intro', t: 'Introduction', s: [['index', 'Index', '6309:1215']] },
-    { id: 'logotype', t: 'Logotype', s: [['logotype-00', 'Cover', '6290:1349'], ['logotype-01', 'Brandmark', '6309:1313'], ['logotype-02', 'Wordmark', '6309:1336'], ['logotype-03', 'Logomark', '6309:1366'], ['logotype-04', 'Clearspace', '6309:1485'], ['logotype-05', 'Logotype scale', '6309:1528'], ['logotype-06', 'Logomark scale', '6309:1580'], ['logotype-07', 'Favicon sizes', '6309:1623'], ['logotype-08', 'Correct use', '6309:1671'], ['logotype-09', 'Correct use on images', '6309:1712'], ['logotype-10', 'Logo misuse', '6309:1742'], ['logotype-11', 'Partnerships', '6309:1823'], ['logotype-12', 'Tagline', '6309:1883'], ['logotype-13', 'Apparel', '6309:1929'], ['logotype-14', 'App icon', '6309:1933'], ['logotype-15', 'Stationery', '6309:1951'], ['logotype-16', 'Covers', '6309:1979'], ['logotype-17', 'App icon, alone', '6309:2014']] },
+    { id: 'intro', t: 'Introduction', s: [['intro-01', 'Cover', '6983:68'], ['intro-02', 'Index', '6983:79'], ['intro-03', 'About Percepta', '6983:116'], ['intro-04', 'Mission, vision & positioning', '6983:126'], ['intro-05', 'Core values', '6983:140'], ['intro-06', 'Target audience', '6983:171'], ['intro-07', 'Brand personality', '6983:188'], ['intro-08', 'The brand concept', '6983:221']] },
+    { id: 'logotype', t: 'Logotype', s: [['logotype-00', 'Cover', '6290:1349'], ['logotype-01', 'Logomark', '6309:1366'], ['logotype-02', 'Logomark grid', '7043:1918'], ['logotype-03', 'Wordmark', '6309:1336'], ['logotype-04', 'Brandmark', '6309:1313'], ['logotype-05', 'Clearspace', '6309:1485'], ['logotype-06', 'Logotype scale', '6309:1528'], ['logotype-07', 'Logomark scale', '6309:1580'], ['logotype-08', 'Favicon sizes', '6309:1623'], ['logotype-09', 'Correct use', '6309:1671'], ['logotype-10', 'Correct use on images', '6309:1712'], ['logotype-11', 'Logo misuse', '6309:1742'], ['logotype-12', 'Partnerships', '6309:1823'], ['logotype-13', 'Tagline', '6309:1883'], ['logotype-14', 'Apparel', '6309:1929'], ['logotype-15', 'App icon', '6309:1933'], ['logotype-16', 'Stationery', '6309:1951'], ['logotype-17', 'Covers', '6309:1979'], ['logotype-18', 'App icon, alone', '6309:2014']] },
     { id: 'typography', t: 'Typography', s: [['typography-00', 'Cover', '6309:204'], ['typography-01', 'Typefaces: ABC Arizona Mix', '6321:2280'], ['typography-02', 'Typefaces: ABC Areal, ABC Areal Mono', '6321:2309'], ['typography-03', 'Type hierarchy', '6321:2337'], ['typography-04', 'Type hierarchy in use', '6321:2378'], ['typography-05', 'Type scale', '6321:2445'], ['typography-06', 'Layout examples', '6321:2522'], ['typography-07', 'Replacements', '6321:2606'], ['typography-08', 'Replacements: Google Fonts', '6321:2647']] },
-    { id: 'palette', t: 'Palette', s: [['palette-00', 'Cover', '6309:872'], ['palette-01', 'Primary colors', '6321:2683'], ['palette-02', 'Color proportions', '6321:2931'], ['palette-03', 'Color combinations', '6321:2984'], ['palette-04', 'Color modes', '6717:2399']] },
-    { id: 'graphic-system', t: 'Graphic System', s: [['graphic-system-00', 'Cover', '6309:892']] },
+    // palette-01…03 are live (built below from PRIMARY / SHADES / NEUTRALS, with the Hex · RGB · CMYK · Pantone toggle);
+    // their exports stay in slides/ as the picture shown before the script runs.
+    { id: 'palette', t: 'Palette', s: [['palette-00', 'Cover', '6309:872'], ['palette-01', 'Primary colors', '7043:2662', 'primary'], ['palette-02', 'Color shades', '7043:2908', 'shades'], ['palette-03', 'Neutral tones', '7054:3946', 'neutrals'], ['palette-04', 'Color combinations', '6321:2984'], ['palette-05', 'Color modes', '6717:2399'], ['palette-06', 'Particle color', '7049:79']] },
+    { id: 'graphic-system', t: 'Graphic System', s: [['graphic-system-00', 'Cover', '6309:892'], ['graphic-system-01', 'The concept', '7046:4674'], ['graphic-system-02', 'The particle', '7038:73'], ['graphic-system-03', 'Particle states', '7038:283'], ['graphic-system-04', 'Zoom in & out', '7038:311'], ['graphic-system-05', 'Imagery', '7046:4689']] },
     { id: 'photography', t: 'Photography Style', s: [['photography-00', 'Cover', '6309:922']] },
     { id: 'layouts', t: 'Layouts', s: [['layouts-00', 'Cover', '6309:1123']] },
     { id: 'iconography', t: 'Iconography', s: [['iconography-00', 'Cover', '6309:1143']] },
@@ -119,8 +177,8 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   const chev = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>';
   const $ = s => document.querySelector(s), body = document.body, root = document.documentElement;
 
-  $('#deck').innerHTML = CHAPTERS.map((c, ci) => `<section class="part" id="${c.id}"><h2><span>${pad(ci)}</span>${c.t}</h2>${c.s.map(([f, t], si) =>
-    `<figure class="slide" id="${f}"><div class="img"><img src="slides/${f}.webp" alt="${c.t}: ${t}" width="1920" height="1080"${ci + si ? ' loading="lazy"' : ''} decoding="async"></div><figcaption><b>${pad(ci)}.${pad(si)}</b>${t}</figcaption></figure>`).join('')}</section>`).join('');
+  $('#deck').innerHTML = CHAPTERS.map((c, ci) => `<section class="part" id="${c.id}"><h2><span>${pad(ci)}</span>${c.t}</h2>${c.s.map(([f, t, , live], si) =>
+    `<figure class="slide" id="${f}"><div class="img${live ? ' live' : ''}"${live ? ` data-live="${live}"` : ''}><img src="slides/${f}.webp" alt="${c.t}: ${t}" width="1920" height="1080"${ci + si ? ' loading="lazy"' : ''} decoding="async">${live ? '<div class="stage"></div>' : ''}</div><figcaption><b>${pad(ci)}.${pad(si)}</b>${t}${live ? '<i>Interactive</i>' : ''}</figcaption></figure>`).join('')}</section>`).join('');
   $('#toc').innerHTML = CHAPTERS.map((c, ci) => `<div class="ch" data-ch="${c.id}"><button type="button" aria-expanded="false"><span class="n">${pad(ci)}</span><span class="t">${c.t}${c.s.length > 1 ? `<em>${c.s.length}</em>` : ''}</span>${chev}</button><ul><div>${c.s.map(([f, t]) => `<li><a href="#${f}" data-s="${f}">${t}</a></li>`).join('')}</div></ul></div>`).join('');
 
   // a chapter's title jumps to it and opens its list; the arrow (or a second click) folds it
@@ -154,6 +212,115 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     a.scrollIntoView({ block: 'nearest' });
   }), { rootMargin: '-45% 0px -50% 0px' });
   document.querySelectorAll('.slide').forEach(s => spy.observe(s));
+
+  // ── Live palette slides ──────────────────────────────────────────────────────────────────────────────────────
+  // Values from the Figma file (Color Palette 3.1–3.2). The primary rows there all read a placeholder (#7783A6): these
+  // are the brand colours, which are also the "Main" row of the shades. RGB and CMYK are worked out from the hex
+  // (CMYK is the plain conversion, not a print profile); Pantone has no references yet, so it shows a dash.
+  const PRIMARY = [['Green', '#6BCDAE'], ['Blue', '#84BFFF'], ['Lavanda', '#E3DCFD'], ['Purple', '#B386FF'], ['Deep Purple', '#7B52D4'], ['Yellow', '#F5B921']];
+  const LEVELS = ['1000', '900', '800', '700', '600', 'Main', '400', '300', '200', '100', '50'];
+  const SHADES = [
+    ['Deep Purple', '#231C32 #342752 #463273 #583C93 #6947B4 #7B52D4 #906EDA #A58AE0 #BBA6E7 #D0C2ED #E5DEF2'],
+    ['Purple', '#2C2539 #473860 #624C88 #7D5FB0 #9873D7 #B386FF #BF99FE #CBADFD #D7C0FD #E2D3FC #EEE7FB'],
+    ['Lavanda', '#343338 #575560 #7A7787 #9D98AE #C0BAD6 #E3DCFD #E7E1FD #EBE6FC #EFEBFC #F2F0FB #F6F5FB'],
+    ['Blue', '#242E39 #374B60 #4B6888 #5E85B0 #71A2D7 #84BFFF #98C9FE #ABD3FD #BFDDFD #D3E6FC #E6F0FB'],
+    ['Green', '#20302B #2F5045 #3E6F60 #4D8E7A #5CAE94 #6BCDAE #83D5BB #9BDCC7 #B3E4D4 #CAEBE1 #E2F3ED'],
+    ['Yellow', '#372D14 #5D4916 #836519 #A9811C #CF9D1E #F5B921 #F6C445 #F7CF69 #F8DA8E #F8E4B2 #F9EFD6'],
+  ].map(([n, h]) => [n, h.split(' ')]);
+  const NEUTRALS = [['Black', '#111111'], ['950', '#1D1D1D'], ['900', '#282828'], ['800', '#404040'], ['700', '#575757'], ['600', '#6E6E6E'], ['500', '#868686'], ['400', '#9D9D9D'], ['300', '#B4B4B4'], ['200', '#CBCBCB'], ['100', '#E3E3E3'], ['50', '#EEEEEE'], ['25', '#F4F4F4'], ['White', '#FAFAFA']];
+  const FMTS = [['hex', 'Hex', 'HEX'], ['rgb', 'RGB', 'RGB'], ['cmyk', 'CMYK', 'CMYK'], ['pantone', 'Pantone', 'PMS']];
+  const rgbOf = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const fmtVal = (h, f) => {
+    const [r, g, b] = rgbOf(h);
+    if (f === 'rgb') return `${r}, ${g}, ${b}`;
+    if (f === 'cmyk') { const k = 1 - Math.max(r, g, b) / 255, c = k < 1 ? x => Math.round((1 - x / 255 - k) / (1 - k) * 100) : () => 0; return `${c(r)}, ${c(g)}, ${c(b)}, ${Math.round(k * 100)}`; }
+    if (f === 'pantone') return '—';
+    return h;
+  };
+  const lum = h => { const [r, g, b] = rgbOf(h).map(v => (v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * r + .7152 * g + .0722 * b; };
+  const inkOn = h => lum(h) > .3 ? '#111111' : '#FAFAFA';
+  let fmt = 'hex';
+  const ICON = '<svg class="cpy" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="5.5" y="1.5" width="9" height="11" rx="1.5"/><path d="M3.5 4.5v9a1 1 0 0 0 1 1h7"/></svg><svg class="ok" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m3 8.5 3.2 3L13 4.5"/></svg>';
+  const cp = h => `<button class="cp" type="button" data-hex="${h}" aria-label="Copy ${h}">${ICON}</button>`;
+  const val = (h, cls = 'val') => `<span class="${cls} roll" data-hex="${h}">${fmtVal(h, fmt)}</span>`;
+  const chrome = (num, n, title, links) => `<div class="hd"><span style="left:32px">Percepta</span><span style="left:244px">Brand Guidelines</span><span style="left:662px">${num}</span><span style="left:733px">Color Palette</span><span style="right:0">© 2026</span></div>
+    <div class="rule" style="left:32px;width:598px"></div><div class="rule" style="left:662px;width:1226px"></div>
+    <div class="lc">${links.map(([t, to]) => t === title ? `<h3>${t}</h3>${n}` : `<a data-go="${to}">${t}</a>`).join('')}</div>
+    <div class="fmtgl" role="group" aria-label="Color format"><span class="pill"></span>${FMTS.map(([k, t]) => `<button type="button" data-f="${k}" aria-pressed="${k === fmt}">${t}</button>`).join('')}</div>
+    <div class="ft">All Rights Reserved.</div>`;
+  const NAV = [['Primary Colors', 'palette-01'], ['Color Shades', 'palette-02'], ['Neutral Tones', 'palette-03']];
+  const BUILD = {
+    primary: () => chrome('3.1.', '<p>Primary colours form the core of the visual identity and should be used consistently across all branded materials. They establish recognition and create the foundation for the entire colour system.</p><p>The primary palette represents the brand\u2019s most recognizable colours. These colours should appear consistently across products, communications, marketing materials, and digital experiences to reinforce brand recognition.</p>', 'Primary Colors', NAV) +
+      `<div class="pri">${PRIMARY.map(([n, h]) => `<div class="row" style="background:${h};color:${inkOn(h)}"><b>${n}</b><span class="fmt roll" data-lab>${FMTS.find(f => f[0] === fmt)[2]}</span>${val(h)}${cp(h)}</div>`).join('')}</div>`,
+    shades: () => chrome('3.2.', '<p>The colour palette is distributed in deliberate proportions to maintain visual balance across all applications.</p><p>Neutral tones; Off White, White Smoke, and Platinum, dominate as foundational surfaces, while the violet family; Light Lavender, Pale, Mauve, Slate Blue, occupies a measured secondary presence.</p><p>Darker tones anchor the palette with weight and contrast.</p>', 'Color Shades', NAV) +
+      `<div class="shd"><div class="heads">${SHADES.map(([n]) => `<div>${n}</div>`).join('')}</div><div class="grid">${LEVELS.map((l, ri) => `<div class="lv${l === 'Main' ? ' main' : ''}">${l === 'Main' ? 'MAIN' : l}</div>` + SHADES.map(([, hs], ci) => `<div class="cell${l === 'Main' ? ' main' : ''}" data-i="${ri + ci}" style="background:${hs[ri]};color:${inkOn(hs[ri])}">${val(hs[ri])}${cp(hs[ri])}</div>`).join('')).join('')}</div></div>`,
+    neutrals: () => chrome('3.2.', '<p>The colour palette is distributed in deliberate proportions to maintain visual balance across all applications.</p><p>Neutral tones; Off White, White Smoke, and Platinum, dominate as foundational surfaces, while the violet family; Light Lavender, Pale, Mauve, Slate Blue, occupies a measured secondary presence.</p><p>Darker tones anchor the palette with weight and contrast.</p>', 'Neutral Tones', NAV) +
+      `<div class="neu"><h4>Neutral Tones</h4><div class="grid">${NEUTRALS.map(([l, h], ri) => `<div class="lv">${l}</div><div class="cell" data-i="${ri}" style="background:${h};color:${inkOn(h)}">${val(h)}${cp(h)}</div>`).join('')}</div></div>`,
+  };
+  const lives = [...document.querySelectorAll('.live')];
+  lives.forEach(el => { el.querySelector('.stage').innerHTML = BUILD[el.dataset.live](); });
+  const fit = new ResizeObserver(es => es.forEach(e => e.target.style.setProperty('--k', e.contentRect.width / 1920)));
+  lives.forEach(el => fit.observe(el));
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // The toggle's pill travels to its button stretched between the two (a drop of ink pulled across), then settles
+  // with a little give; all the toggles move together, since the format is one choice for the whole palette.
+  const pillTo = (tg, animate) => {
+    const pill = tg.querySelector('.pill'), b = tg.querySelector(`[data-f="${fmt}"]`), to = { l: b.offsetLeft, w: b.offsetWidth };
+    const from = pill._at || to; pill._at = to;
+    pill.style.left = to.l + 'px'; pill.style.width = to.w + 'px';
+    tg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    if (!animate || still.matches || from.l === to.l) return;
+    const l0 = Math.min(from.l, to.l), r0 = Math.max(from.l + from.w, to.l + to.w), dir = Math.sign(to.l - from.l);
+    pill.animate([
+      { left: from.l + 'px', width: from.w + 'px', transform: 'scaleY(1)' },
+      { left: (dir > 0 ? from.l + from.w * .2 : l0) + 'px', width: (r0 - l0) * .78 + 'px', transform: 'scaleY(.84)', offset: .42 },
+      { left: (to.l + dir * 3) + 'px', width: to.w + 'px', transform: 'scaleY(1.04)', offset: .78 },
+      { left: to.l + 'px', width: to.w + 'px', transform: 'scaleY(1)' },
+    ], { duration: 620, easing: 'cubic-bezier(.3,.7,.2,1)' });
+  };
+  // A value rolls into its new format letter by letter: the old one lifts and blurs out, the new one rises in from
+  // below, sharpening; neighbours follow a beat later, so a change sweeps across the swatches as a wave.
+  const roll = (el, text, delay) => {
+    const old = el.textContent; if (old === text) return;
+    if (still.matches) { el.textContent = text; return; }
+    el.getAnimations({ subtree: true }).forEach(a => a.finish());
+    const chars = t => [...t].map(c => `<span>${c === ' ' ? '\u00a0' : c}</span>`).join('');
+    el.innerHTML = `<span class="o" style="position:absolute;left:0;top:0;display:inline-flex">${chars(old)}</span><span class="n" style="display:inline-flex">${chars(text)}</span>`;
+    const ease = 'cubic-bezier(.2,.8,.2,1)';
+    el.querySelectorAll('.o > span').forEach((c, i) => c.animate([{ transform: 'none', opacity: 1, filter: 'blur(0)' }, { transform: 'translateY(-70%)', opacity: 0, filter: 'blur(3px)' }], { duration: 260, delay: delay + i * 14, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'both' }));
+    const ns = [...el.querySelectorAll('.n > span')];
+    ns.forEach((c, i) => c.animate([{ transform: 'translateY(80%)', opacity: 0, filter: 'blur(4px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }], { duration: 520, delay: delay + 90 + i * 16, easing: ease, fill: 'both' }));
+    const end = ns.length ? ns[ns.length - 1].getAnimations()[0] : null;
+    (end ? end.finished : Promise.resolve()).then(() => { if (el.querySelector('.n')) el.textContent = text; }).catch(() => {});
+  };
+  const setFmt = (f, from) => {
+    if (f === fmt) return; fmt = f; store('bb-fmt', f);
+    const lab = FMTS.find(x => x[0] === f)[2];
+    document.querySelectorAll('.fmtgl').forEach(tg => pillTo(tg, true));
+    lives.forEach(el => {
+      const near = !from || el.contains(from) || el.getBoundingClientRect().bottom > 0 && el.getBoundingClientRect().top < innerHeight;
+      el.querySelectorAll('[data-lab]').forEach((x, i) => near ? roll(x, lab, i * 45) : x.textContent = lab);
+      el.querySelectorAll('.val').forEach((x, i) => { const v = fmtVal(x.dataset.hex, f), d = +(x.closest('[data-i]')?.dataset.i ?? i) * (x.closest('.shd') ? 28 : 34); near ? roll(x, v, d) : x.textContent = v; });
+    });
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.fmtgl button'); if (b) return setFmt(b.dataset.f, b);
+    const go = e.target.closest('[data-go]'); if (go) return document.getElementById(go.dataset.go).scrollIntoView();
+    const c = e.target.closest('.cp'); if (!c) return;
+    const v = fmt === 'pantone' ? c.dataset.hex : fmtVal(c.dataset.hex, fmt);
+    navigator.clipboard?.writeText(v).catch(() => {});
+    c.classList.add('done'); clearTimeout(c._t); c._t = setTimeout(() => c.classList.remove('done'), 1300);
+  });
+  document.addEventListener('keydown', e => {
+    const b = e.target.closest?.('.fmtgl button'); if (!b || !/^Arrow(Left|Right)$/.test(e.key)) return;
+    const bs = [...b.parentNode.querySelectorAll('button')], n = bs[(bs.indexOf(b) + (e.key === 'ArrowRight' ? 1 : bs.length - 1)) % bs.length];
+    n.focus(); setFmt(n.dataset.f, n);
+  });
+  const savedFmt = store('bb-fmt'); if (savedFmt && FMTS.some(f => f[0] === savedFmt)) { fmt = 'hex'; const f = savedFmt; fmt = f; document.querySelectorAll('.val').forEach(x => x.textContent = fmtVal(x.dataset.hex, f)); document.querySelectorAll('[data-lab]').forEach(x => x.textContent = FMTS.find(y => y[0] === f)[2]); }
+  requestAnimationFrame(() => document.querySelectorAll('.fmtgl').forEach(tg => pillTo(tg, false)));
+  document.fonts?.ready.then(() => document.querySelectorAll('.fmtgl').forEach(tg => { tg.querySelector('.pill')._at = null; pillTo(tg, false); }));
+
 }
 </script>
 </body>
