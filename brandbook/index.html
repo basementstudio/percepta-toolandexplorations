@@ -81,6 +81,13 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 /* live slides: drawn at the Figma size (1920 × 1080) and scaled to the column, so they match the exports */
 .slide .img { position: relative; }
 .live img { visibility: hidden; }
+/* slides with real text: the Figma export without its texts underneath, and every text layer of the slide on top, set
+   in HTML where Figma had it (texts.js), so it can be selected, copied and found, and stays sharp at any size */
+.tl { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform: scale(var(--k, .5)); transform-origin: 0 0; pointer-events: none; }
+.tl > div { position: absolute; pointer-events: auto; overflow-wrap: break-word; font-kerning: normal; }
+.tl > div.trim { text-box: trim-both cap alphabetic; }
+.tl > div.box { display: flex; flex-direction: column; }
+.tl ::selection { background: rgba(123,82,212,.25); }
 .live .stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform: scale(var(--k, .5)); transform-origin: 0 0; background: #fff; color: #111; font: 400 15px/21px var(--font); overflow: hidden; }
 .slide figcaption i { font-style: normal; font: 400 10px var(--mono); color: #7B52D4; border: 1px solid currentColor; border-radius: 999px; padding: 1px 7px; margin-left: 4px; align-self: center; opacity: .8; }
 .stage .hd { position: absolute; top: 23px; left: 0; right: 32px; font-size: 12px; line-height: 14px; }
@@ -165,6 +172,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   <section class="log">
     <h2>Changelog</h2>
     <ul>
+      <li><time>2026-12-18</time>The slides' text is now real text, not part of the image: it can be selected, copied and searched, and it stays sharp at any size. It is set in the brand fonts (texts drawn in Geist, Arial or other fonts in Figma now use ABC Areal). The type specimens of other typefaces and the rotated business card stay as image, and so do Color Combinations and Color modes for now.</li>
       <li><time>2026-12-18</time>Introduction updated from Figma: the cover (Brand Guidelines), a new index, and the revised About, Target audience, Brand personality and Brand concept slides.</li>
       <li><time>2026-12-18</time>Type: ABC Areal for text (Medium for highlights), ABC Areal Mono for figures, ABC Arizona Mix for titles. In the palette, the codes show when you hover a color, and switching format (Hex · RGB · CMYK · Pantone) is now one smooth crossfade instead of letter by letter.</li>
       <li><time>2026-12-18</time>Updated from Figma: a new Introduction chapter (8 slides), the Logomark grid and a new order in Logotype, Palette rebuilt (primary colors, shades and neutral tones are now live, with a Hex · RGB · CMYK · Pantone toggle and a copy button on every color; particle color), and Graphic System with its 5 slides.</li>
@@ -174,6 +182,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   </section>
 </main>
 
+<script src="texts.js"></script>
 <script>
 {
   // Each chapter: its slides as they are in Figma (row by row in the Brandbook section; node ids for updating them).
@@ -276,10 +285,54 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     neutrals: () => chrome('3.2.', '<p>The colour palette is distributed in deliberate proportions to maintain visual balance across all applications.</p><p>Neutral tones; Off White, White Smoke, and Platinum, dominate as foundational surfaces, while the violet family; Light Lavender, Pale, Mauve, Slate Blue, occupies a measured secondary presence.</p><p>Darker tones anchor the palette with weight and contrast.</p>', 'Neutral Tones', NAV) +
       `<div class="neu"><h4>Neutral Tones</h4><div class="grid">${NEUTRALS.map(([l, h], ri) => `<div class="lv">${l}</div><div class="cell" data-i="${ri}" style="background:${h};color:${inkOn(h)}">${val(h)}${cp(h)}</div>`).join('')}</div></div>`,
   };
+  // ── Slides with real text ───────────────────────────────────────────────────────────────────────────────────
+  // Families Figma used that the brand doesn't ship are set in the brand's own: sans → ABC Areal, mono → ABC Areal Mono,
+  // serif → ABC Arizona Mix. Weights above Regular use Medium (there is no Bold).
+  const FAM = f => /Arizona|Calvino/.test(f) ? 'var(--serif)' : /Mono/.test(f) ? 'var(--mono)' : 'var(--font)';
+  // Figma's soft return (Shift+Enter) is U+2028, which CSS does not break on.
+  const esc = t => t.replace(/\u2028/g, '\n').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+  const CASE = { UPPER: 'uppercase', LOWER: 'lowercase', TITLE: 'capitalize' };
+  const ALIGN = { L: 'left', C: 'center', R: 'right', J: 'justify' }, VA = { T: 'flex-start', C: 'center', B: 'flex-end' };
+  const textLayer = list => list.map(([x, y, w, h, ar, al, va, trim, op, runs]) => {
+    const st = [`left:${x}px`, `top:${y}px`, `text-align:${ALIGN[al]}`];
+    if (ar === 'W') st.push('white-space:pre'); else st.push(`width:${w}px`, 'white-space:pre-wrap');
+    if (ar === 'N' || ar === 'T') st.push(`height:${h}px`, `justify-content:${VA[va]}`);
+    if (op < 1) st.push(`opacity:${op}`);
+    const [, , , fs0, lh0] = runs[0];
+    st.push(`font-size:${fs0}px`, `line-height:${lh0 ? lh0 + 'px' : 'normal'}`);
+    const html = runs.map(([t, fam, sty, fs, lh, ls, col, cop, cs, dec]) => {
+      const r = [`font-family:${FAM(fam)}`, `font-weight:${/Medium|Bold|Semi/.test(sty) ? 500 : 400}`, `font-size:${fs}px`, `color:${col}`];
+      if (lh !== lh0) r.push(`line-height:${lh ? lh + 'px' : 'normal'}`);
+      if (ls) r.push(`letter-spacing:${ls}px`);
+      if (cop < 1) r.push(`opacity:${cop}`);
+      if (CASE[cs]) r.push(`text-transform:${CASE[cs]}`);
+      if (dec) r.push(`text-decoration:${dec === 'UNDERLINE' ? 'underline' : 'line-through'}`);
+      if (/Italic/.test(sty)) r.push('font-style:italic');
+      return `<span style="${r.join(';')}">${esc(t)}</span>`;
+    }).join('');
+    const box = ar === 'N' || ar === 'T';
+    return `<div class="${trim ? 'trim' : ''}${box ? ' box' : ''}" data-h="${ar === 'H' ? h : ''}" data-lh="${lh0 || fs0 * 1.2}" style="${st.join(';')}">${box ? `<span>${html}</span>` : html}</div>`;
+  }).join('');
+  const T = window.SLIDE_TEXT || {};
+  document.querySelectorAll('.slide').forEach(fig => {
+    const list = T[fig.id]; if (!list) return;
+    const img = fig.querySelector('.img'); img.classList.add('txt');
+    img.insertAdjacentHTML('beforeend', `<div class="tl">${textLayer(list)}</div>`);
+  });
+
+  // A wrapped text that comes out a line taller than in Figma is a hair wider here (font builds differ slightly): it
+  // gets up to 6 % more width, so its lines break where Figma breaks them.
+  const fitLines = () => document.querySelectorAll('.tl > div[data-h]:not([data-h=""])').forEach(d => {
+    const want = +d.dataset.h, lh = +d.dataset.lh, w0 = parseFloat(d.style.width);
+    for (let w = w0, i = 0; d.offsetHeight > want + lh * .5 && i < 12; i++) { w += w0 * .005; d.style.width = w + 'px'; }
+    if (d.offsetHeight > want + lh * .5) d.style.width = w0 + 'px';
+  });
+  document.fonts?.ready.then(fitLines);
+
   const lives = [...document.querySelectorAll('.live')];
   lives.forEach(el => { el.querySelector('.stage').innerHTML = BUILD[el.dataset.live](); });
   const fit = new ResizeObserver(es => es.forEach(e => e.target.style.setProperty('--k', e.contentRect.width / 1920)));
-  lives.forEach(el => fit.observe(el));
+  document.querySelectorAll('.live, .txt').forEach(el => fit.observe(el));
   const still = matchMedia('(prefers-reduced-motion: reduce)');
 
   // The toggle's pill travels to its button stretched between the two (a drop of ink pulled across), then settles

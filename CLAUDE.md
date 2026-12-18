@@ -154,7 +154,18 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   de Primary dicen #7783A6 (un placeholder): van los colores de marca. CMYK es la conversión directa del hex; Pantone no
   tiene referencias todavía (muestra —). El índice de Introduction / 02 es el nodo 6309:1215 (18/12: en Figma volvió el índice de antes, con su lista de capítulos). Solo depende de `../fonts/`. También
   vive como artifact de claude.ai (slug `63bd1bc7-cad8-4e91-892b-061e93e9e255`, con `fonts/` y `slides/` al lado): cada
-  cambio se sube a los dos. Sin enlace en la barra de arriba.
+  cambio se sube a los dos (con `texts.js`). Sin enlace en la barra de arriba.
+  **Texto de verdad** (18/12, a pedido: "pasalas a html"): las slides no llevan el texto en la imagen. `texts.js`
+  (`window.SLIDE_TEXT`, por archivo) tiene cada capa de texto del Figma (lugar, tamaño, fuente, interlineado, tracking,
+  color, mayúsculas, alineación, auto-resize, recorte a la altura de mayúscula con `text-box`); `textLayer` en
+  `index.html` lo pone encima, en un `.tl` de 1920 × 1080 escalado con `--k`. Los fondos (`slides/*.webp`) son la captura
+  del Figma con el texto borrado (los píxeles entre el fondo y la tinta de cada texto: fondo plano → el color de
+  alrededor; si no, inpaint). Fuentes: Arizona / Calvino → serif, *Mono* → Areal Mono, el resto (Geist, Arial,
+  FK Grotesk…) → Areal; Medium / Bold → Medium. Quedan en la imagen los textos girados y los specimens de otras
+  tipografías (Spectral, Arimo). U+2028 (Shift+Enter de Figma) es un salto de línea. Para rehacer una slide: leer sus
+  textos con `use_figma` (solo lectura) y su captura a 1920 **en el mismo momento** (si la persona está editando, no
+  coinciden), borrar el texto y regenerar. Palette 3.3 y Color modes (palette-04, -05) quedaron como imagen: cambiaron
+  en Figma a mitad del pasaje.
 - `toolbar.js` — compartido: **barra de arriba** (Percepta · Pixel · Halftone; sumar una herramienta: `EXPLORATIONS`;
   sin Home), paletas, toggle claro / oscuro, panel DialKit, presets compartidos entre mitades, etc. `photo-preset/`
   sigue, sin enlaces: se abre por su dirección.
