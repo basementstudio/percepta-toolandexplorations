@@ -95,23 +95,6 @@
   const lum = h => { const n = parseInt(h.slice(1), 16); return .2126 * lin(n >> 16 & 255) + .7152 * lin(n >> 8 & 255) + .0722 * lin(n & 255); };
   const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
   const same = (a, b) => a.toLowerCase() === b.toLowerCase();
-  // Engrillar: cubes on a grid of their own size (cell), one per cell, side by side and never on top of each other.
-  // x(i), y(i) give cube i's place (NaN for one that is not drawn); later cubes are drawn over earlier ones, so a cell
-  // keeps the last cube that falls in it. Returns which cubes stay (keep) and their places at their cells' middles.
-  // With Engrillar the cell size is what sets the picture: as many cubes as cover, at that size, twice the area the
-  // free cubes (count of them, size each) covered, so the cells fill; capped at max.
-  window.PerceptaCells = (count, size, cell, max) => Math.max(100, Math.min(max, Math.round(count * (size / cell) ** 2 * 2)));
-  window.PerceptaSnap = (n, x, y, cell) => {
-    const keep = new Uint8Array(n), sx = new Float32Array(n), sy = new Float32Array(n), taken = new Set();
-    for (let i = n - 1; i >= 0; i--) {
-      const px = x(i), py = y(i);
-      if (px !== px || py !== py) continue;
-      const cx = Math.floor(px / cell), cy = Math.floor(py / cell), key = (cx + 32768) * 65536 + (cy + 32768);
-      if (taken.has(key)) continue;
-      taken.add(key); keep[i] = 1; sx[i] = (cx + .5) * cell; sy[i] = (cy + .5) * cell;
-    }
-    return { keep, x: sx, y: sy };
-  };
   window.PerceptaBg = {
     WHITE, INK,
     pick(bg, flip) { const best = contrast(WHITE, bg) >= contrast(INK, bg) ? WHITE : INK; return flip ? (best === WHITE ? INK : WHITE) : best; },
@@ -234,37 +217,7 @@
   };
   addEventListener('load', lockColors);
 
-  // Dirección: the two ways a tool can work, as two buttons on the left of the page. 1A: square pixels, all one size,
-  // overlapping, gathered by the light. 1B: round pixels that never overlap, laid by depth or form. The tool hands it
-  // get() and set(v) ('1a' or '1b'); the choice is remembered per tool in this browser.
-  // The bar at the top middle of the picture, for the direction's own modes (1A: Caótico, Engrillado, Pasaje; 1B:
-  // Caos). The page fills it and wires it; its clicks stay its own.
-  window.PerceptaModeBar = (stage, html) => {
-    if (!document.getElementById('pmode-style')) {
-      const st = document.createElement('style'); st.id = 'pmode-style';
-      st.textContent = `.pmode { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 6; display: flex; align-items: center; gap: 10px; padding: 4px; border-radius: 10px; background: var(--surface, #fafafa); box-shadow: 0 0 0 1px var(--line, #dcdcdc), 0 4px 14px rgb(0 0 0 / .06); white-space: nowrap; font: 500 12px var(--font, Inter, system-ui, sans-serif); color: var(--text-2, #5c5c5c); }
-.pmode .seg { min-width: 300px; }
-.pmode .pm-chaos { display: flex; align-items: center; gap: 10px; padding: 0 8px; }
-.pmode .pm-chaos input { width: 180px; }
-.pmode .pm-sq { display: flex; align-items: center; gap: 6px; padding: 0 10px 0 4px; cursor: pointer; }
-.pmode .pm-sq input { accent-color: var(--text, #111111); margin: 0; }
-.pmode output { font: 12px var(--mono, ui-monospace, monospace); color: var(--text, #111111); min-width: 36px; text-align: right; }`;
-      document.head.appendChild(st);
-    }
-    const el = document.createElement('div'); el.innerHTML = html;
-    // in the right panel, at the top of Píxeles (the panel's dials show them); floating over the picture only without it
-    const sec = [...document.querySelectorAll('aside section')].find(x => ['Píxeles', 'Pixels'].includes(x.querySelector('h2')?.textContent.trim()));
-    if (sec) { el.className = 'pmode-in'; sec.querySelector('h2').after(el); } else { el.className = 'pmode'; stage.appendChild(el); }
-    for (const t of ['pointerdown', 'pointermove', 'pointerup', 'click', 'dblclick', 'wheel', 'mousedown']) el.addEventListener(t, e => e.stopPropagation());
-    return el;
-  };
-  // Pasaje: how ordered a pixel at (u, v) (0–1 across the frame) is, 0 chaotic to 1 on the grid: along the line from
-  // A (where the order starts) to B (where it is complete), smoothly; before A all chaos, past B all order.
-  window.PerceptaOrder = (u, v, A, B) => {
-    const dx = B[0] - A[0], dy = B[1] - A[1], L = dx * dx + dy * dy || 1e-9, t = ((u - A[0]) * dx + (v - A[1]) * dy) / L;
-    if (t <= 0) return 0; if (t >= 1) return 1; return t * t * (3 - 2 * t);
-  };
-  // The Pasaje's handles over the picture: A (Caos, hollow) and B (Orden, filled) joined by a line, each draggable, and
+  // Two handles over the picture, A (hollow) and B (filled), joined by a line (the gradient's, Depth's), each draggable, and
   // the line's middle moves both (Shift: 15° steps). o: { frame, visible(), get() → [A, B], set(A, B), view() → { x, y, w, h } (the part
   // of the artboard the frame shows, in fractions; whole by default) }.
   window.PerceptaBlendHandles = o => {
@@ -324,7 +277,6 @@
     (function tick() { paint(); requestAnimationFrame(tick); })();
     return { paint };
   };
-  window.PerceptaChance = i => { let h = Math.imul(i ^ 0x5bd1e995, 0x9e3779b1); h ^= h >>> 15; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
   // Handing something from one tool to another: put() stores it in this browser (IndexedDB, so images and meshes of
   // any size fit) and opens the other tool with ?from=…; there, take() reads it once and clears it.
   window.PerceptaHandoff = (() => {

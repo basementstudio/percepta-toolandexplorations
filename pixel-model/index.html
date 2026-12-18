@@ -376,14 +376,6 @@ main.kf-open { padding-bottom: calc(16px + var(--kfh)); }
 
       <section>
         <h2>Particles</h2>
-        <div class="gone"><div class="row ord-row" style="grid-template-columns:56px 1fr" title="Chaotic: the circles with their Chaos. Passage: from Chaos to clean lines across the canvas, with handles">
-          <span>Order</span>
-          <div class="seg" id="ord-seg" aria-label="Pixel order"><button data-ord="chaos">Chaotic</button><button data-ord="blend">Passage</button></div>
-        </div></div>
-        <div id="blend-controls">
-<p class="hint">Drag the handles over the canvas: <b>Chaos</b> marks where the order starts and <b>Order</b> where it is complete; the middle point moves both. With Shift, the line snaps to 15° angles.</p>
-          <div class="btns"><button class="btn" id="blend-swap" type="button">Invert</button><button class="btn" id="blend-reset" type="button">Reset</button></div>
-        </div>
         <div class="gone"><div id="sl-count"></div></div>
         <div class="gone"><div id="sl-size"></div></div>
         <div id="sl-sizeMin"></div>
@@ -512,11 +504,10 @@ const DEFAULTS = {
   anim: 'stable', fps: 8, boil: .35, floatAmp: 6, floatSpeed: .4, floatScale: 1, hoverRadius: 140, hoverForce: 1,
   ttDur: 6, ttFps: '24', ttDir: '1', ttFixed: true, turn: false, vidFmt: 'mp4',
   monoPalette: 0, grad: 'healthcare', gradHow: 'linear', gradA: [.2, .5], gradB: [.8, .5], colorMode: 'random', colorSrc: 'pal', colorHow: 'random', pMode: 'zoom', pSpread: .5, mFrom: 17, mTo: 285, dof: false, dofA: [.3, .25], dofB: [.7, .8], imgRot: false, ink: '#111111', palette: window.PERCEPTA_PALETTES[0].colors.slice(), bg: '#FAFAFA', bgExport: false,
-  rlDepth: 0, rlCut: 0, rlFlat: false, pbType: 'auto', bridge: 'a', bArray: false, bArrayN: 1, mzCount: '1', mzHeight: 1.5, shape: 'torus', bKind: 'auto', bW: 1, bD: .85, bH: 7, bFloors: 40, bTiers: 4, bTaper: .6, bTwist: 1.2, bFins: 3, bSlab: .4, bCrown: true, aspect: '16:9', orient: 'h', expScale: '1', lines: true, lineGap: 5, lineFollow: .75, lineAM: true, lineDot: 0, snap: false, cell: 6, cellGap: 1, onlyPal: false, square: false, round1a: false, dir: '1b', blend: false, blendA: [.25, .5], blendB: [.75, .5], chaos: 0, handJit: 1,
+  rlDepth: 0, rlCut: 0, rlFlat: false, pbType: 'auto', bridge: 'a', bArray: false, bArrayN: 1, mzCount: '1', mzHeight: 1.5, shape: 'torus', bKind: 'auto', bW: 1, bD: .85, bH: 7, bFloors: 40, bTiers: 4, bTaper: .6, bTwist: 1.2, bFins: 3, bSlab: .4, bCrown: true, aspect: '16:9', orient: 'h', expScale: '1', lines: true, lineGap: 5, lineFollow: .75, lineAM: true, lineDot: 0, onlyPal: false, square: false, dir: '1b', handJit: 1,
   paintRate: 2500, paintDur: 1.4, paintRand: true, revDir: 'up', revSoft: .12, revOrg: .7, revScale: true, revHold: .25, ease: 'inOut', entDir: 'left', entSpread: .5, entStagger: .6, entInf: false, entStay: .6,
 };
 const S = structuredClone(DEFAULTS);
-if (new URLSearchParams(location.search).get('look') === 'prism') { S.bg = '#111111'; document.title = 'Prism'; } // Prism opens on the dark (and its panel is named so)
 const roundNow = () => true; // the pixel is always round
 // A lower Previsualización (the timeline open, not exporting) makes the model's own depth map smaller too: on every
 // frame the model is drawn into it to find what shows and how it is lit, the most of a frame's work, and it was
@@ -1133,15 +1124,6 @@ function linePick(raw, kA, r, at) {
 // Caos (1B): the line points moved off their lines by up to amt (a gaussian) before they are picked, so the circles
 // loosen but still never overlap.
 const gauss = r => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
-// Caos: each point off its line by up to amt (view units). With Pasaje (1B too), by how far it is from the Orden handle:
-// all of Caos at the Caos handle, none at Orden (the line clean), easing between them.
-function jitterRaw(raw, amt, r, box, kA) {
-  if (amt > 0) for (let i = 0; i < raw.length; i += 4) {
-    const f = S.blend && box ? 1 - PerceptaOrder(((raw[i] - box.x0) * kA) / AW, ((raw[i + 1] - box.y0) * kA) / AH, S.blendA, S.blendB) : 1;
-    const gx = gauss(r), gy = gauss(r); raw[i] += gx * amt * .5 * f; raw[i + 1] += gy * amt * .5 * f;
-  }
-  return raw;
-}
 // ---------- Estable ----------
 // The picture as it is, made to turn: the pixels of the current view, drawn exactly as the other modes draw them
 // (its lines, its spacing, its sizes), are pinned to the surface under them and from then on only move with the model:
@@ -1151,7 +1133,7 @@ function jitterRaw(raw, amt, r, box, kA) {
 let stb = null;
 // (the zoom too: a capture holds only what its view shows, so one made zoomed in would leave the model cut once zoomed
 // out; a new zoom, a new capture)
-const stbKey = () => JSON.stringify([zS(), S.panX, S.panY, modelName, presetSeed, model && model.length, AW, AH, S.sizeMin, S.lines, S.lineGap, S.lineAM, S.lineDot, S.lineFollow, S.chaos, S.lines && S.blend && [S.blendA, S.blendB], S.square, S.lightAz, S.lightEl, S.ambient, S.shadow, count(), S.size, S.contrast, S.threshold, S.edge, S.jitter, S.seed]);
+const stbKey = () => JSON.stringify([zS(), S.panX, S.panY, modelName, presetSeed, model && model.length, AW, AH, S.sizeMin, S.lines, S.lineGap, S.lineAM, S.lineDot, S.lineFollow, S.square, S.lightAz, S.lightEl, S.ambient, S.shadow, count(), S.size, S.contrast, S.threshold, S.edge, S.jitter, S.seed]);
 const STB_K = 8;
 const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 // the side (of STB_K, around the vertical) a model-space normal faces most, counted from the capture's own view
@@ -1239,23 +1221,15 @@ const placePick = (x, y) => {
 };
 function lineStipple(sc, r) {
   const { buf, box } = sc, kA = AW / (box.x1 - box.x0), p = S.pitch * Math.PI / 180;
-  const raw = jitterRaw(contour(buf, Math.cos(p), Math.sin(p), S.lineFollow, S.lineGap / kA, (S.size + S.lineDot) / kA), S.chaos * S.lineGap * 1.6 / kA, r, box, kA);
+  const raw = contour(buf, Math.cos(p), Math.sin(p), S.lineFollow, S.lineGap / kA, (S.size + S.lineDot) / kA);
   // A pixel's random colour comes from where it sits on its line (a hash of its place, 1/64 px), not from its turn in
   // the list: the lines don't depend on the light, but which pixels are picked does, so a list-order draw reshuffled
   // the colours of every pixel after one that came or went (animating the light made Palette flicker). r() is still
   // drawn so everything after it stays as it was.
   return linePick(raw, kA, r, box).map(([i, s]) => (r(), { x: (raw[i] - box.x0) * kA, y: (raw[i + 1] - box.y0) * kA, tone: raw[i + 3], pick: placePick((raw[i] - box.x0) * kA, (raw[i + 1] - box.y0) * kA), sc: s, rgb: colAt(buf, raw[i], raw[i + 1]) }));
 }
-function stipple(n, r, sc = scene) {
-  if (S.lines) return lineStipple(sc, r);
-  const { buf, e, box } = sc, raw = Stipple3D.sample(buf, e, n, r, { gamma: S.contrast, edge: S.edge, floor: .01, gain: 1.2, threshold: S.threshold });
-  const k = AW / (box.x1 - box.x0), out = [];
-  for (let i = 0; i < raw.length; i += 3) {
-    const x = (raw[i] - box.x0) * k + (r() - .5) * S.size * S.jitter, y = (raw[i + 1] - box.y0) * k + (r() - .5) * S.size * S.jitter;
-    out.push({ x, y, tone: raw[i + 2], pick: r(), rgb: colAt(buf, raw[i], raw[i + 1]) });
-  }
-  return out;
-}
+// (the pixels always follow the lines: n, the count asked for, only matters to the callers' budgets)
+const stipple = (n, r, sc = scene) => lineStipple(sc, r);
 // Solo la paleta: the palette less any colour that is the background, never black or white. A colour that would
 // disappear on the background becomes another palette colour, chosen by k.
 // The palette in use: all of it on the dark background; on a light one, without the yellow (it never shows there).
@@ -1307,30 +1281,7 @@ function colorOf(p) {
   return S.onlyPal ? palOnly(c, S) : onBg(c, S.bg);
 }
 // Pixels are drawn where they are now: home plus the animation's offset (p.dx, p.dy).
-// Engrillar: every pixel moved to the middle of its cell on a grid of the pixel size, one per cell (the last one drawn
-// there), so they sit side by side and never on top of each other.
-// The density sampled: the slider's, or with Engrillar enough to fill cells of Tamaño de la celda.
-const gridded = () => S.lines ? S.blend : S.snap || S.blend; // 1B: only Pasaje's ordered side
-const count = () => S.snap && !S.blend && !S.lines ? PerceptaCells(S.count, S.size, (S.size + S.cellGap), 400000) : S.count;
-// Pasaje: only the pixels the order reaches (by where they are and a chance of their own) go on the grid; the rest
-// stay loose. Gridded ones carry ord and are drawn at the cell's size.
-// Engrillado, and Pasaje's ordered side (1A and 1B): every pixel the order reaches sits in a cell of the grid, one per
-// cell; from the Orden handle on, all of them. Whether a pixel is on the grid goes by its home (where it rests), so a
-// pixel that moves (Entrada, Reveal, Flotar…) stays on the grid while it travels: it goes cell by cell. Moving ones
-// aren't thinned to one per cell (they would blink), only the resting ones are.
-const cellOf = () => S.lines ? S.size + Math.max(S.lineDot, .5) : S.size + S.cellGap;
-function snapList(list) {
-  const cell = cellOf(), on = list.map((p, i) => !S.blend || PerceptaChance(i) < PerceptaOrder(p.x / AW, p.y / AH, S.blendA, S.blendB));
-  const moving = i => (list[i].dx || 0) !== 0 || (list[i].dy || 0) !== 0;
-  const sn = PerceptaSnap(list.length, i => on[i] && !moving(i) ? list[i].x : NaN, i => list[i].y, cell), out = [];
-  for (let i = 0; i < list.length; i++) {
-    const p = list[i];
-    if (!on[i]) out.push(p);
-    else if (moving(i)) out.push({ x: (Math.floor((p.x + p.dx) / cell) + .5) * cell, y: (Math.floor((p.y + (p.dy || 0)) / cell) + .5) * cell, tone: p.tone, pick: p.pick, sc: p.sc, rgb: p.rgb, ord: 1 });
-    else if (sn.keep[i]) out.push({ x: sn.x[i], y: sn.y[i], tone: p.tone, pick: p.pick, sc: p.sc, rgb: p.rgb, ord: 1 });
-  }
-  return out;
-}
+const count = () => S.count;
 // Profundidad (the tool on the left): two points on the picture, Lejos and Cerca; along the line between them the
 // pixels grow from small (Lejos: a quarter of their size) to their whole size (Cerca), and keep so beyond each end.
 const DOF_FAR = .25;
@@ -1459,7 +1410,6 @@ function loupePaint() {
 }
 function draw(ctx, list, ox = 0, oy = 0, q = RES) {
   kfColorPrep(list); themePrep(list);
-  if (gridded()) list = snapList(list);
   { list.forEach((p, i) => { p._pi = i; }); prismZoomS = S.sizeMax * lens() * prismCss(); }
   const groups = new Map(), T = ctx.getTransform(), dev = Math.hypot(T.a, T.b), prisms = [], CW = ctx.canvas.width, CH = ctx.canvas.height;
   for (const p of list) { const c = colorOf(p); let l = groups.get(c); if (!l) groups.set(c, l = []); l.push(p); }
@@ -1502,9 +1452,8 @@ function draw(ctx, list, ox = 0, oy = 0, q = RES) {
   ctx.restore();
 }
 function bounds(list) {
-  if (gridded()) list = snapList(list);
   const f = lens();
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, s = Math.max(gridded() ? (S.size + S.cellGap) : 0, S.size) / 2 * f;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, s = S.size / 2 * f;
   for (const p of list) { const x = lensX(p.x + (p.dx || 0), f), y = lensY(p.y + (p.dy || 0), f); x0 = Math.min(x0, x - s); y0 = Math.min(y0, y - s); x1 = Math.max(x1, x + s); y1 = Math.max(y1, y + s); }
   return x0 > x1 ? null : { x0: Math.floor(Math.max(0, x0)), y0: Math.floor(Math.max(0, y0)), x1: Math.ceil(Math.min(AW, x1)), y1: Math.ceil(Math.min(AH, y1)) };
 }
@@ -1651,6 +1600,7 @@ const ANIM_HIDDEN = true;
 function lockRemoved() {
   if (ANIM_HIDDEN) { if (S.anim !== 'stable') S.anim = 'stable'; S.turn = false; }
   if (S.colorSrc === 'orig') S.colorSrc = 'pal';
+  S.lines = true; // (the pixels always follow the lines: the loose and gridded ones are gone)
   if (!PERCEPTA_MONO_PALETTES[S.monoPalette]) S.monoPalette = 0; // (the Complementary ones were deleted)
 }
 function sync(fast) {
@@ -1670,7 +1620,6 @@ function sync(fast) {
   // the colour each choice of Color stands for (its thumbnail in the menu)
   { const sw = { ink: [onBg(S.ink, S.bg)], mono: ((PERCEPTA_MONO_PALETTES[S.monoPalette] || PERCEPTA_MONO_PALETTES[0]).colors), pal: palNow(S), orig: ['#d9634a', '#e0b84a', '#5aa36b', '#4a7fd9'], grad: [gradOf()[1], gradOf()[1], gradOf()[1], gradOf()[2]] };
     document.querySelectorAll('[data-key="colorSrc"] button').forEach(b => { const v = (sw[b.dataset.v] || []).join(); if (b.dataset.sw !== v) b.dataset.sw = v; }); }
-  S.chaos = 0; S.blend = false; // Caos and Pasaje: not offered
   S.onlyPal = false; // the palette never has black or white in it (they are for the background), so nothing to choose
   S.colorMode = (S.colorSrc === 'pal' || S.colorSrc === 'mono') ? S.colorHow : S.colorSrc; // Color: its source, and for the palette its behaviour
   window.kfHook?.(); // keyframes: a change made with the playhead on a key rewrites that key; the diamonds follow
@@ -1684,8 +1633,6 @@ function sync(fast) {
   document.querySelectorAll('[data-check]').forEach(inp => inp.checked = S[inp.dataset.check]);
   document.querySelectorAll('[data-ink]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ink.toLowerCase() === S.ink.toLowerCase()));
   $('#inks').hidden = S.colorSrc !== 'ink'; $('#how-row').hidden = S.colorSrc === 'ink'; $('#colorHow').value = S.colorHow; $('#onlypal-row').hidden = S.colorSrc !== 'pal'; $('#palsets').hidden = S.colorSrc === 'orig'; markPalette(); $('#monosets').hidden = S.colorSrc !== 'mono'; markMono(); $('#grad-rows').hidden = S.colorSrc !== 'grad';
-  const gridOnly = S.snap && !S.blend && !S.lines;
-  $('#sl-count').hidden = gridOnly; $('#sl-size').hidden = false; if (typeof syncModeBar === 'function') syncModeBar();
   $('#sl-lineGap').hidden = $('#sl-lineFollow').hidden = $('#sl-lineDot').hidden = $('#lineAM-row').hidden = !S.lines;
   document.querySelectorAll('[data-for]').forEach(el => { const f = el.dataset.for.split(' '); el.hidden = !(f.includes(S.anim) || (S.turn && f.includes('turn')) || (videoSource && el.id === 'video') || (videoSource && ['ttFps', 'vidFmt'].includes(el.dataset.key))); });
   if (!filming) $('#video').textContent = S.vidFmt === 'png' ? 'Export sequence (.zip)' : S.vidFmt === 'gif' ? 'Export GIF' : 'Export video';
@@ -1712,7 +1659,7 @@ function sync(fast) {
   // (the pan, once settled: while it is dragged the pixels are only shifted, and drawn anew where it is let go, so
   // what was outside the frame comes in)
   if (!(turn && turn.move)) panSet = [S.panX, S.panY];
-  const k = JSON.stringify([zRes(900), modelName, presetSeed, AW, AH, panSet, S.yaw, S.pitch, zS(), S.lightAz, S.lightEl, S.ambient, S.shadow, count(), S.size, S.sizeMin, S.contrast, S.threshold, S.edge, S.jitter, S.seed, S.lines, S.lineGap, S.lineFollow, S.lineAM, S.lineDot, S.chaos, S.square, S.anim === 'stable', S.lines && S.blend && [S.blendA, S.blendB]]);
+  const k = JSON.stringify([zRes(900), modelName, presetSeed, AW, AH, panSet, S.yaw, S.pitch, zS(), S.lightAz, S.lightEl, S.ambient, S.shadow, count(), S.size, S.sizeMin, S.contrast, S.threshold, S.edge, S.jitter, S.seed, S.lines, S.lineGap, S.lineFollow, S.lineAM, S.lineDot, S.square, S.anim === 'stable', S.lines && S.blend && [S.blendA, S.blendB]]);
   if (zoomHold && pts && k !== key && key && JSON.stringify(JSON.parse(k).map((v, i) => i === 8 ? 0 : v)) === JSON.stringify(JSON.parse(key).map((v, i) => i === 8 ? 0 : v))) { /* zooming: the same pixels, scaled (render) */ }
   else if (k !== key || (!fast && fastNext)) { const was = pts && zoomFrom(); fastNext = !!fast; pts = build(fast); key = k; ptsPan = [S.panX, S.panY]; ptsZ = zS(); if (was) dissolveFrom(was); }
   // Moved in the frame (Shift + drag): the same pixels, shifted; nothing is re-sampled.
@@ -2260,12 +2207,12 @@ $('#jpg').addEventListener('click', async () => {
 });
 $('#svg').addEventListener('click', () => {
   const eb = exportBox(); if (!eb) return toast('No pixels to export.');
-  const b = eb.b, k = expRes() * eb.z, w = (b.x1 - b.x0) * k, h = (b.y1 - b.y0) * k, n = v => Math.round(v * k * 100) / 100, z = S.snap ? S.size : S.size, s = z * k, out = [];
+  const b = eb.b, k = expRes() * eb.z, w = (b.x1 - b.x0) * k, h = (b.y1 - b.y0) * k, n = v => Math.round(v * k * 100) / 100, z = S.size, s = z * k, out = [];
   out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`);
   if (S.bgExport) out.push(`<rect width="${w}" height="${h}" fill="${S.bg}"/>`);
   const groups = new Map();
   const round = roundNow();
-  for (const p of gridded() ? snapList(exportList()) : exportList()) {
+  for (const p of exportList()) {
     const z = sizeOf(p), z0 = p.sc === undefined ? z : z * p.sc; if (z0 <= .05) continue;
     const zz = z0, ss = n(zz), c = colorOf(p), X0 = lensX(p.x + (p.dx || 0), lens()) - b.x0, Y0 = lensY(p.y + (p.dy || 0), lens()) - b.y0;
     groups.set(c, (groups.get(c) || '') + (round ? `M${n(X0 - zz / 2)} ${n(Y0)}a${n(zz / 2)} ${n(zz / 2)} 0 1 0 ${ss} 0a${n(zz / 2)} ${n(zz / 2)} 0 1 0 ${-ss} 0Z` : `M${n(X0 - zz / 2)} ${n(Y0 - zz / 2)}h${ss}v${ss}h${-ss}z`));
@@ -2571,32 +2518,7 @@ $('#video').addEventListener('click', async () => {
 }
 PerceptaBlendHandles({ frame, cls: 'grad-h', labels: ['Start', 'End'], titles: ['Gradient start: before it, all the dominant color. Shift: 15° angles', 'Gradient end: past it, all the accent. Shift: 15° angles', 'Move the gradient (Shift: on one axis)'], visible: () => S.colorSrc === 'grad' && S.gradHow === 'linear', get: () => [S.gradA, S.gradB], set: (A, B) => { S.gradA = A; S.gradB = B; schedule(); }, view: () => { const v = viewBox(); return { x: v.x / AW, y: v.y / AH, w: v.w / AW, h: v.h / AH }; } });
 PerceptaBlendHandles({ frame, cls: 'dof-h', labels: ['Far', 'Near'], titles: ['Far: here the pixels are smaller. Shift: 15° angles', 'Near: here the pixels have their full size. Shift: 15° angles', 'Move both (Shift: on one axis)'], visible: () => S.dof, get: () => [S.dofA, S.dofB], set: (A, B) => { S.dofA = A; S.dofB = B; window.kfHook?.(); schedule(); }, view: () => { const v = viewBox(); return { x: v.x / AW, y: v.y / AH, w: v.w / AW, h: v.h / AH }; } });
-PerceptaBlendHandles({ frame, visible: () => S.blend, get: () => [S.blendA, S.blendB], set: (A, B) => { S.blendA = A; S.blendB = B; sync(); }, view: () => { const v = viewBox(); return { x: v.x / AW, y: v.y / AH, w: v.w / AW, h: v.h / AH }; } });
-$('#blend-swap').addEventListener('click', () => { [S.blendA, S.blendB] = [S.blendB, S.blendA]; sync(); });
-$('#blend-reset').addEventListener('click', () => { S.blendA = DEFAULTS.blendA.slice(); S.blendB = DEFAULTS.blendB.slice(); sync(); });
 
-// The mode bar (top middle): the circles' Caos and Pasaje (from Caos to the clean lines across the picture).
-const modeBar = PerceptaModeBar(stage, `  <label class="pm-chaos" id="pm-1b" title="Disorder of the circles, without losing the form or overlapping">Chaos <input type="range" id="pm-chaos" min="0" max="1" step="0.01" aria-label="Chaos"><output id="pm-chaos-out"></output></label>`);
-modeBar.classList.add('gone'); // Caos and Pasaje: not offered (always off)
-const ordOf = () => S.blend ? 'blend' : S.snap ? 'grid' : 'chaos';
-// the same choice in the sidebar (Píxeles → Orden)
-$('#ord-seg').addEventListener('click', e => {
-  const b = e.target.closest('[data-ord]'); if (!b) return;
-  S.blend = b.dataset.ord === 'blend';
-  if (S.blend && S.chaos < .25) S.chaos = .7; // 1B's Pasaje runs from Caos to clean lines: some Caos to start from
-  sync();
-});
-// Pasaje beside Caos
-modeBar.querySelector('#pm-1b').insertAdjacentHTML('afterend', '<label class="pm-sq" id="pm-pas1b" title="Passage: from Chaos to clean lines across the canvas, with the handles"><input type="checkbox" id="pm-blend1b"> Passage</label>');
-modeBar.querySelector('#pm-blend1b').addEventListener('change', e => { S.blend = e.target.checked; if (S.blend && S.chaos < .25) S.chaos = .7; sync(); });
-modeBar.querySelector('#pm-chaos').addEventListener('input', e => { S.chaos = +e.target.value; sync(); });
-function syncModeBar() {
-  document.querySelectorAll('[data-ord]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ord === ordOf()));
-  modeBar.querySelector('#pm-blend1b').checked = !!S.blend;
-  const ch = modeBar.querySelector('#pm-chaos'); if (+ch.value !== S.chaos) ch.value = S.chaos; ch.style.setProperty('--p', S.chaos * 100 + '%');
-  modeBar.querySelector('#pm-chaos-out').textContent = Math.round(S.chaos * 100) + '%';
-  $('#blend-controls').hidden = !S.blend;
-}
 
 
 // ---------- Keyframes ----------
@@ -2716,7 +2638,7 @@ function kfFrame(t, fast) {
 // other model. Who goes where is close to the least travel overall (sliced optimal transport: the first model's
 // pixels are slid, along many directions, until they lie as the second's do; then each is given the nearest free
 // place), so the change flows evenly across the picture; when one model has more pixels, some split in two.
-const kfLook = fast => JSON.stringify([S.yaw, S.pitch, S.panX, S.panY, zS(), AW, AH, S.lightAz, S.lightEl, S.ambient, S.shadow, count(), S.size, S.sizeMin, S.contrast, S.threshold, S.edge, S.jitter, S.seed, S.lines, S.lineGap, S.lineFollow, S.lineAM, S.lineDot, S.chaos, S.square, S.blend, S.blendA, S.blendB, !!fast]);
+const kfLook = fast => JSON.stringify([S.yaw, S.pitch, S.panX, S.panY, zS(), AW, AH, S.lightAz, S.lightEl, S.ambient, S.shadow, count(), S.size, S.sizeMin, S.contrast, S.threshold, S.edge, S.jitter, S.seed, S.lines, S.lineGap, S.lineFollow, S.lineAM, S.lineDot, S.square, !!fast]);
 // the pixels of a key's model, in the view as it is now (kept while the view and settings stay the same)
 function kfShapeOf(k, fast) {
   const sig = kfLook(fast);
