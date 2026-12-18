@@ -191,7 +191,7 @@ main.kf-open { padding-bottom: var(--kfh); }
 <body>
 <script src="../toolbar.js"></script>
 <script src="../vendor/mp4-muxer.js"></script>
-<script src="../prism-sprite.js?v=20261216"></script>
+<script src="../prism-sprite.js?v=20261218"></script>
 <div class="app">
   <main id="stage">
     <div class="view" id="view">
@@ -512,11 +512,11 @@ view.addEventListener('wheel', e => {
 // The same loupe as Pixel's (Figma 6235:9559): 170 px of Figma's glass (PrismSprite.lens, its bending measured on Figma's
 // render) with a drop shadow of 10 px at 10 % black, showing what is under it LP.mag times larger (Aumento), each
 // dot drawn as Particles' particle, the radial screen (PrismSprite.radial), opening as it grows in the loupe as it opens
-// in Particles as you zoom in (until 16/12 it was Halftone's own finer screen, PrismSprite.halftone, still kept below). On, it follows
+// in Particles as you zoom in. On, it follows
 // the pointer; a click sets it down, then it is dragged to move it; its cross leaves it. Set down, it is part of the
 // picture (LP.at, LP.r in the design's pixels): every export draws it (PNG, JPG, the video; the SVG as a picture
 // inside it), without the cross and the slider.
-const LOUPE_PX = 170, LOUPE_CELL = 3; // (its size, and the screen's cells, in pixels of a 170 px loupe)
+const LOUPE_PX = 170; // (its size, in pixels of the page)
 const LP = { on: false, at: null, r: 0, mag: 6, ps: 1, ls: 1, sel: false, only: true }; // (only: on by default, 16/12)
 // (only: the Lupa toggle, the screen only inside it)
 let loupeShow = () => {}; // (the loupe's sliders, showing LP: after a keyframe sets it)
@@ -525,14 +525,11 @@ const loupeOnly = () => LP.on && LP.only;
 // Aumento's slider: 1.25, 1.5 and 2 as stops (the slider's -2, 0 and 2), then continuous up to 48 as before
 const MAG_MIN = 1.25, magOfSlider = u => u >= 2 ? u : u < -1 ? 1.25 : u < 1 ? 1.5 : 2, sliderOfMag = m => m >= 2 ? m : m < 1.375 ? -2 : m < 1.75 ? 0 : 2; // (ps: Tamaño, each dot's own scale inside it; ls: Espacio entre líneas)
 let viewK = 1, loupeMouse = null, loupeCv = null, loupeBuf = null, loupeUI = null, loupeDrag = null;
-const htUnits = new Map();
-// a dot of radius 100 as the screen, n halvings deep (scaled to each dot's size). n goes part way too (in 32nds, kept
-// once each): zooming the loupe, its dots split as the wheel splits the picture's, never jumping a level at once.
 // Particles' particle for a dot Zl px across in a 170 px loupe: a flat disc up to 8 px, fully open from 48 px, evenly in
 // scale between (as Morph from / to spread it over the zoom in Particles); kept once per 256th of the morph
 const radUnits = new Map(), RAD_FROM = 8, RAD_TO = 48;
 function radUnit(Zl) { const u = Math.round(Math.max(0, Math.min(1, Math.log(RAD_TO / Zl) / Math.log(RAD_TO / RAD_FROM))) * 256) / 256;
-  let d = radUnits.get(u); if (!d) radUnits.set(u, d = PrismSprite.radial ? PrismSprite.radial(100, u, 45) : [[0, 0, 200]]); return d; } // (an old cached prism-sprite.js has no radial: plain dots rather than no loupe)
+  let d = radUnits.get(u); if (!d) radUnits.set(u, d = PrismSprite.radial(100, u, 45)); return d; }
 // the sprite of a particle Z device px across (rounded to 16ths of an octave) in colour col, px device px to a loupe px
 let loupeLayer = null; const radSprites = new Map();
 function radSprite(Z, px, col) {
@@ -544,7 +541,6 @@ function radSprite(Z, px, col) {
   g.fillStyle = col; g.fill(P);
   radSprites.set(key, sp = { c, z, h }); return sp;
 }
-function htUnit(n) { n = Math.round(n * 32) / 32; let u = htUnits.get(n); if (!u) htUnits.set(n, u = PrismSprite.halftone(100, n, 45)); return u; }
 // the loupe as a picture S device pixels square: the plan within r of (cx, cy) (design px), magnified, through its glass
 function loupeImage(cx, cy, r, S2) {
   const B = loupeBuf ||= document.createElement('canvas'); if (B.width !== S2) { B.width = B.height = S2; }
