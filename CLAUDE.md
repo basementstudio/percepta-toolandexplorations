@@ -36,7 +36,7 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   `models/bridge.fbx`, el Manhattan Bridge low-poly; **B**, `bridge-b.glb`, el High Bridge de NYC; **C**, `bridge-c.glb`;
   **D**, `bridge-d.fbx`; cada uno de costado a 0° (A y C, girados un cuarto); los glTF van empaquetados en .glb, solo la
   geometría; `BRIDGES`, `S.bridge`, créditos y licencias en `models/CREDITS.md`: la C es CC-BY-NC-ND, sin uso comercial; **Array** (toggle, como el de Blender) y **Repeticiones** (1 a 4): copias del puente pegadas una tras otra a lo
-  largo, desplazadas por su largo, para un puente más largo; otro modelo, así que se reencuadra; `bridgeTris`), Procedural Building, Manzanas, Formas, o un archivo .obj/.fbx/.glb/.gltf). Una
+  largo, desplazadas por su largo, para un puente más largo; otro modelo, así que se reencuadra; `bridgeTris`), Procedural Building, Manzanas, Formas, **Logo** (19/12: el logo de Percepta hecho de esferas, del SVG que mandó la persona, `models/logo.svg`: cada uno de sus 12 círculos, todos de radio 20 en una grilla de 48, es una esfera 3D en su lugar, todas en un mismo plano; los círculos van escritos en `LOGO_DOTS`, no se baja nada; al elegirlo se pone de frente, Turn y Tilt en 0; `logoMesh`), o un archivo .obj/.fbx/.glb/.gltf). Una
   **imagen** también es un modelo: un relieve levantado por su mapa de profundidad ("Imagen"). Videos y GIFs también. **Plana** (toggle en
   Fuente, apagado por defecto, `S.rlFlat`): la imagen **sin profundidad**: no corre la IA de profundidad (ni la descarga),
   no se descarta nada por "lejano", las filas van rectas y los puntos salen **más densos donde la imagen es más oscura**

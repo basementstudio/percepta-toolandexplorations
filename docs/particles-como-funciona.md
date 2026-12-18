@@ -33,7 +33,8 @@ Cualquier fuente termina siendo un modelo 3D (triángulos) que se puede girar:
     cambia es la **densidad**: hay más puntos donde la imagen es más oscura. El blanco queda vacío. Es el único caso en
     que el tono se da por densidad y no por tamaño.
 - **Modelos incluidos:** Skyscraper, Building, Bridge (varios puentes, con Array para repetirlo), Procedural Building,
-  Blocks y Shapes (cubo, esfera, toro, etc.).
+  Blocks, Shapes (cubo, esfera, toro, etc.) y **Logo** (el logo de Percepta: 12 esferas en un plano, una por cada
+  círculo del logo).
 - **Archivo 3D:** .obj, .fbx, .glb o .gltf.
 - **Video y GIF:** cada cuadro es una imagen en relieve.
 
