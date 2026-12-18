@@ -473,7 +473,6 @@ main.kf-open { padding-bottom: calc(16px + var(--kfh)); }
 // A 3D model drawn with overlapping square pixels: rendered with depth and a light with cast shadows
 // (stipple3d.js), then stippled — more pixels in the shade and on edges, where one part passes over another.
 // Drag the model to turn it.
-const BACKGROUNDS = window.PERCEPTA_BACKGROUNDS;
 const WHITE = '#FAFAFA', INK = '#111111';
 const onBg = (c, bg) => PerceptaBg.swap(c, bg, S.bgFlip);
 // The artboard: Formato's proportion, width to height, turned on its side in Vertical (as in Pixel Waves), its long
@@ -513,7 +512,6 @@ const roundNow = () => true; // the pixel is always round
 // frame the model is drawn into it to find what shows and how it is lit, the most of a frame's work, and it was
 // always 900 px whatever the view's quality
 const zRes = r => { try { return KF.open && kfQ > 1 && !filming ? Math.max(160, Math.round(r / kfQ)) : r; } catch (e) { return r; } }; // (KF not there yet while the page starts)
-const apartD = (dx, dy) => S.square ? Math.max(Math.abs(dx), Math.abs(dy)) : Math.hypot(dx, dy);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
 function rng(seed) {
@@ -1121,9 +1119,6 @@ function linePick(raw, kA, r, at) {
   }
   return out;
 }
-// Caos (1B): the line points moved off their lines by up to amt (a gaussian) before they are picked, so the circles
-// loosen but still never overlap.
-const gauss = r => Math.sqrt(-2 * Math.log(1 - r())) * Math.cos(2 * Math.PI * r());
 // ---------- Estable ----------
 // The picture as it is, made to turn: the pixels of the current view, drawn exactly as the other modes draw them
 // (its lines, its spacing, its sizes), are pinned to the surface under them and from then on only move with the model:

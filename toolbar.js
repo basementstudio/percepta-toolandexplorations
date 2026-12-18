@@ -76,7 +76,6 @@
     },
   };
   window.PERCEPTA_PALETTES = PALETTES;
-  window.PERCEPTA_BACKGROUNDS = [['#FAFAFA', 'White'], ['#111111', 'Black']];
   style.textContent += `
 .pal-sets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .pal-sets button { display: flex; height: 22px; padding: 0; border: 0; border-radius: 5px; overflow: hidden; cursor: pointer; box-shadow: 0 0 0 1px var(--line); background: none; }

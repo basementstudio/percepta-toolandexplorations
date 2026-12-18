@@ -1217,7 +1217,7 @@ window.PERCEPTA_SLIDERS = SLIDERS;
 document.fonts && document.fonts.ready.then(() => { fields.clear(); srcKey = ''; schedule(); });
 // the picture it starts with
 // (an SVG, opened as any uploaded one: drawn at 4× and, having transparency, put on the paper its colour asks for:
-// dark letters on the white; until 16/12 it was the magnifier, default.png)
+// dark letters on the white; until 16/12 it was a picture of a magnifier)
 fetch('default.svg').then(r => r.blob()).then(b => openFile(new File([b], 'out-of-the-lab.svg', { type: 'image/svg+xml' }))).catch(() => toast('Could not load the default image.'));
 sync();
 </script>
