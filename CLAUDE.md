@@ -152,7 +152,7 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   títulos: los capítulos, la marca del índice y el Changelog. Cada color tiene su botón de copiar (en
   el formato elegido; el ícono pasa a un tilde). Los nombres de la izquierda llevan a la slide hermana. En Figma las filas
   de Primary dicen #7783A6 (un placeholder): van los colores de marca. CMYK es la conversión directa del hex; Pantone no
-  tiene referencias todavía (muestra —). La slide vieja de índice (6309:1215) quedó afuera: la reemplaza Introduction / 02. Solo depende de `../fonts/`. También
+  tiene referencias todavía (muestra —). El índice de Introduction / 02 es el nodo 6309:1215 (18/12: en Figma volvió el índice de antes, con su lista de capítulos). Solo depende de `../fonts/`. También
   vive como artifact de claude.ai (slug `63bd1bc7-cad8-4e91-892b-061e93e9e255`, con `fonts/` y `slides/` al lado): cada
   cambio se sube a los dos. Sin enlace en la barra de arriba.
 - `toolbar.js` — compartido: **barra de arriba** (Percepta · Pixel · Halftone; sumar una herramienta: `EXPLORATIONS`;
