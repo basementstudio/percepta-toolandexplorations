@@ -138,6 +138,11 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   sigue, sin enlaces: se abre por su dirección.
 - `stipple3d.js` (render 3D a puntos), `prism-sprite.js`, `video-source.js`, `gif-media.js`, `vendor/` (DialKit,
   mp4-muxer, omggif), `presets.json` + `scripts/dev.mjs` (presets compartidos).
+- **Versión en los scripts compartidos** (19/12): cada página carga `toolbar.js`, `stipple3d.js`, `prism-sprite.js`,
+  `video-source.js` y `gif-media.js` con `?v=AAAAMMDD` (y `index.html` sus dos iframes también). **Al cambiar uno, subí la
+  versión en todas las páginas.** Así una página guardada en el caché del navegador sigue pidiendo los scripts de su
+  época y nunca se mezcla con los nuevos: tras la limpieza del 18/12, la página vieja de Particles con el `toolbar.js`
+  nuevo rompía la timeline entera (no abría, los desplegables no andaban).
 
 ## Color (reglas firmes)
 
