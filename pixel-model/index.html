@@ -3295,12 +3295,8 @@ async function animLoad(p) {
 }
 loadPresets();
 
-// The model half of Pixel: what it shares with the image half (taken when coming from it), the model asked for, and a
-// 3D file given to it.
-PerceptaShared.init({ S, names: { one: 'ink', pal: 'pal', mono: 'mono', orig: 'orig' },
-  apply: q => { const p = q.get('preset'); if (p && PRESETS.some(x => x[0] === p) && (p !== preset || modelName.includes('.'))) { preset = p; modelName = ''; } },
-  after: () => { if (preset === 'relief') reliefSrc = null; if (!modelName.includes('.')) loadPreset(); key = ''; sync(); } });
-PerceptaHandoff.on('model-file', f => openFile(f));
+// A model asked for by the address (?preset=building)
+{ const p = new URLSearchParams(location.search).get('preset'); if (p && PRESETS.some(x => x[0] === p)) { preset = p; modelName = ''; } }
 loadPreset();
 $('#pMode').addEventListener('change', e => { S.pMode = e.target.value; sync(); });
 $('#bridge').addEventListener('change', e => { S.bridge = e.target.value; sync(); });

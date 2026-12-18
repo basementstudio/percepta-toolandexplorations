@@ -47,7 +47,6 @@
   window.PERCEPTA_EMBED = window !== window.top && !!window.parent.PixelShell;
   // the bar on top of a page of its own (not inside Pixel's frames)
   if (window === window.top) script.replaceWith(nav); else script.remove();
-  window.PERCEPTA_EXPLORATIONS = EXPLORATIONS;
 
   // The palette every tool with colour uses (more can be listed to offer a choice). White and black stay as they are (#FAFAFA, #111111): they are the two
   // backgrounds, and the ink; a palette only swaps the colours. palettePicker(host, get, set) fills host with one
@@ -277,58 +276,6 @@
     (function tick() { paint(); requestAnimationFrame(tick); })();
     return { paint };
   };
-  // Handing something from one tool to another: put() stores it in this browser (IndexedDB, so images and meshes of
-  // any size fit) and opens the other tool with ?from=…; there, take() reads it once and clears it.
-  window.PerceptaHandoff = (() => {
-    const db = () => new Promise((res, rej) => { const q = indexedDB.open('percepta-handoff', 1); q.onupgradeneeded = () => q.result.createObjectStore('h'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
-    const tx = async (mode, fn) => { const d = await db(); return new Promise((res, rej) => { const t = d.transaction('h', mode), r = fn(t.objectStore('h')); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error); }); };
-    const handlers = {};
-    const H = {
-      // send: keep the value and go to path (inside Pixel: the other half, shown at once, no page load)
-      async send(path, key, value) {
-        await tx('readwrite', s => s.put(value, key));
-        if (window.PERCEPTA_EMBED) return window.parent.PixelShell.deliver(path, key, window.PerceptaShared?.mine());
-        location.href = new URL(path + '?from=' + encodeURIComponent(key), root).href;
-      },
-      async take(key) { const v = await tx('readonly', s => s.get(key)); await tx('readwrite', s => s.delete(key)); return v; },
-      pending: () => new URLSearchParams(location.search).get('from'),
-      // on: what a page does with a value sent to it, now (if it came with the page) or whenever one arrives
-      on(key, fn) { handlers[key] = fn; if (H.pending() === key) H.take(key).then(v => { if (v) fn(v); history.replaceState(null, '', location.pathname); }); },
-      deliver(key) { return H.take(key).then(v => { if (v && handlers[key]) handlers[key](v); }); },
-    };
-    return H;
-  })();
-  // Pixel's two halves (image, model) share what they have in common when you go from one to the other: the colour
-  // (palette, source, behaviour, only the palette), the background, Caos and Pasaje, the outline. go(path, query)
-  // keeps them and goes; take(S) puts them back (called before the first draw).
-  window.PerceptaShared = (() => {
-    const KEY = 'percepta-shared', keys = ['palette', 'monoPalette', 'onlyPal', 'bg', 'bgFlip', 'colorHow', 'chaos', 'blend', 'blendA', 'blendB', 'stroke', 'strokeW', 'aspect', 'orient'];
-    // the two halves name the colour sources differently
-    const toCommon = { single: 'one', ink: 'one', pal: 'pal', mono: 'mono', image: 'orig', orig: 'orig' };
-    let page = null; // { S, names, apply(query), after() }: this half
-    const pack = S => { const o = {}; for (const k of keys) if (k in S) o[k] = structuredClone(S[k]); if (S.colorSrc) o.colorSrc = toCommon[S.colorSrc] || 'one'; if (S.ink) o.ink = S.ink; return o; };
-    const put = (o, q) => {
-      if (!page) return; const { S, names } = page;
-      if (o) { for (const k of keys) if (k in o && k in S) S[k] = structuredClone(o[k]); if (o.colorSrc && names[o.colorSrc]) S.colorSrc = names[o.colorSrc]; if (o.ink && 'ink' in S) S.ink = o.ink; }
-      page.apply?.(new URLSearchParams(q || ''));
-    };
-    return {
-      // a half says what it is; anything carried over to it (a page load from the other half) is put in
-      init(p) {
-        page = p; let o = null; try { o = JSON.parse(sessionStorage.getItem(KEY)); sessionStorage.removeItem(KEY); } catch {}
-        put(o, location.search.slice(1));
-      },
-      // go to the other half (path), with this one's shared settings and a query (the source, the preset)
-      go(S, path, query = '') {
-        if (window.PERCEPTA_EMBED) return window.parent.PixelShell.go(pack(S), path, query);
-        try { sessionStorage.setItem(KEY, JSON.stringify(pack(S))); } catch {}
-        location.href = new URL(path + (query ? '?' + query : ''), root).href;
-      },
-      // inside Pixel: the other half hands its settings and query over, this one takes them and redraws
-      receive(o, q) { put(o, q); page?.after?.(); },
-      mine: () => page ? pack(page.S) : null,
-    };
-  })();
 
   // Timeline: a bar along the top of the picture (inside #frame, clear of the tools' own bottom bars) for every tool with an animation: play / pause,
   // a scrubber over the loop and the time. A tool hands it how to read and drive its own clock:
@@ -778,20 +725,3 @@
   };
 })();
 
-// A photo's colours brought to the palette's way (its violets: OKLCH lightness ~.6–.93, soft chroma): the same hue,
-// the light squeezed into the palette's range (its order kept) and the saturation softened. rgb int → rgb int.
-window.PerceptaPastel = (() => {
-  const memo = new Map();
-  const s2l = c => { c /= 255; return c <= .04045 ? c / 12.92 : ((c + .055) / 1.055) ** 2.4; };
-  const l2s = c => { c = Math.min(1, Math.max(0, c)); return Math.round(255 * (c <= .0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - .055)); };
-  return c => {
-    let v = memo.get(c); if (v !== undefined) return v;
-    const r = s2l(c >> 16 & 255), g = s2l(c >> 8 & 255), b = s2l(c & 255);
-    const l = Math.cbrt(.4122214708 * r + .5363325363 * g + .0514459929 * b), m = Math.cbrt(.2119034982 * r + .6806995451 * g + .1073969566 * b), s = Math.cbrt(.0883024619 * r + .2817188376 * g + .6299787005 * b);
-    const L = .2104542553 * l + .7936177850 * m - .0040720468 * s, A = 1.9779984951 * l - 2.4285922050 * m + .4505937099 * s, B = .0259040371 * l + .7827717662 * m - .8086757660 * s;
-    const C = Math.hypot(A, B), k = C > 1e-6 ? Math.min(.105, C * .75) / C : 0, L2 = .55 + .38 * L, a = A * k, bb = B * k;
-    const l2 = (L2 + .3963377774 * a + .2158037573 * bb) ** 3, m2 = (L2 - .1055613458 * a - .0638541728 * bb) ** 3, s3 = (L2 - .0894841775 * a - 1.2914855480 * bb) ** 3;
-    v = l2s(4.0767416621 * l2 - 3.3077115913 * m2 + .2309699292 * s3) << 16 | l2s(-1.2684380046 * l2 + 2.6097574011 * m2 - .3413193965 * s3) << 8 | l2s(-.0041960863 * l2 - .7034186147 * m2 + 1.7076147010 * s3);
-    if (memo.size > 40000) memo.clear(); memo.set(c, v); return v;
-  };
-})();
