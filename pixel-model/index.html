@@ -45,7 +45,7 @@ main { position: relative; display: grid; place-items: center; overflow: hidden;
 /* the picture and everything on it (Pasaje's handles, overlays) form one layer under the bars around it: where a bar
    lies over the picture, the pointer is the bar's, always */
 .frame { isolation: isolate; }
-.tt, .send, .kf, .kf-tab, .crop-hud, .rt-bar, .erase-bar, .hud { user-select: none; -webkit-user-select: none; }
+.tt, .send, .kf, .kf-tab, .rt-bar, .erase-bar, .hud { user-select: none; -webkit-user-select: none; }
 .frame canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .frame { cursor: grab; touch-action: none; }
 .frame:active { cursor: grabbing; }
@@ -137,13 +137,6 @@ footer { border-top: 1px solid var(--line); padding: 16px; display: flex; flex-d
 #grad-rows { display: flex; flex-direction: column; gap: 10px; }
 #block-controls, #relief-controls, #pbuild-controls { display: flex; flex-direction: column; gap: 10px; }
 #pbuild-controls .seg { flex-wrap: wrap; } #pbuild-controls .seg button { flex: 1 0 30%; }
-.crop-hud { position: absolute; bottom: 72px; left: 14px; flex-direction: column; align-items: stretch; display: flex; gap: 4px; align-items: center; white-space: nowrap; z-index: 4; padding: 4px; border-radius: 10px; background: var(--surface); box-shadow: 0 0 0 1px var(--line); font-size: 12px; color: var(--text-2); }
-.crop-hud b { color: var(--text); font-weight: 500; margin: 4px 6px; }
-.crop-hud button { height: 24px; padding: 0 8px; border: 0; border-radius: 6px; background: var(--fill); color: var(--text); font: 500 12px var(--font); cursor: pointer; }
-.crop-hud button:hover { background: var(--line); }
-.crop-hud button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
-.crop-box { position: absolute; z-index: 5; pointer-events: none; border: 1px solid #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .55), 0 0 0 9999px rgb(0 0 0 / .18); }
-.frame.cropping, .frame.cropping:active { cursor: crosshair; }
 /* Keyframes: a timeline docked under the picture, folded away until it is opened or gets keys */
 .kf-tab { position: absolute; right: 14px; bottom: 14px; z-index: 2; display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border: 0; border-radius: 9px; background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--line), 0 4px 14px rgb(0 0 0 / .06); font: 500 12px var(--font); cursor: pointer; }
 .kf-tab:hover { background: var(--fill); }
@@ -153,7 +146,6 @@ main.kf-open { --kfh: 380px; }
 main.kf-open .kf-tab { display: none; }
 main.kf-open .pth { bottom: calc(14px + var(--kfh)); }
 main.kf-open { padding-bottom: calc(16px + var(--kfh)); }
-main.kf-open .crop-hud { bottom: calc(72px + var(--kfh)); }
 .kf-head select#kf-fmt { width: 80px; }
 .kf-head select#kf-res { width: 64px; }
 .kf-head { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px; border-bottom: 1px solid var(--line); flex: none; }
@@ -246,7 +238,6 @@ main.kf-open .crop-hud { bottom: calc(72px + var(--kfh)); }
     <div class="frame" id="frame"><canvas id="cv" role="img" aria-label="A 3D model drawn with pixels"></canvas></div>
     <div class="drop" id="drop" hidden>Drop a GIF, a video, an image or a model (.obj, .fbx, .glb, .gltf)</div>
     <div class="hud" id="stats">—</div>
-    <div class="crop-hud gone" id="crop-hud"><button id="crop-tool" aria-pressed="false" title="Crop (C): drag a box over the model, or click to zoom in ×2. The arrow keys move it">Crop</button><b id="crop-label" hidden>Crop</b><button id="crop-back" hidden title="Back to the previous crop">Previous view</button><button id="crop-clear" hidden title="Shows the whole frame">Remove crop</button></div>
     <button class="kf-tab" id="kf-tab" title="Timeline with keyframes for rotation, position, zoom, shape, depth, size, color and light (I inserts a keyframe)"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M1 7h12" stroke="currentColor" stroke-width="1.2"/><rect x="3.2" y="4.7" width="4.6" height="4.6" transform="rotate(45 5.5 7)" fill="var(--surface)" stroke="currentColor" stroke-width="1.2"/></svg>Timeline <b id="kf-count" hidden></b></button>
     <div class="kf" id="kf" hidden role="region" aria-label="Keyframe timeline">
       <div class="kf-head">
@@ -434,16 +425,12 @@ main.kf-open .crop-hud { bottom: calc(72px + var(--kfh)); }
           <span>Behavior</span>
           <label class="swatch bg-pick"><select id="colorHow" aria-label="Color behavior"><option value="tone">By tone</option><option value="random">Random</option></select></label>
         </div>
-        <div class="gone"><label class="check" title="Each particle drawn as its outline instead of filled; the line stays inside, so the size does not change"><input type="checkbox" data-check="stroke"> Outline (no fill)</label></div>
-        <div class="gone"><div id="sl-strokeW"></div></div>
         <div id="monosets" aria-label="Monochrome"></div>
         <div id="grad-rows">
           <div class="seg" data-key="grad" aria-label="Gradient"><button data-v="healthcare" data-sw="#84BFFF,#84BFFF,#84BFFF,#E3DCFD" title="Healthcare: #84BFFF dominant, #E3DCFD accent">Healthcare</button><button data-v="finance" data-sw="#6BCDAE,#6BCDAE,#6BCDAE,#84BFFF" title="Finance: #6BCDAE dominant, #84BFFF accent">Finance</button><button data-v="supply chain" data-sw="#F5B921,#F5B921,#F5B921,#6BCDAE" title="Supply Chain: #F5B921 dominant, #6BCDAE accent">Supply Chain</button><button data-v="government" data-sw="#7B52D4,#7B52D4,#7B52D4,#84BFFF" title="Government: #7B52D4 dominant, #84BFFF accent">Government</button><button data-v="energy" data-sw="#6BCDAE,#6BCDAE,#6BCDAE,#F5B921" title="Energy: #6BCDAE dominant, #F5B921 accent">Energy</button><button data-v="manufacturing" data-sw="#84BFFF,#84BFFF,#84BFFF,#7B52D4" title="Manufacturing: #84BFFF dominant, #7B52D4 accent">Manufacturing</button><button data-v="alternative" data-sw="#7B52D4,#7B52D4,#7B52D4,#F5B921" title="Alternative: #7B52D4 dominant, #F5B921 accent">Alternative</button></div>
           <div class="seg" data-key="gradHow" aria-label="Gradient mode" title="Linear: from one color to the other along a line (its two handles over the image). By light: the two colors mixed at random, each in three shades by the light"><button data-v="linear">Linear</button><button data-v="tone">By light</button></div>
         </div>
         <div id="palsets" class="gone"></div>
-        <div class="gone"><div id="sl-bloom"></div>
-        <label class="check" title="Only the yellow, white and lavender pixels glow"><input type="checkbox" data-check="bloomSel"> Selective bloom</label></div>
         <div class="levels" id="inks" aria-label="Color"></div>
         <div class="gone">
         <div class="row" style="grid-template-columns:56px 1fr auto">
@@ -524,7 +511,7 @@ const DEFAULTS = {
   count: 40000, size: 3, sizeMin: .6, sizeMax: 3, contrast: .5, threshold: 0, edge: .8, jitter: 1, seed: 1,
   anim: 'stable', fps: 8, boil: .35, floatAmp: 6, floatSpeed: .4, floatScale: 1, hoverRadius: 140, hoverForce: 1,
   ttDur: 6, ttFps: '24', ttDir: '1', ttFixed: true, turn: false, vidFmt: 'mp4',
-  monoPalette: 0, grad: 'healthcare', gradHow: 'linear', gradA: [.2, .5], gradB: [.8, .5], colorMode: 'random', colorSrc: 'pal', colorHow: 'random', pMode: 'zoom', pSpread: .5, mFrom: 17, mTo: 285, bloom: 0, bloomSel: false, dof: false, dofA: [.3, .25], dofB: [.7, .8], imgRot: false, ink: '#111111', palette: window.PERCEPTA_PALETTES[0].colors.slice(), bg: '#FAFAFA', bgExport: false, stroke: false, strokeW: .5,
+  monoPalette: 0, grad: 'healthcare', gradHow: 'linear', gradA: [.2, .5], gradB: [.8, .5], colorMode: 'random', colorSrc: 'pal', colorHow: 'random', pMode: 'zoom', pSpread: .5, mFrom: 17, mTo: 285, dof: false, dofA: [.3, .25], dofB: [.7, .8], imgRot: false, ink: '#111111', palette: window.PERCEPTA_PALETTES[0].colors.slice(), bg: '#FAFAFA', bgExport: false,
   rlDepth: 0, rlCut: 0, rlFlat: false, pbType: 'auto', bridge: 'a', bArray: false, bArrayN: 1, mzCount: '1', mzHeight: 1.5, shape: 'torus', bKind: 'auto', bW: 1, bD: .85, bH: 7, bFloors: 40, bTiers: 4, bTaper: .6, bTwist: 1.2, bFins: 3, bSlab: .4, bCrown: true, aspect: '16:9', orient: 'h', expScale: '1', lines: true, lineGap: 5, lineFollow: .75, lineAM: true, lineDot: 0, snap: false, cell: 6, cellGap: 1, onlyPal: false, square: false, round1a: false, dir: '1b', blend: false, blendA: [.25, .5], blendB: [.75, .5], chaos: 0, handJit: 1,
   paintRate: 2500, paintDur: 1.4, paintRand: true, revDir: 'up', revSoft: .12, revOrg: .7, revScale: true, revHold: .25, ease: 'inOut', entDir: 'left', entSpread: .5, entStagger: .6, entInf: false, entStay: .6,
 };
@@ -1426,9 +1413,9 @@ function loupeOnto(ctx, list, cx, cy, r, X, Y, S) {
   ctx.restore();
   PrismSprite.loupeInner(ctx, X, Y, S, getComputedStyle(frame).backgroundColor); // (in dark mode, its faint light rim)
 }
-// drawB, and the loupe once it is set down (every export draws through this)
+// The pixels, and the loupe once it is set down (every export draws through this)
 function drawX(ctx, list, ox = 0, oy = 0, q = RES) {
-  drawB(ctx, list, ox, oy, q);
+  draw(ctx, list, ox, oy, q);
   if (!(LP.on && LP.at)) return;
   const T = ctx.getTransform(), k = Math.hypot(T.a, T.b), [cx, cy] = LP.at;
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1470,226 +1457,36 @@ function loupePaint() {
     loupeUI.querySelectorAll('.loupe-h').forEach(h => { const t = h.dataset.d * Math.PI / 2; h.style.transform = `translate(${X + Math.cos(t) * D / 2 - 6}px, ${Y + Math.sin(t) * D / 2 - 6}px)`; });
   }
 }
-// ---- Export: frames worked out on the other cores ----
-// A frame with Zoom, Position, Particle size or Light changing has to capture the model afresh (Estable's capture lives
-// that one frame): most of an export's time, on one core. Those frames are independent of each other, so while
-// filming they go to workers, one per spare core, each running the page's own functions (their source is copied into
-// the worker, so there is one version of them) on the state of that frame, and the results come back in order. Frames
-// that reuse the capture before them (a stretch where only the rotation moves) stay here, in order, as before: they
-// are cheap, and the capture they share must be this page's. The first worked-out frame is checked against this
-// page's own: any difference, or any error, and the export goes on here alone.
-const PAR = (() => {
-  const FNS = ['stableFrame', 'stbKey', 'zS', 'count', 'stbView', 'stbZ0', 'stbSide', 'stbSeen0', 'viewTris', 'viewBoxNow', 'withAlbedo', 'stipple', 'rng', 'lineStipple', 'jitterRaw', 'contour', 'linePick', 'clamp', 'placePick', 'colAt', 'zRes', 'sstep'];
-  const FIXED = ['model', 'ZS', 'modelName', 'presetSeed', 'AW', 'AH', 'STB_K', 'modelAlb', 'modelDep', 'fitAt', 'preset', 'modelCol'];
-  const G = n => (0, eval)(n);
-  let url = null;
-  function source() {
-    let code = `const window = self; importScripts(${JSON.stringify(new URL('../stipple3d.js', location.href).href)});\n`;
-    code += `const PerceptaCells = ${window.PerceptaCells ? window.PerceptaCells.toString() : '() => 0'};\nlet S, stb = null, stbBrief = false, KF = { open: false }, kfQ = 1, filming = true, ${FIXED.join(', ')};\n`;
-    for (const f of FNS) { const t = G(f).toString(); code += /^(async\s+)?function\b/.test(t) ? t + '\n' : `const ${f} = ${t};\n`; }
-    code += `onmessage = e => {
-  const d = e.data;
-  if (d.fixed) { ({ ${FIXED.join(', ')} } = d.fixed); return; }
-  try {
-    S = d.S; stb = null; stbBrief = d.brief; const L = stableFrame(d.yaw, false), b = new Float64Array(L.length * 7);
-    L.forEach((p, i) => { const o = i * 7; b[o] = p.id; b[o + 1] = p.x; b[o + 2] = p.y; b[o + 3] = p.tone; b[o + 4] = p.pick; b[o + 5] = p.sc === undefined ? NaN : p.sc; b[o + 6] = p.rgb === undefined ? NaN : p.rgb; });
-    postMessage({ i: d.i, b }, [b.buffer]);
-  } catch (err) { postMessage({ i: d.i, err: String(err) }); }
-};\n`;
-    return code;
-  }
-  const unpack = b => { const L = new Array(b.length / 7); for (let i = 0, o = 0; o < b.length; i++, o += 7) { const p = { id: b[o], x: b[o + 1], y: b[o + 2], tone: b[o + 3], pick: b[o + 4], sc: Number.isNaN(b[o + 5]) ? undefined : b[o + 5], rgb: Number.isNaN(b[o + 6]) ? undefined : b[o + 6] }; L[i] = p; } return L; };
-  return {
-    // the plan for an export of N frames at fps (null: nothing to share out). jobs[i]: frame i goes to a worker.
-    plan(N, fps, T) {
-      const cores = Math.min(8, (navigator.hardwareConcurrency || 2) - 1);
-      if (cores < 1 || typeof Worker === 'undefined' || !model || videoSource || KF.shape.length || KF.depth.length > 1 || !(S.ttFixed || S.anim === 'stable')) return null;
-      const keep = structuredClone(S), keepLP = structuredClone(LP), frames = [];
-      try {
-        // each frame's state and its capture's key, as kfFrame will find them (Estable's capture lives one frame when
-        // the scale changes on the next one)
-        const views = []; for (let i = 0; i < N; i++) views.push(kfView(Math.min(T, i / fps)));
-        for (let i = 0; i < N; i++) {
-          const v = views[i], n = i + 1 < N ? views[i + 1] : v; kfApply(v);
-          const brief = n.zoom !== v.zoom || n.panX !== v.panX || n.panY !== v.panY || n.sizeMin !== v.sizeMin || n.sizeMax !== v.sizeMax || n.rlDepth !== v.rlDepth || n.light.some((x, j) => x !== v.light[j]);
-          frames.push({ key: stbKey(), S: structuredClone(S), brief, yaw: v.yaw });
-        }
-      } finally { Object.assign(S, keep); Object.assign(LP, keepLP); }
-      // a frame whose capture key is new and the next frame's is new again: a capture of its own, for a worker (the
-      // first frame stays here: it may reuse the capture the view already has)
-      const jobs = frames.map((f, i) => i > 0 && f.key !== frames[i - 1].key && (i + 1 >= N || frames[i + 1].key !== f.key));
-      if (jobs.filter(Boolean).length < 4) return null;
-      url ||= URL.createObjectURL(new Blob([source()], { type: 'text/javascript' }));
-      const fixed = {}; for (const k of FIXED) fixed[k] = G(k);
-      const ws = Array.from({ length: cores }, () => { const w = new Worker(url); w.postMessage({ fixed }); return w; });
-      const want = []; jobs.forEach((j, i) => j && want.push(i));
-      const done = new Map(), waiting = new Map(), idle = [...ws]; let at = 0, cur = 0, failed = null;
-      const AHEAD = cores * 3;
-      const pump = () => { while (idle.length && at < want.length && want[at] < cur + AHEAD) { const i = want[at++], f = frames[i], w = idle.pop(); w.postMessage({ i, S: f.S, brief: f.brief, yaw: f.yaw }); } };
-      ws.forEach(w => { w.onmessage = e => { const d = e.data; if (d.err) failed ||= d.err; done.set(d.i, d.b || null); idle.push(w); waiting.get(d.i)?.(); pump(); }; w.onerror = e => { failed ||= e.message || 'worker'; ws.forEach(x => x.terminate()); waiting.forEach(r => r()); }; });
-      pump();
-      return {
-        jobs, frames, cores,
-        // frame i's points (after this the main thread has caught up to i)
-        async take(i) {
-          cur = i; pump();
-          if (!done.has(i) && !failed) await new Promise(r => waiting.set(i, r));
-          waiting.delete(i); const b = done.get(i); done.delete(i);
-          if (failed || !b) throw new Error('worker: ' + failed);
-          return unpack(b);
-        },
-        close() { ws.forEach(w => w.terminate()); },
-      };
-    },
-  };
-})();
-// ---- Export: the plain dots on the graphics card ----
-// Drawing tens of thousands of circles one by one on a 2D canvas at 2K was most of an export's time (70 ms a frame
-// for the picture, without a graphics card). While filming, the plain dots go to WebGL instead, drawn as the 2D canvas
-// draws them: each colour's dots are one shape there, filled once, so where two of a colour overlap the pixel is
-// covered once, not twice (dots seen edge-on stack by the dozen at the silhouette); the colours one over the other in
-// the same order. So here each colour's coverage is added up on a sheet of its own (capped at full: touching dots add,
-// the same dot twice is kept once) and then laid over the frame in its colour. A pixel's coverage by a disc is a
-// pixel-wide ramp over its edge; under two pixels across it is scaled so its ink is the disc's area (the ramp alone
-// adds π/12 of a pixel to each). The particles and the loupe are drawn on top, in 2D, as before.
-// Off: on the person's machine the export got slower with these (graphics-card dots, workers), so it runs as before.
-const FAST_EXPORT = false;
-const GLD = (() => {
-  let cv = null, gl = null, pDot = null, pLay = null, vbo = null, quad = null, vaoDot = null, vaoLay = null, fbo = null, tex = null, U = {};
-  let data = new Float32Array(5 * 8192), n = 0, groups = [], seen = new Map(), broken = false;
-  const VS = `#version 300 es
-in vec2 aQ; in vec2 aC; in vec2 aH; in float aR; uniform vec2 uS; out vec2 vP; out vec2 vH; out float vR;
-void main() { vec2 e = aH + 1.0, p = aC + aQ * e; vP = aQ * e; vH = aH; vR = aR;
-  gl_Position = vec4(p.x / uS.x * 2.0 - 1.0, 1.0 - p.y / uS.y * 2.0, 0.0, 1.0); }`;
-  const FS = `#version 300 es
-precision highp float; in vec2 vP; in vec2 vH; in float vR; out vec4 o;
-void main() { float a;
-  if (vR > 0.5) { float r = vH.x, rr = max(r, 0.5), e = clamp(2.0 - r, 0.0, 1.0) / 12.0; a = clamp(rr - length(vP) + 0.5, 0.0, 1.0) * (r * r) / (rr * rr + e); }
-  else { vec2 c = clamp(vP + 0.5, -vH, vH) - clamp(vP - 0.5, -vH, vH); a = c.x * c.y; }
-  if (a <= 0.0) discard; o = vec4(a); }`;
-  const VL = `#version 300 es
-in vec2 aQ; out vec2 vT; void main() { vT = aQ * 0.5 + 0.5; gl_Position = vec4(aQ, 0.0, 1.0); }`;
-  const FL = `#version 300 es
-precision highp float; in vec2 vT; uniform sampler2D uT; uniform vec3 uC; out vec4 o;
-void main() { float a = texture(uT, vT).r; o = vec4(uC * a, a); }`;
-  function init() {
-    cv = document.createElement('canvas');
-    gl = cv.getContext('webgl2', { premultipliedAlpha: true, alpha: true, antialias: false, preserveDrawingBuffer: true });
-    if (!gl) throw new Error('webgl2');
-    const sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); return x; };
-    const prog = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; };
-    pDot = prog(VS, FS); pLay = prog(VL, FL);
-    U = { s: gl.getUniformLocation(pDot, 'uS'), t: gl.getUniformLocation(pLay, 'uT'), c: gl.getUniformLocation(pLay, 'uC') };
-    quad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, quad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    vaoDot = gl.createVertexArray(); gl.bindVertexArray(vaoDot);
-    { const l = gl.getAttribLocation(pDot, 'aQ'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); }
-    vbo = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
-    for (const [name, size, off] of [['aC', 2, 0], ['aH', 2, 2], ['aR', 1, 4]]) {
-      const l = gl.getAttribLocation(pDot, name); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, 20, off * 4); gl.vertexAttribDivisor(l, 1);
-    }
-    vaoLay = gl.createVertexArray(); gl.bindVertexArray(vaoLay); gl.bindBuffer(gl.ARRAY_BUFFER, quad);
-    { const l = gl.getAttribLocation(pLay, 'aQ'); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 2, gl.FLOAT, false, 0, 0); }
-    tex = gl.createTexture(); fbo = gl.createFramebuffer();
-  }
-  const rgb = c => { const m = parseInt(c.slice(1), 16); return [(m >> 16 & 255) / 255, (m >> 8 & 255) / 255, (m & 255) / 255]; };
-  return {
-    on: false, // (set while filming)
-    // can it draw onto this context now? (a plain scale and offset only: the exports draw so)
-    ok(ctx) { if (!this.on || broken) return false; const T = ctx.getTransform(); return T.b === 0 && T.c === 0; },
-    begin() { n = 0; groups = []; },
-    group(c) { groups.push([c, n]); seen = new Map(); },
-    // a dot, in device pixels: its middle, its half width and height, round or square (the same dot twice in a colour:
-    // the larger one, as the 2D canvas's single shape covers it once)
-    push(X, Y, hw, hh, round) {
-      const k = Math.round(X * 16) * 1e6 + Math.round(Y * 16), was = seen.get(k);
-      if (was !== undefined && data[was * 5 + 4] === (round ? 1 : 0)) { if (hw > data[was * 5 + 2]) { data[was * 5 + 2] = hw; data[was * 5 + 3] = hh; } return; }
-      if ((n + 1) * 5 > data.length) { const d = new Float32Array(data.length * 2); d.set(data); data = d; }
-      const o = n * 5; data[o] = X; data[o + 1] = Y; data[o + 2] = hw; data[o + 3] = hh; data[o + 4] = round ? 1 : 0; seen.set(k, n); n++;
-    },
-    // all of them onto ctx (whose canvas they are measured on), in one copy
-    flush(ctx) {
-      if (!n) return true;
-      try {
-        if (!gl) init();
-        const W = ctx.canvas.width, H = ctx.canvas.height;
-        if (cv.width !== W || cv.height !== H) {
-          cv.width = W; cv.height = H;
-          gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-          gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
-        }
-        gl.viewport(0, 0, W, H); gl.enable(gl.BLEND);
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-        gl.bindBuffer(gl.ARRAY_BUFFER, vbo); gl.bufferData(gl.ARRAY_BUFFER, data.subarray(0, n * 5), gl.STREAM_DRAW);
-        for (let g = 0; g < groups.length; g++) {
-          const [c, from] = groups[g], to = g + 1 < groups.length ? groups[g + 1][1] : n; if (to <= from) continue;
-          // this colour's coverage, added up and capped at full …
-          gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.clear(gl.COLOR_BUFFER_BIT); gl.blendFunc(gl.ONE, gl.ONE);
-          gl.useProgram(pDot); gl.uniform2f(U.s, W, H); gl.bindVertexArray(vaoDot);
-          for (const [name, size, off] of [['aC', 2, 0], ['aH', 2, 2], ['aR', 1, 4]]) gl.vertexAttribPointer(gl.getAttribLocation(pDot, name), size, gl.FLOAT, false, 20, (from * 5 + off) * 4);
-          gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, to - from);
-          // … laid over what is there in its colour
-          gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-          gl.useProgram(pLay); gl.bindVertexArray(vaoLay); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(U.t, 0); gl.uniform3f(U.c, ...rgb(c));
-          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        }
-        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(cv, 0, 0); ctx.restore();
-        n = 0; return true;
-      } catch (e) { console.warn('GPU dots off:', e); broken = true; n = 0; return false; }
-    },
-  };
-})();
 function draw(ctx, list, ox = 0, oy = 0, q = RES) {
   kfColorPrep(list); themePrep(list);
   if (gridded()) list = snapList(list);
   { list.forEach((p, i) => { p._pi = i; }); prismZoomS = S.sizeMax * lens() * prismCss(); }
   const groups = new Map(), T = ctx.getTransform(), dev = Math.hypot(T.a, T.b), prisms = [], CW = ctx.canvas.width, CH = ctx.canvas.height;
   for (const p of list) { const c = colorOf(p); let l = groups.get(c); if (!l) groups.set(c, l = []); l.push(p); }
-  const gpu = !S.stroke && !loupeIn && GLD.ok(ctx); if (gpu) GLD.begin(); // (filming: the plain dots on the graphics card; the loupe's few in 2D)
   for (const [c, l] of groups) {
-    if (gpu) {
-      GLD.group(c);
-      const f = lens(), round = roundNow() && viewQ === 1;
-      for (const p of l) {
-        const s = sizeOf(p) * (loupeIn ? LP.ps : 1), z = p.sc === undefined ? s : s * p.sc; if (z <= .05) continue;
-        const cx = lensX(p.x + (p.dx || 0), f) - ox, cy0 = lensY(p.y + (p.dy || 0), f) - oy, cy = loupeIn ? loupeCy + (cy0 - loupeCy) * LP.ls : cy0;
-        const X = T.a * cx + T.e, Y = T.d * cy + T.f, m = z * dev; if (X < -m || Y < -m || X > CW + m || Y > CH + m) continue;
-        const css = z * dev / ((devicePixelRatio || 1) * viewQ);
-        if (loupeIn) { prisms.push([c, cx, cy, z, 1, p, 0]); continue; }
-        { const g = prismGrow(p, css); if (g >= 0) { prisms.push([c, cx, cy, z, 1, p, g]); continue; } }
-        if (round) GLD.push(X, Y, z / 2 * T.a, z / 2 * T.d, true);
-        else { const x0 = Math.round((cx - z / 2) * q) / q, y0 = Math.round((cy - z / 2) * q) / q; GLD.push(T.a * (x0 + z / 2) + T.e, T.d * (y0 + z / 2) + T.f, z / 2 * T.a, z / 2 * T.d, false); }
-      }
-      continue;
-    }
     ctx.fillStyle = c; ctx.beginPath();
-    // Contorno: each pixel's outline, inside the pixel; one too small for its line stays filled
-    const line = S.stroke, solid = line ? new Path2D() : null, f = lens();
-    if (line) { ctx.strokeStyle = c; ctx.lineWidth = S.strokeW; ctx.lineJoin = 'miter'; }
+    const f = lens();
     for (const p of l) {
       // Reveal: a pixel growing in is drawn at its share of the size (p.sc), from its middle
       // (inside the Lupa, Tamaño scales each pixel on its own, around its own middle: no zoom, less room between them)
-      const s = sizeOf(p) * (loupeIn ? LP.ps : 1), z0 = p.sc === undefined ? s : s * p.sc; if (z0 <= .05) continue;
-      const hh = line ? PerceptaStroke.half(z0 / 2, S.strokeW) : 0, g = line && hh ? ctx : line ? solid : ctx, z = line && hh ? hh * 2 : z0;
+      const s = sizeOf(p) * (loupeIn ? LP.ps : 1), z = p.sc === undefined ? s : s * p.sc; if (z <= .05) continue;
       // (inside the Lupa, Espacio entre líneas moves each pixel up or down from the loupe's middle: the rows come
       // closer or spread, the pixels keep their size and their place along the row)
       const cx = lensX(p.x + (p.dx || 0), f) - ox, cy0 = lensY(p.y + (p.dy || 0), f) - oy, cy = loupeIn ? loupeCy + (cy0 - loupeCy) * LP.ls : cy0;
-      { const X = T.a * cx + T.c * cy + T.e, Y = T.b * cx + T.d * cy + T.f, m = z0 * dev; if (X < -m || Y < -m || X > CW + m || Y > CH + m) continue; } // off the canvas (zoomed in, most are)
+      { const X = T.a * cx + T.c * cy + T.e, Y = T.b * cx + T.d * cy + T.f, m = z * dev; if (X < -m || Y < -m || X > CW + m || Y > CH + m) continue; } // off the canvas (zoomed in, most are)
       // (inside the Lupa: every pixel as the chosen particle fully subdivided, its smallest unit; Plano, a plain dot)
       // (Option E: as deep as its size on screen allows, cells of about 4 px, as Halftone's loupe; past Morph desde
       // that depth comes in with the morph, so nothing jumps there)
-      const css = z0 * dev / ((devicePixelRatio || 1) * viewQ);
-      if (loupeIn) { prisms.push([c, cx, cy, z0, 1, p, 0]); continue; }
-      { const g = prismGrow(p, css); if (g >= 0) { prisms.push([c, cx, cy, z0, 1, p, g]); continue; } }
+      const css = z * dev / ((devicePixelRatio || 1) * viewQ);
+      if (loupeIn) { prisms.push([c, cx, cy, z, 1, p, 0]); continue; }
+      { const g = prismGrow(p, css); if (g >= 0) { prisms.push([c, cx, cy, z, 1, p, g]); continue; } }
       // Líneas horizontales: circles
       // (a lower Previsualización draws them square: at its size a circle and a square look the same, and cost less)
-      if (roundNow() && viewQ === 1) { g.moveTo(cx + z / 2, cy); g.arc(cx, cy, z / 2, 0, Math.PI * 2); continue; }
-      if (line && hh) g.rect(cx - z / 2, cy - z / 2, z, z);
-      else g.rect(Math.round((cx - z / 2) * q) / q, Math.round((cy - z / 2) * q) / q, z, z);
+      if (roundNow() && viewQ === 1) { ctx.moveTo(cx + z / 2, cy); ctx.arc(cx, cy, z / 2, 0, Math.PI * 2); continue; }
+      ctx.rect(Math.round((cx - z / 2) * q) / q, Math.round((cy - z / 2) * q) / q, z, z);
     }
-    if (line) { ctx.stroke(); ctx.fill(solid); } else ctx.fill();
+    ctx.fill();
   }
-  if (gpu && !GLD.flush(ctx)) { GLD.on = false; try { return draw(ctx, list, ox, oy, q); } finally { GLD.on = true; } } // (no WebGL 2: in 2D, as before)
   prismSeen = prisms.length > 0;
   if (!prismSeen) return;
   // then the particles over the dots: those part way through their change drawn for this frame at once (kept from
@@ -1702,38 +1499,6 @@ function draw(ctx, list, ox = 0, oy = 0, q = RES) {
     ctx.drawImage(PrismSprite.sprite(prismColor(c), Z * dev, g), x - Z / 2, y - Z / 2, Z, Z);
   }
   PrismSprite.frameEnd(); // (the frame's budget for new drawings ends with it)
-  ctx.restore();
-}
-// Bloom: the pixels glow. They are drawn on a layer of their own, which is shrunk by halves (each a softer copy) and
-// three of the softest are laid back, stretched, under the sharp pixels: added light on a dark background, a soft
-// haze of their colour on a light one. The same in the view and in every export.
-let bloomL = null, bloomLv = [];
-const GLOW = new Set(['#f5b921', '#fafafa', '#e3dcfd']); // amarillo, blanco, lavanda
-function drawB(ctx, list, ox = 0, oy = 0, q = RES) {
-  kfColorPrep(list); themePrep(list);
-  if (!(S.bloom > 0)) return draw(ctx, list, ox, oy, q);
-  const T = ctx.getTransform(), W = ctx.canvas.width, H = ctx.canvas.height, sc = Math.hypot(T.a, T.b);
-  const L = bloomL ||= document.createElement('canvas'); if (L.width !== W || L.height !== H) { L.width = W; L.height = H; }
-  // Solo en amarillo, blanco y lavanda: only those pixels glow (the layer holds them alone; the rest are drawn plain)
-  const only = S.bloomSel ? list.filter(p => GLOW.has(colorOf(p).toLowerCase())) : list;
-  const lx = L.getContext('2d'); lx.setTransform(1, 0, 0, 1, 0, 0); lx.clearRect(0, 0, W, H); lx.setTransform(T); draw(lx, only, ox, oy, q);
-  // the halves: level i is 2^(i+1) times smaller
-  let src = L, w = W, h = H; const lv = [];
-  for (let i = 0; i < 7 && w > 8 && h > 8; i++) {
-    w = Math.ceil(w / 2); h = Math.ceil(h / 2);
-    const c = bloomLv[i] ||= document.createElement('canvas'); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
-    const x = c.getContext('2d'); x.clearRect(0, 0, w, h); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, w, h);
-    lv.push(c); src = c;
-  }
-  // the radii follow the pixels' size on this canvas (a few, a dozen and some thirty pixels across)
-  const at = r => Math.max(0, Math.min(lv.length - 1, Math.round(Math.log2(Math.max(1, r * sc))) - 1));
-  const dark = lum(S.bg) < 128;
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-  ctx.globalCompositeOperation = dark ? 'lighter' : 'source-over';
-  for (const [r, a] of [[4, .8], [12, .65], [32, .5]]) { ctx.globalAlpha = Math.min(1, a * S.bloom * (dark ? 1.6 : 1.1)); ctx.drawImage(lv[at(r)], 0, 0, W, H); }
-  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  if (S.bloomSel) { ctx.restore(); ctx.save(); draw(ctx, list, ox, oy, q); ctx.setTransform(1, 0, 0, 1, 0, 0); } else ctx.drawImage(L, 0, 0);
-  if (dark) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, .45 * S.bloom); ctx.drawImage(lv[at(3)], 0, 0, W, H); }
   ctx.restore();
 }
 function bounds(list) {
@@ -1750,7 +1515,6 @@ const cv = $('#cv'), frame = $('#frame'), stage = $('#stage');
 let raf = 0, fastNext = false;
 const pct = v => Math.round(v * 100) + '%', deg = v => Math.round(v) + '°';
 const SLIDERS = {
-  strokeW: { label: 'Outline width', min: .1, max: 3, step: .05, fmt: v => v.toFixed(2) + ' px' },
   yaw: { label: 'Turn', min: -180, max: 180, step: 1, fmt: deg },
   pitch: { label: 'Tilt', min: -89, max: 89, step: 1, fmt: deg },
   zoom: { label: 'Scale', min: .4, max: 12, step: .01, fmt: v => '×' + v.toFixed(2) },
@@ -1774,7 +1538,6 @@ const SLIDERS = {
   mFrom: { label: 'Morph from', min: 1, max: 600, step: 1, fmt: v => '×' + Math.round(v) },
   mTo: { label: 'Morph to', min: 2, max: 800, step: 1, fmt: v => '×' + Math.round(v) },
   pSpread: { label: 'Staggered', min: 0, max: 1, step: .01, fmt: pct },
-  bloom: { label: 'Bloom', min: 0, max: 1, step: .01, fmt: pct, emph: true },
   rlDepth: { label: 'Depth', min: 0, max: 2, step: .05, fmt: v => v.toFixed(2), emph: true },
   rlCut: { label: 'Cut jumps', min: 0, max: 1, step: .01, fmt: pct },
   bArrayN: { label: 'Repeats', min: 1, max: 4, step: 1, fmt: v => String(v), emph: true },
@@ -1882,12 +1645,11 @@ let artKey = '';
 // Giro, Inclinación and Turntable are not offered.
 const rotLocked = () => preset === 'relief' && !modelName.includes('.') && !S.imgRot;
 // Removed from the interface on request; kept in the code with these fixed values, so a preset or saved animation
-// that still carries them opens as the tool is now (no hidden animation, blur, turbulence or bloom left switched on).
+// that still carries them opens as the tool is now (no hidden animation left switched on).
 // ANIM_HIDDEN: the Hover / Reveal / Interactive / Turntable bar is hidden and Stable is always on.
 const ANIM_HIDDEN = true;
 function lockRemoved() {
   if (ANIM_HIDDEN) { if (S.anim !== 'stable') S.anim = 'stable'; S.turn = false; }
-  S.bloom = 0; S.bloomSel = false;
   if (S.colorSrc === 'orig') S.colorSrc = 'pal';
   if (!PERCEPTA_MONO_PALETTES[S.monoPalette]) S.monoPalette = 0; // (the Complementary ones were deleted)
 }
@@ -1921,7 +1683,7 @@ function sync(fast) {
   document.querySelectorAll('.seg[data-key]').forEach(seg => seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === S[seg.dataset.key])));
   document.querySelectorAll('[data-check]').forEach(inp => inp.checked = S[inp.dataset.check]);
   document.querySelectorAll('[data-ink]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ink.toLowerCase() === S.ink.toLowerCase()));
-  $('#inks').hidden = S.colorSrc !== 'ink'; $('#how-row').hidden = S.colorSrc === 'ink'; $('#colorHow').value = S.colorHow; $('#onlypal-row').hidden = S.colorSrc !== 'pal'; $('#palsets').hidden = S.colorSrc === 'orig'; $('#sl-strokeW').hidden = !S.stroke; markPalette(); $('#monosets').hidden = S.colorSrc !== 'mono'; markMono(); $('#grad-rows').hidden = S.colorSrc !== 'grad';
+  $('#inks').hidden = S.colorSrc !== 'ink'; $('#how-row').hidden = S.colorSrc === 'ink'; $('#colorHow').value = S.colorHow; $('#onlypal-row').hidden = S.colorSrc !== 'pal'; $('#palsets').hidden = S.colorSrc === 'orig'; markPalette(); $('#monosets').hidden = S.colorSrc !== 'mono'; markMono(); $('#grad-rows').hidden = S.colorSrc !== 'grad';
   const gridOnly = S.snap && !S.blend && !S.lines;
   $('#sl-count').hidden = gridOnly; $('#sl-size').hidden = false; if (typeof syncModeBar === 'function') syncModeBar();
   $('#sl-lineGap').hidden = $('#sl-lineFollow').hidden = $('#sl-lineDot').hidden = $('#lineAM-row').hidden = !S.lines;
@@ -1946,7 +1708,7 @@ function sync(fast) {
   if (!model) { $('#stats').textContent = 'Loading the model…'; return; }
   if (!kfColorMid) updateBg(S.bgFlip); syncTheme(); // (a background part way through a Color change is no menu option) window.syncTools?.();
   const seedEl = $('#seed'); if (seedEl.value !== String(S.seed)) seedEl.value = S.seed;
-  if (S.aspect + S.orient !== artKey) { artKey = S.aspect + S.orient; setArtboard(); S.panX = S.panY = 0; if (typeof crop !== 'undefined') { crop = null; cropStack = []; cropUI(); } }
+  if (S.aspect + S.orient !== artKey) { artKey = S.aspect + S.orient; setArtboard(); S.panX = S.panY = 0; }
   // (the pan, once settled: while it is dragged the pixels are only shifted, and drawn anew where it is let go, so
   // what was outside the frame comes in)
   if (!(turn && turn.move)) panSet = [S.panX, S.panY];
@@ -2048,7 +1810,7 @@ function render() {
   const list = shown || zoomFrom() || dissolving() || pts;
   if (!list) return;
   prismBusy = false;
-  drawB(ctx, list); viewQ = 1; drawnZ = zS(); // (going closer past the bitmap: this crisp drawing is the next one, taken at the next notch, once the canvas has drawn it)
+  draw(ctx, list); viewQ = 1; drawnZ = zS(); // (going closer past the bitmap: this crisp drawing is the next one, taken at the next notch, once the canvas has drawn it)
   loupeSrc = { list, v, z, w }; loupePaint(); // (the Lupa over it, drawn again with it)
   // moving bubbles: the picture is drawn again every frame while prisms show
   if (PrismSprite.pending && !filming) prismBusy = true; // (some drawings left for the next frame)
@@ -2057,59 +1819,13 @@ function render() {
 }
 new ResizeObserver(() => pts && schedule()).observe(stage);
 
-// ---------- Recorte ----------
-// As in Pixel Waves: with Recortar (C) on, drag a box over the picture (it keeps the frame's proportions) or click to
-// get twice as close there; the view then shows that part filling the frame, the arrows move it, Vista anterior
-// goes back a step and Quitar recorte shows it all. Exports are what the recorte shows, at the whole frame's size.
-// Nothing is re-sampled: the same pixels, closer.
-let crop = null, cropStack = [], cropMode = false, cropDrag = null;
-const viewBox = () => crop || { x: 0, y: 0, w: AW, h: AH };
-const boardOf = e => { const r = frame.getBoundingClientRect(), v = viewBox(); return [v.x + (e.clientX - r.left) / r.width * v.w, v.y + (e.clientY - r.top) / r.height * v.h]; };
-const fitCrop = c => { const w = clamp(c.w, AW / 64, AW), h = w * AH / AW; return { w, h, x: clamp(c.x, 0, AW - w), y: clamp(c.y, 0, AH - h) }; };
-function setCrop(c, push = true) { if (push) cropStack.push(crop); crop = c && c.w < AW - .5 ? fitCrop(c) : null; cropUI(); schedule(); }
-function cropUI() {
-  $('#crop-tool').setAttribute('aria-pressed', cropMode); frame.classList.toggle('cropping', cropMode);
-  $('#crop-label').hidden = $('#crop-clear').hidden = !crop; $('#crop-back').hidden = !cropStack.length || !crop;
-  if (crop) $('#crop-label').textContent = `Crop ×${(AW / crop.w).toFixed(1)}`;
-}
-function cropBox(a, b) {
-  const w0 = Math.abs(b[0] - a[0]), h0 = Math.abs(b[1] - a[1]);
-  if (Math.max(w0, h0) < AW / 200) return null;
-  const w = Math.max(w0, h0 * AW / AH), h = w * AH / AW;
-  return fitCrop({ x: b[0] >= a[0] ? a[0] : a[0] - w, y: b[1] >= a[1] ? a[1] : a[1] - h, w, h });
-}
-function showCropBox(c) {
-  let el = document.querySelector('.crop-box');
-  if (!c) { el?.remove(); return; }
-  if (!el) { el = document.createElement('div'); el.className = 'crop-box'; stage.append(el); }
-  const r = frame.getBoundingClientRect(), st = stage.getBoundingClientRect(), v = viewBox(), kx = r.width / v.w, ky = r.height / v.h;
-  Object.assign(el.style, { left: r.left - st.left + (c.x - v.x) * kx + 'px', top: r.top - st.top + (c.y - v.y) * ky + 'px', width: c.w * kx + 'px', height: c.h * ky + 'px' });
-}
-function cropDown(e) {
-  frame.setPointerCapture(e.pointerId); cropDrag = { a: boardOf(e) };
-  const mv = ev => showCropBox(cropBox(cropDrag.a, boardOf(ev)));
-  const up = ev => {
-    frame.removeEventListener('pointermove', mv); frame.removeEventListener('pointerup', up);
-    const a = cropDrag.a, c = cropBox(a, boardOf(ev)), v = viewBox(); cropDrag = null; showCropBox(null);
-    setCrop(c || { x: a[0] - v.w / 4, y: a[1] - v.h / 4, w: v.w / 2, h: v.h / 2 });
-  };
-  frame.addEventListener('pointermove', mv); frame.addEventListener('pointerup', up);
-}
-$('#crop-tool').addEventListener('click', () => { cropMode = !cropMode; cropUI(); });
-$('#crop-back').addEventListener('click', () => { crop = cropStack.pop() ?? null; cropUI(); schedule(); });
-$('#crop-clear').addEventListener('click', () => { if (crop) setCrop(null); });
-addEventListener('keydown', e => {
-  if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest('input, textarea, select')) return;
-  if (e.key === 'Escape' && cropMode) { cropMode = false; cropUI(); return; }
-  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-  if (!crop || !d) return;
-  e.preventDefault(); const k = e.shiftKey ? .5 : .1;
-  crop = fitCrop({ ...crop, x: crop.x + d[0] * crop.w * k, y: crop.y + d[1] * crop.h * k }); cropUI(); schedule();
-});
+// The frame in picture units (the whole artboard), and a pointer's place on it
+const viewBox = () => ({ x: 0, y: 0, w: AW, h: AH });
+const boardOf = e => { const r = frame.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * AW, (e.clientY - r.top) / r.height * AH]; };
 // Drag turns the model; the final frame renders in full when the drag ends. Shift + drag moves it in the frame instead
 // (the same pixels, shifted); a double click puts it back in the middle.
 let turn = null;
-frame.addEventListener('pointerdown', e => { if (cropMode) return cropDown(e); frame.setPointerCapture(e.pointerId);
+frame.addEventListener('pointerdown', e => { frame.setPointerCapture(e.pointerId);
   if (S.anim === 'paint' && !e.shiftKey) { const B = brushState(); B.down = true; B.ptr = boardOf(e); B.last = performance.now(); brushLoop(); return; }
   const mv = e.shiftKey || rotLocked(); // an image that doesn't turn: dragging moves it
   turn = { x: e.clientX, y: e.clientY, yaw: S.yaw, pitch: S.pitch, px: S.panX, py: S.panY, move: mv }; frame.classList.toggle('moving', mv); });
@@ -2514,16 +2230,12 @@ async function stripPNG(W, H, paint) {
   const ihdr = new Uint8Array(13), v = new DataView(ihdr.buffer); v.setUint32(0, W); v.setUint32(4, H); ihdr.set([8, 6, 0, 0, 0], 8);
   return new Blob([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), ...chunk('IHDR', ihdr), ...chunk('IDAT', z), ...chunk('IEND', new Uint8Array(0))], { type: 'image/png' });
 }
-// With a recorte, exports are the recorte at the size of the whole frame (cropped to the pixels inside it).
 const exportList = () => S.anim === 'paint' ? (shown || []) : pts;
 function exportBox() {
-  const b = loupeBox(bounds(exportList())); if (!b) return null;
-  if (!crop) return { b, z: 1 };
-  const c = { x0: Math.max(b.x0, Math.floor(crop.x)), y0: Math.max(b.y0, Math.floor(crop.y)), x1: Math.min(b.x1, Math.ceil(crop.x + crop.w)), y1: Math.min(b.y1, Math.ceil(crop.y + crop.h)) };
-  return c.x1 > c.x0 && c.y1 > c.y0 ? { b: c, z: AW / crop.w } : null;
+  const b = loupeBox(bounds(exportList())); return b ? { b, z: 1 } : null;
 }
 $('#png').addEventListener('click', async () => {
-  const eb = exportBox(); if (!eb) return toast('No pixels in the crop.');
+  const eb = exportBox(); if (!eb) return toast('No pixels to export.');
   const b = eb.b, k = expRes() * eb.z, W = (b.x1 - b.x0) * k, H = (b.y1 - b.y0) * k, suffix = S.expScale === '1' ? '' : `@${S.expScale}x`;
   const withBg = false, paint = (ctx, y) => { ctx.setTransform(k, 0, 0, k, 0, -y); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, b.x1 - b.x0, b.y1 - b.y0); ctx.clip(); if (S.bgExport || withBg) { ctx.fillStyle = S.bg; ctx.fillRect(0, 0, b.x1 - b.x0, b.y1 - b.y0); } drawX(ctx, exportList(), b.x0, b.y0, k); ctx.restore(); };
   toast(`Generating PNG ${W} × ${H}…`);
@@ -2537,7 +2249,7 @@ $('#png').addEventListener('click', async () => {
 });
 // PNG: the pixels alone (transparent around); JPG: on the background
 $('#jpg').addEventListener('click', async () => {
-  const eb = exportBox(); if (!eb) return toast('No pixels in the crop.');
+  const eb = exportBox(); if (!eb) return toast('No pixels to export.');
   const b = eb.b, k = expRes() * eb.z, W = Math.round((b.x1 - b.x0) * k), H = Math.round((b.y1 - b.y0) * k), suffix = S.expScale === '1' ? '' : `@${S.expScale}x`;
   if (W * H > 2.6e8) return toast('Too large for a JPG: try ×1 or ×2.');
   const c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -2547,19 +2259,18 @@ $('#jpg').addEventListener('click', async () => {
   blob ? download(`pixel-${S.seed}${suffix}.jpg`, blob) : toast('Could not generate the JPG.');
 });
 $('#svg').addEventListener('click', () => {
-  const eb = exportBox(); if (!eb) return toast('No pixels in the crop.');
+  const eb = exportBox(); if (!eb) return toast('No pixels to export.');
   const b = eb.b, k = expRes() * eb.z, w = (b.x1 - b.x0) * k, h = (b.y1 - b.y0) * k, n = v => Math.round(v * k * 100) / 100, z = S.snap ? S.size : S.size, s = z * k, out = [];
   out.push(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">`);
   if (S.bgExport) out.push(`<rect width="${w}" height="${h}" fill="${S.bg}"/>`);
   const groups = new Map();
   const round = roundNow();
-  // Contorno: outlines grouped apart (key 'line|colour') from the pixels too small for their line
   for (const p of gridded() ? snapList(exportList()) : exportList()) {
     const z = sizeOf(p), z0 = p.sc === undefined ? z : z * p.sc; if (z0 <= .05) continue;
-    const hh = S.stroke ? PerceptaStroke.half(z0 / 2, S.strokeW) : 0, zz = hh ? hh * 2 : z0, ss = n(zz), c = (hh ? 'line|' : '') + colorOf(p), X0 = lensX(p.x + (p.dx || 0), lens()) - b.x0, Y0 = lensY(p.y + (p.dy || 0), lens()) - b.y0;
+    const zz = z0, ss = n(zz), c = colorOf(p), X0 = lensX(p.x + (p.dx || 0), lens()) - b.x0, Y0 = lensY(p.y + (p.dy || 0), lens()) - b.y0;
     groups.set(c, (groups.get(c) || '') + (round ? `M${n(X0 - zz / 2)} ${n(Y0)}a${n(zz / 2)} ${n(zz / 2)} 0 1 0 ${ss} 0a${n(zz / 2)} ${n(zz / 2)} 0 1 0 ${-ss} 0Z` : `M${n(X0 - zz / 2)} ${n(Y0 - zz / 2)}h${ss}v${ss}h${-ss}z`));
   }
-  for (const [c, d] of groups) out.push(c.startsWith('line|') ? `<path ${PerceptaStroke.attrs(c.slice(5), S.strokeW * k)} d="${d}"/>` : `<path fill="${c}" d="${d}"/>`);
+  for (const [c, d] of groups) out.push(`<path fill="${c}" d="${d}"/>`);
   out.push('</svg>');
   download(`pixel-${S.seed}${S.expScale === '1' ? '' : `@${S.expScale}x`}.svg`, new Blob([out.join('')], { type: 'image/svg+xml' }));
 });
@@ -2616,7 +2327,6 @@ $('#video').addEventListener('click', async () => {
     if (isMotion()) return motionFrame(i / N);
     return source ? build(false) : turnFrame(i / N, false);
   };
-  const parAll = []; // (the workers of this export, closed at its end)
   filming = true; btn.disabled = true; cancelAnimationFrame(player);
   try {
     source?.suspend();
@@ -2638,43 +2348,20 @@ $('#video').addEventListener('click', async () => {
       const b = bounds(pts); if (b) ({ x0, y0, x1, y1 } = b);
       if (S.anim === 'hover') sim = hoverSim();
     }
-    const b0 = crop ? { x0: crop.x, y0: crop.y, x1: crop.x + crop.w, y1: crop.y + crop.h } : { x0: 0, y0: 0, x1: AW, y1: AH };
+    const b0 = { x0: 0, y0: 0, x1: AW, y1: AH };
     const b = loupeBox({ x0: Math.max(b0.x0, x0 - pad), y0: Math.max(b0.y0, y0 - pad), x1: Math.min(b0.x1, x1 + pad), y1: Math.min(b0.y1, y1 + pad) });
     // 2K: the crop drawn as large as fits 2560 × 1440 (or 1440 × 2560 when it stands up), every pixel redrawn at
     // that size so it stays sharp; even dimensions (H.264).
     const bw = b.x1 - b.x0, bh = b.y1 - b.y0, [RL, RS] = gif ? [640, 640] : viaKf ? ({ '2k': [2560, 1440], hd: [1920, 1080] }[$('#kf-res').value] || [2560, 1440]) : [2560, 1440], sc = Math.min(RL / Math.max(bw, bh), RS / Math.min(bw, bh)), W = Math.round((b.x1 - b.x0) * sc / 2) * 2, H = Math.round((b.y1 - b.y0) * sc / 2) * 2;
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const ctx = c.getContext('2d');
-    // the frames with a capture of their own, worked out on the other cores (see PAR); the first one is checked
-    // The graphics-card dots and the workers made exports slower on the person's machine (17/12), so the export runs
-    // as it did before them; the code stays behind FAST_EXPORT to measure it there before turning it back on.
-    let par = FAST_EXPORT && kfFilm && !gif ? PAR.plan(N, fps, T) : null, parChecked = false; if (par) parAll.push(par);
-    const parFrame = async i => {
-      const t = Math.min(T, i / fps); kfApply(kfView(t)); kfColorPut(t);
-      try {
-        const L = await par.take(i);
-        if (!parChecked) { parChecked = true; stb = null; const M = kfFrame(t, false); if (JSON.stringify(M) !== JSON.stringify(L)) throw new Error('differs'); }
-        return L;
-      } catch (e) { console.warn('Export on one core:', e); par.close(); par = null; stb = null; return kfFrame(t, false); }
-    };
     const paint = async i => {
       if (source) { await source.seek(kfFilm ? Math.min(i / fps, source.duration) : (i / fps) % source.duration); pts = build(false); shown = null; }
-      // (after a worker's frame, this page's capture is not the one before: the next frame here makes its own)
-      if (par && i > 0 && par.jobs[i - 1]) stb = null;
-      const list = par && par.jobs[i] ? await parFrame(i) : frameAt(i);
+      const list = frameAt(i);
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = S.bg; ctx.fillRect(0, 0, W, H);
       ctx.setTransform(sc, 0, 0, sc, 0, 0); drawX(ctx, list, b.x0, b.y0);
       return list;
     };
-    // The dots on the graphics card (GLD) or in 2D, whichever draws this video's first frame faster here: a computer
-    // whose graphics card is slow, or missing, keeps the 2D canvas (the two look the same).
-    const pickGpu = list => {
-      const time = on => { GLD.on = on; const t0 = performance.now(); ctx.setTransform(sc, 0, 0, sc, 0, 0); drawX(ctx, list, b.x0, b.y0); ctx.getImageData(0, 0, 1, 1); return performance.now() - t0; };
-      try { time(true); const g = Math.min(time(true), time(true)), c = Math.min(time(false), time(false)); GLD.on = g < c * .8; return [g, c]; } catch (e) { GLD.on = false; return null; }
-    };
-    // (a pause for the page now and then, not after every frame: a pause cost a few milliseconds each)
-    let lastYield = performance.now();
-    const breathe = async () => { if (performance.now() - lastYield < 120) return; await new Promise(r => setTimeout(r, 0)); lastYield = performance.now(); };
     const name = kfFilm ? 'keyframes' : source ? source.kind.toLowerCase() : [{ boil: 'by-hand', float: 'float', hover: 'hover', paint: 'interactive', reveal: 'reveal-' + S.revDir, enter: 'entrance-' + S.entDir + (S.entInf ? '-infinite' : '') }[S.anim], S.turn && 'turntable'].filter(Boolean).join('-');
     if (gif) {
       const encoder = PixelGif.encoder(W, H, [S.bg, ...S.palette]);
@@ -2691,7 +2378,7 @@ $('#video').addEventListener('click', async () => {
       // Lossless: every frame a PNG, numbered, in a .zip (stored: PNGs don't shrink further).
       const files = [];
       for (let i = 0; i < N; i++) {
-        const list = await paint(i); if (i === 0 && FAST_EXPORT && pickGpu(list)) await paint(0);
+        await paint(i);
         const blob = await new Promise(res => c.toBlob(res, 'image/png'));
         files.push([`${name}-${String(i + 1).padStart(4, '0')}.png`, new Uint8Array(await blob.arrayBuffer())]);
         btn.textContent = `Rendering ${i + 1} / ${N}`;
@@ -2720,8 +2407,7 @@ $('#video').addEventListener('click', async () => {
     const t0 = performance.now();
     for (let i = 0; i < N; i++) {
       if (failed) throw failed;
-      const list = await paint(i);
-      if (i === 0 && FAST_EXPORT) { const k = pickGpu(list); if (k) { await paint(0); console.info(`Export dots: ${GLD.on ? 'graphics card' : '2D'} (${k[0].toFixed(0)} / ${k[1].toFixed(0)} ms), ${par ? par.cores + ' workers' : 'one core'}`); } }
+      await paint(i);
       const f = new VideoFrame(c, { timestamp: Math.round(i * 1e6 / fps), duration: Math.round(1e6 / fps) });
       enc.encode(f, { keyFrame: i % fps === 0 }); f.close();
       btn.textContent = `Rendering ${i + 1} / ${N}`;
@@ -2729,7 +2415,7 @@ $('#video').addEventListener('click', async () => {
       while (enc.encodeQueueSize > 4) await new Promise(r => setTimeout(r, 5));
       await new Promise(r => setTimeout(r, 0));
     }
-    window.__lastExport = { ms: performance.now() - t0, N, gpu: GLD.on, workers: par ? par.cores : 0 };
+    window.__lastExport = { ms: performance.now() - t0, N };
     await enc.flush(); enc.close();
     if (failed) throw failed;
     muxer.finalize();
@@ -2743,7 +2429,6 @@ $('#video').addEventListener('click', async () => {
     }
     for (const p of pts) p.dx = p.dy = p.vx = p.vy = 0;
     if (kfFilm) [S.yaw, S.pitch, S.panX, S.panY, S.zoom, S.rlDepth, S.sizeMin, S.sizeMax, S.dof, S.dofA, S.dofB, S.lightAz, S.lightEl, S.ambient, S.shadow] = view0;
-    GLD.on = false; parAll.forEach(x => x.close());
     filming = false; kfFilm = false; kfAnim = false; btn.disabled = false; btn.textContent = label; key = ''; shown = null; sync();
   }
 });
