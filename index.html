@@ -56,10 +56,6 @@ window.PixelShell = (() => {
   };
   return {
     attach(model, image) { frames.model = model; frames.image = image; show(model); }, // it opens on Imagen (a default picture, until another is given)
-    // the other half takes the shared settings and the query (its preset), redraws, and shows
-    go(o, path, q) { const f = half(path); f.contentWindow.PerceptaShared?.receive(o, q); show(f); },
-    // a file or a render handed over: the half it is for takes it and shows
-    deliver(path, key, o) { const f = half(path); if (o) f.contentWindow.PerceptaShared?.receive(o, ''); show(f); return f.contentWindow.PerceptaHandoff?.deliver(key); },
     hasImage: () => { try { return !!frames.image.contentWindow.PixelImage?.hasImage(); } catch { return false; } },
     // Imagen (model half): the image half's picture and depth; a picture given there, kept by the image half
     imageRelief: o => frames.image.contentWindow.PixelImage?.relief(o),
