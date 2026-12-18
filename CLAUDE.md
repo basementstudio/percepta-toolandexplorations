@@ -144,8 +144,12 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   **Slides vivas** (18/12): Palette 3.1 Primary colors, 3.2 Color shades y Neutral tones son HTML, no imágenes (cuarto
   valor en `CHAPTERS`: `primary`, `shades`, `neutrals`; datos en `PRIMARY`, `SHADES`, `NEUTRALS`), dibujadas a 1920 × 1080
   y escaladas a la columna (`--k`). El toggle **Hex · RGB · CMYK · Pantone** es uno solo para toda la paleta (se recuerda):
-  la píldora viaja estirada entre los dos botones y se asienta con un rebote; cada valor rueda letra por letra (el viejo
-  sube y se desenfoca, el nuevo entra desde abajo) en una ola entre las celdas. Cada color tiene su botón de copiar (en
+  la píldora viaja estirada entre los dos botones y se asienta con un rebote; cada valor cambia **de una pieza** (18/12: letra por
+  letra parecía que se recalculaba): el viejo sube y se desenfoca, el nuevo entra desde abajo, superpuestos, y el ancho
+  pasa suave al nuevo; en una ola entre las celdas. **Los códigos (formato, valor, copiar) aparecen al pasar el mouse**
+  por cada color (o con foco; en pantallas táctiles, siempre). **Tipografía del brandbook**: ABC Areal (Medium para
+  destacados), ABC Areal Mono para cifras y **ABC Arizona Mix** (Trial, Light; `fonts/ABCArizonaMixTrial-Light.otf`) para los
+  títulos: los capítulos, la marca del índice y el Changelog. Cada color tiene su botón de copiar (en
   el formato elegido; el ícono pasa a un tilde). Los nombres de la izquierda llevan a la slide hermana. En Figma las filas
   de Primary dicen #7783A6 (un placeholder): van los colores de marca. CMYK es la conversión directa del hex; Pantone no
   tiene referencias todavía (muestra —). La slide vieja de índice (6309:1215) quedó afuera: la reemplaza Introduction / 02. Solo depende de `../fonts/`. También

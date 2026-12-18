@@ -10,9 +10,16 @@
    under the other. It depends on nothing in the repo but the fonts (../fonts) and its own slides/ folder. */
 @font-face { font-family: "ABC Areal"; src: url("../fonts/ABCAreal-Regular.ttf") format("truetype"); font-weight: 100 450; font-display: swap; }
 @font-face { font-family: "ABC Areal"; src: url("../fonts/ABCAreal-Medium.ttf") format("truetype"); font-weight: 451 900; font-display: swap; }
-@font-face { font-family: "ABC Areal Mono"; src: url("../fonts/ABCArealMono-Regular.ttf") format("truetype"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "ABC Areal"; src: url("../fonts/ABCAreal-RegularItalic.ttf") format("truetype"); font-weight: 100 450; font-style: italic; font-display: swap; }
+@font-face { font-family: "ABC Areal"; src: url("../fonts/ABCAreal-MediumItalic.ttf") format("truetype"); font-weight: 451 900; font-style: italic; font-display: swap; }
+@font-face { font-family: "ABC Areal Mono"; src: url("../fonts/ABCArealMono-Regular.ttf") format("truetype"); font-weight: 100 450; font-display: swap; }
+@font-face { font-family: "ABC Areal Mono"; src: url("../fonts/ABCArealMono-Medium.ttf") format("truetype"); font-weight: 451 900; font-display: swap; }
+@font-face { font-family: "ABC Areal Mono"; src: url("../fonts/ABCArealMono-RegularItalic.ttf") format("truetype"); font-weight: 100 450; font-style: italic; font-display: swap; }
+@font-face { font-family: "ABC Areal Mono"; src: url("../fonts/ABCArealMono-MediumItalic.ttf") format("truetype"); font-weight: 451 900; font-style: italic; font-display: swap; }
+/* the serif, for titles: only its Light cut exists, so every weight maps to it (no faked bold) */
+@font-face { font-family: "ABC Arizona Mix"; src: url("../fonts/ABCArizonaMixTrial-Light.otf") format("opentype"); font-weight: 100 900; font-display: swap; }
 :root {
-  --font: "ABC Areal", system-ui, sans-serif; --mono: "ABC Areal Mono", ui-monospace, monospace;
+  --font: "ABC Areal", system-ui, sans-serif; --mono: "ABC Areal Mono", ui-monospace, monospace; --serif: "ABC Arizona Mix", Georgia, serif;
   --page: #f4f4f4; --surface: #fafafa; --fill: #efefef; --line: #dcdcdc; --text: #111111; --text-2: #5c5c5c; --text-3: #8c8c8c;
   --side: 264px;
 }
@@ -26,8 +33,8 @@ button { font: inherit; color: inherit; }
 /* the index: chapters fold open to their slides; the whole index folds away to a rail */
 .side { position: fixed; inset: 0 auto 0 0; width: var(--side); display: flex; flex-direction: column; background: var(--surface); border-right: 1px solid var(--line); transition: transform .35s cubic-bezier(.3,.7,.2,1), background .3s, border-color .3s; z-index: 2; }
 .side header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 20px 16px 16px 20px; }
-.side .brand { font-weight: 500; font-size: 15px; }
-.side .brand small { display: block; font: 400 11px var(--mono); color: var(--text-3); }
+.side .brand { font: 400 22px/1.05 var(--serif); letter-spacing: -.01em; }
+.side .brand small { display: block; margin-top: 4px; font: 400 11px var(--mono); color: var(--text-3); letter-spacing: 0; }
 .icon { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; cursor: pointer; color: var(--text-2); }
 .icon:hover { background: var(--fill); color: var(--text); }
 .icon svg { width: 16px; height: 16px; }
@@ -57,14 +64,15 @@ main { margin-left: var(--side); padding: 32px 48px 120px; transition: margin .3
 body.folded main { margin-left: 0; padding-left: 72px; }
 .deck { max-width: 1480px; margin: 0 auto; display: grid; gap: 40px; }
 .part { display: grid; gap: 28px; scroll-margin-top: 24px; }
-.part h2 { margin: 24px 0 -8px; font: 400 11px var(--mono); color: var(--text-3); display: flex; gap: 10px; letter-spacing: .02em; }
+.part h2 { margin: 40px 0 -4px; font: 400 44px/1 var(--serif); letter-spacing: -.015em; color: var(--text); display: flex; align-items: baseline; gap: 16px; }
+.part h2 span { font: 400 11px var(--mono); color: var(--text-3); letter-spacing: .02em; }
 .slide { margin: 0; scroll-margin-top: 24px; }
 .slide .img { aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--fill); box-shadow: 0 0 0 1px var(--line); }
 .slide img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .slide figcaption { display: flex; gap: 10px; padding: 10px 2px 0; font-size: 12px; color: var(--text-3); }
 .slide figcaption b { font: 400 11px var(--mono); font-weight: 400; }
 .log { max-width: 1480px; margin: 72px auto 0; border-top: 1px solid var(--line); padding-top: 20px; }
-.log h2 { font: 400 11px var(--mono); color: var(--text-3); margin: 0 0 10px; }
+.log h2 { font: 400 28px/1.1 var(--serif); letter-spacing: -.01em; margin: 0 0 14px; }
 .log li { list-style: none; display: grid; grid-template-columns: 100px 1fr; gap: 12px; padding: 6px 0; color: var(--text-2); font-size: 13px; }
 .log ul { margin: 0; padding: 0; }
 .log time { font: 400 11px var(--mono); color: var(--text-3); padding-top: 2px; }
@@ -87,14 +95,23 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 .stage .lc h3 + a, .stage .lc a + h3 { margin-top: 0; }
 .stage .lc .gap { height: 2px; }
 .cp { flex: none; width: 16px; height: 16px; border: 0; padding: 0; background: none; color: inherit; cursor: pointer; position: relative; opacity: .9; transition: transform .2s, opacity .2s; }
-.cp:hover { transform: scale(1.15); opacity: 1; }
+.cp:hover { opacity: 1; }
 .cp svg { position: absolute; inset: 0; width: 16px; height: 16px; transition: transform .35s cubic-bezier(.3,1.6,.5,1), opacity .2s; }
 .cp .ok { transform: scale(.2) rotate(-40deg); opacity: 0; }
 .cp.done .ok { transform: none; opacity: 1; }
 .cp.done .cpy { transform: scale(.2) rotate(40deg); opacity: 0; }
-/* a value that rolls to its new format: one span per character */
-.roll { display: inline-flex; white-space: pre; position: relative; }
-.roll > span { display: inline-block; }
+/* a value that changes format: the old text and the new one crossfade in place while the box eases to its new width */
+.roll { display: inline-block; white-space: pre; position: relative; vertical-align: middle; }
+.roll > span { display: inline-block; will-change: transform, opacity, filter; }
+.roll > .o { position: absolute; left: 0; top: 0; }
+/* the codes show on hover (or keyboard focus): label, value and copy button come up one after the other */
+.pri .row .fmt, .pri .row .val, .pri .row .cp, .cell .val, .cell .cp { opacity: 0; transform: translateY(6px); filter: blur(3px); transition: opacity .35s cubic-bezier(.2,.8,.2,1), transform .45s cubic-bezier(.2,.8,.2,1), filter .35s; }
+.pri .row .val, .cell .cp { transition-delay: .04s; }
+.pri .row .cp { transition-delay: .08s; }
+.pri .row:hover :is(.fmt, .val, .cp), .pri .row:focus-within :is(.fmt, .val, .cp), .cell:hover :is(.val, .cp), .cell:focus-within :is(.val, .cp) { opacity: 1; transform: none; filter: none; }
+.pri .row:not(:hover):not(:focus-within) *, .cell:not(:hover):not(:focus-within) * { transition-delay: 0s; }
+.pri .row .cp:hover, .cell .cp:hover { transform: scale(1.15); }
+@media (hover: none) { .pri .row :is(.fmt, .val, .cp), .cell :is(.val, .cp) { opacity: 1; transform: none; filter: none; } }
 /* primary colors */
 .pri { position: absolute; left: 662px; top: 180px; width: 1226px; }
 .pri .row { height: 125.33px; display: flex; align-items: center; padding: 0 20px 0 16px; gap: 10px; position: relative; overflow: hidden; }
@@ -148,6 +165,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   <section class="log">
     <h2>Changelog</h2>
     <ul>
+      <li><time>2026-12-18</time>Type: ABC Areal for text (Medium for highlights), ABC Areal Mono for figures, ABC Arizona Mix for titles. In the palette, the codes show when you hover a color, and switching format (Hex · RGB · CMYK · Pantone) is now one smooth crossfade instead of letter by letter.</li>
       <li><time>2026-12-18</time>Updated from Figma: a new Introduction chapter (8 slides), the Logomark grid and a new order in Logotype, Palette rebuilt (primary colors, shades and neutral tones are now live, with a Hex · RGB · CMYK · Pantone toggle and a copy button on every color; particle color), and Graphic System with its 5 slides.</li>
       <li><time>2026-12-17</time>The brandbook now follows the Figma slides (Percepta – Brand (b.), section Brandbook): index, Logotype, Typography and Palette; the other chapters have their cover only.</li>
       <li><time>2026-12-17</time>First draft.</li>
@@ -279,20 +297,23 @@ body.folded main { margin-left: 0; padding-left: 72px; }
       { left: to.l + 'px', width: to.w + 'px', transform: 'scaleY(1)' },
     ], { duration: 620, easing: 'cubic-bezier(.3,.7,.2,1)' });
   };
-  // A value rolls into its new format letter by letter: the old one lifts and blurs out, the new one rises in from
-  // below, sharpening; neighbours follow a beat later, so a change sweeps across the swatches as a wave.
+  // A value changes format as one piece: the old text drifts up and blurs out while the new one rises in from just
+  // below and sharpens, overlapping, and the box eases from the old width to the new one so nothing beside it jumps.
+  // (It used to roll letter by letter: it read as the value being recalculated.) Neighbours follow a beat later.
+  const EASE = 'cubic-bezier(.22,1,.36,1)';
   const roll = (el, text, delay) => {
-    const old = el.textContent; if (old === text) return;
+    const old = el._text ?? el.textContent; el._text = text; if (old === text) return;
     if (still.matches) { el.textContent = text; return; }
-    el.getAnimations({ subtree: true }).forEach(a => a.finish());
-    const chars = t => [...t].map(c => `<span>${c === ' ' ? '\u00a0' : c}</span>`).join('');
-    el.innerHTML = `<span class="o" style="position:absolute;left:0;top:0;display:inline-flex">${chars(old)}</span><span class="n" style="display:inline-flex">${chars(text)}</span>`;
-    const ease = 'cubic-bezier(.2,.8,.2,1)';
-    el.querySelectorAll('.o > span').forEach((c, i) => c.animate([{ transform: 'none', opacity: 1, filter: 'blur(0)' }, { transform: 'translateY(-70%)', opacity: 0, filter: 'blur(3px)' }], { duration: 260, delay: delay + i * 14, easing: 'cubic-bezier(.5,0,.75,0)', fill: 'both' }));
-    const ns = [...el.querySelectorAll('.n > span')];
-    ns.forEach((c, i) => c.animate([{ transform: 'translateY(80%)', opacity: 0, filter: 'blur(4px)' }, { transform: 'none', opacity: 1, filter: 'blur(0)' }], { duration: 520, delay: delay + 90 + i * 16, easing: ease, fill: 'both' }));
-    const end = ns.length ? ns[ns.length - 1].getAnimations()[0] : null;
-    (end ? end.finished : Promise.resolve()).then(() => { if (el.querySelector('.n')) el.textContent = text; }).catch(() => {});
+    el.getAnimations({ subtree: true }).forEach(a => a.cancel());
+    el.style.width = ''; const w0 = el.offsetWidth;
+    el.innerHTML = ''; const o = document.createElement('span'), n = document.createElement('span');
+    o.className = 'o'; o.textContent = old; n.textContent = text; el.append(n, o);
+    const w1 = el.offsetWidth;
+    const t = { duration: 520, delay, easing: EASE, fill: 'both' };
+    o.animate([{ opacity: 1, transform: 'none', filter: 'blur(0)' }, { opacity: 0, transform: 'translateY(-40%)', filter: 'blur(2.5px)' }], { ...t, duration: 360, easing: 'cubic-bezier(.4,0,.6,1)' });
+    const end = n.animate([{ opacity: 0, transform: 'translateY(40%)', filter: 'blur(2.5px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }], { ...t, delay: delay + 70 });
+    if (w0 !== w1) el.animate([{ width: w0 + 'px' }, { width: w1 + 'px' }], { ...t, duration: 560 });
+    end.finished.then(() => { if (el._text === text) { el.getAnimations().forEach(a => a.cancel()); el.textContent = text; } }).catch(() => {});
   };
   const setFmt = (f, from) => {
     if (f === fmt) return; fmt = f; store('bb-fmt', f);
@@ -300,8 +321,8 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     document.querySelectorAll('.fmtgl').forEach(tg => pillTo(tg, true));
     lives.forEach(el => {
       const near = !from || el.contains(from) || el.getBoundingClientRect().bottom > 0 && el.getBoundingClientRect().top < innerHeight;
-      el.querySelectorAll('[data-lab]').forEach((x, i) => near ? roll(x, lab, i * 45) : x.textContent = lab);
-      el.querySelectorAll('.val').forEach((x, i) => { const v = fmtVal(x.dataset.hex, f), d = +(x.closest('[data-i]')?.dataset.i ?? i) * (x.closest('.shd') ? 28 : 34); near ? roll(x, v, d) : x.textContent = v; });
+      el.querySelectorAll('[data-lab]').forEach((x, i) => near ? roll(x, lab, i * 24) : (x._text = lab, x.textContent = lab));
+      el.querySelectorAll('.val').forEach((x, i) => { const v = fmtVal(x.dataset.hex, f), d = +(x.closest('[data-i]')?.dataset.i ?? i) * (x.closest('.shd') ? 14 : 22); near ? roll(x, v, d) : (x._text = v, x.textContent = v); });
     });
   };
   document.addEventListener('click', e => {
@@ -317,7 +338,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     const bs = [...b.parentNode.querySelectorAll('button')], n = bs[(bs.indexOf(b) + (e.key === 'ArrowRight' ? 1 : bs.length - 1)) % bs.length];
     n.focus(); setFmt(n.dataset.f, n);
   });
-  const savedFmt = store('bb-fmt'); if (savedFmt && FMTS.some(f => f[0] === savedFmt)) { fmt = 'hex'; const f = savedFmt; fmt = f; document.querySelectorAll('.val').forEach(x => x.textContent = fmtVal(x.dataset.hex, f)); document.querySelectorAll('[data-lab]').forEach(x => x.textContent = FMTS.find(y => y[0] === f)[2]); }
+  const savedFmt = store('bb-fmt'); if (savedFmt && FMTS.some(f => f[0] === savedFmt)) { fmt = 'hex'; const f = savedFmt; fmt = f; document.querySelectorAll('.val').forEach(x => x._text = x.textContent = fmtVal(x.dataset.hex, f)); document.querySelectorAll('[data-lab]').forEach(x => x._text = x.textContent = FMTS.find(y => y[0] === f)[2]); }
   requestAnimationFrame(() => document.querySelectorAll('.fmtgl').forEach(tg => pillTo(tg, false)));
   document.fonts?.ready.then(() => document.querySelectorAll('.fmtgl').forEach(tg => { tg.querySelector('.pill')._at = null; pillTo(tg, false); }));
 
