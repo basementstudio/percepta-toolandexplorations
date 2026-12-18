@@ -167,6 +167,16 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   textos con `use_figma` (solo lectura) y su captura a 1920 **en el mismo momento** (si la persona está editando, no
   coinciden), borrar el texto y regenerar. 18/12, a la noche: todo al día con el Figma (68 slides: Graphic System nuevo,
   9 slides; Photography, Layouts e Iconography con sus slides; portada nueva de Logotype).
+  **Slides con la herramienta adentro** (18/12, a pedido: "que no sea mp4, que la tool esté embebida"): donde la slide de
+  Figma tiene un video de la herramienta, va la herramienta misma: Particles en **modo bare** (`pixel-model/?bare`: solo
+  el cuadro, sin barras ni panel, llenando la ventana; la dirección da fuente, proporción y vista: `preset`, `aspect`,
+  `yaw`, `pitch`, `zoom`, `panX`, `panY`; `window.PixelBare.zoomTo(z, settle)` mueve el zoom como la rueda) en un iframe
+  que se carga al acercarse la slide, bajo controles HTML. `TOOLS` en `index.html`; en el fondo exportado, el panel lleva
+  el primer cuadro de la herramienta (`TOOL_BOX` del build), así no salta nada al aparecer. Primera: **4.1 Look closer**
+  (`graphic-system-02`): el Rascacielos con el encuadre del Figma (yaw 45, pitch 15, zoom 3,9) y el slider **From afar /
+  Up close** (el de Figma: píldora de vidrio, línea con degradé, perilla de 9 px): Up close acerca, parejo en escala, hasta
+  que la partícula está entera (Morph to), con curva Suave (ease in-out, 0,7 a 2,6 s según el tramo); arrastrar la perilla
+  la sigue, suavizado.
 - `toolbar.js` — compartido: **barra de arriba** (Percepta · Pixel · Halftone; sumar una herramienta: `EXPLORATIONS`;
   sin Home), paletas, toggle claro / oscuro, panel DialKit, presets compartidos entre mitades, etc. `photo-preset/`
   sigue, sin enlaces: se abre por su dirección.
@@ -231,6 +241,8 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   cuadro alrededor del centro del modelo y el desplazamiento solo corría los puntos: lo que quedaba afuera no aparecía
   (un corte recto).
 - **La cámara es independiente:** cambiar un parámetro nunca reencuadra ni hace zoom out; solo otro modelo se reencuadra.
+- **Pasado ×2,5 la foto del zoom se escala por la lupa** (18/12): antes solo seguía la parte del zoom de hasta ×2,5, así
+  que entre ×2,5 y donde aparecen las partículas el cuadro quedaba quieto hasta soltar la rueda (`drawnL`, `zSnap.l`).
 - **Zoom con la rueda sin flicker:** mientras gira, los puntos que hay se escalan como una imagen (no se vuelven a
   sortear en cada paso); al detenerse (200 ms) entra el set nuevo con un fundido punto por punto (`zoomFrom`, `dissolving`).
   **Mientras gira, se escala una foto del cuadro** (`zSnap`: una copia del lienzo, no cada punto dibujado de nuevo):

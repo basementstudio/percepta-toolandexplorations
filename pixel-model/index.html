@@ -223,6 +223,13 @@ main.kf-open { padding-bottom: calc(16px + var(--kfh)); }
 .guides .gx { left: 50%; top: 0; bottom: 0; width: 1px; margin-left: -.5px; } /* the vertical middle: x sticks */
 .guides .gy { top: 50%; left: 0; right: 0; height: 1px; margin-top: -.5px; } /* the horizontal middle: y sticks */
 .gone, .hud { display: none !important; } /* .hud: the pixel count over the picture, not shown */ /* taken out of the tool (still read by the code, at its fixed value) */
+/* Bare (?bare): only the picture, filling the window, for a page that holds the tool inside it (the brandbook's slides).
+   No bars, panel, timeline or tools; the page around it drives it (window.PixelBare). */
+html.bare body > :not(.app), html.bare .app > :not(main), html.bare main > :not(.frame) { display: none !important; }
+html.bare .app { grid-template-columns: 1fr; }
+html.bare main { padding: 0; background: transparent; }
+html.bare body { background: transparent; }
+html.bare .frame { box-shadow: none; pointer-events: none; }
 </style>
 </head>
 <body>
@@ -469,6 +476,8 @@ main.kf-open { padding-bottom: calc(16px + var(--kfh)); }
 <div class="toast" id="toast" role="status" hidden></div>
 
 <script>
+const BARE = new URLSearchParams(location.search).has('bare');
+if (BARE) document.documentElement.classList.add('bare');
 // ---------- State ----------
 // A 3D model drawn with overlapping square pixels: rendered with depth and a light with cast shadows
 // (stipple3d.js), then stippled — more pixels in the shade and on edges, where one part passes over another.
@@ -507,6 +516,8 @@ const DEFAULTS = {
   paintRate: 2500, paintDur: 1.4, paintRand: true, revDir: 'up', revSoft: .12, revOrg: .7, revScale: true, revHold: .25, ease: 'inOut', entDir: 'left', entSpread: .5, entStagger: .6, entInf: false, entStay: .6,
 };
 const S = structuredClone(DEFAULTS);
+// (bare: the proportion of the box it fills, e.g. ?aspect=1227:770, and its view: ?yaw= ?pitch= ?zoom= ?panX= ?panY=)
+if (BARE) { const q = new URLSearchParams(location.search); if (/^\d+(\.\d+)?:\d+(\.\d+)?$/.test(q.get('aspect') || '')) S.aspect = q.get('aspect'); for (const k of ['yaw', 'pitch', 'zoom', 'panX', 'panY']) if (q.has(k) && isFinite(+q.get(k))) S[k] = +q.get(k); }
 const roundNow = () => true; // the pixel is always round
 // A lower Previsualización (the timeline open, not exporting) makes the model's own depth map smaller too: on every
 // frame the model is drawn into it to find what shows and how it is lit, the most of a frame's work, and it was
@@ -1666,7 +1677,7 @@ function sync(fast) {
   if (!model) { $('#stats').textContent = 'Loading the model…'; return; }
   if (!kfColorMid) updateBg(S.bgFlip); syncTheme(); // (a background part way through a Color change is no menu option) window.syncTools?.();
   const seedEl = $('#seed'); if (seedEl.value !== String(S.seed)) seedEl.value = S.seed;
-  if (S.aspect + S.orient !== artKey) { artKey = S.aspect + S.orient; setArtboard(); S.panX = S.panY = 0; }
+  if (S.aspect + S.orient !== artKey) { artKey = S.aspect + S.orient; setArtboard(); if (!BARE) S.panX = S.panY = 0; } // (bare: the view it was given stays)
   // (the pan, once settled: while it is dragged the pixels are only shifted, and drawn anew where it is let go, so
   // what was outside the frame comes in)
   if (!(turn && turn.move)) panSet = [S.panX, S.panY];
@@ -1698,14 +1709,14 @@ let zoomHold = false, ptsZ = 0, dissolve = null;
 // pixels are drawn for real, crisp, and that drawing is the next bitmap (copied at the next notch: copying it at once
 // made the canvas finish drawing it there and then, as long as the drawing itself). Never with the particles on screen (their
 // morph follows the zoom step by step), with an animation playing, with the loupe, or while filming.
-let zSnap = null, drawnZ = 0;
+let zSnap = null, drawnZ = 0, drawnL = 1;
 const zoomSnapOk = () => !shown && !dissolve && !animOn() && !LP.on && !filming && !videoSource && !prismSeen && !(KF.open && KF.playing);
 function zoomSnapTake() {
   if (zSnap === false || zSnap || !zoomSnapOk() || !drawnZ || !cv.width) return;
   const c = zoomSnapCv || (zoomSnapCv = document.createElement('canvas'));
   if (c.width !== cv.width || c.height !== cv.height) { c.width = cv.width; c.height = cv.height; }
   const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.drawImage(cv, 0, 0);
-  zSnap = { c, z: drawnZ, w: cv.width, h: cv.height };
+  zSnap = { c, z: drawnZ, l: drawnL, w: cv.width, h: cv.height };
 }
 let zoomSnapCv = null;
 const DISSOLVE_MS = 320;
@@ -1741,7 +1752,7 @@ function placeBar() {
 
 function render() {
   // the picture as large as the stage allows, 16 px from its edges (and above the timeline when it is open)
-  const r = stage.getBoundingClientRect(), k = Math.max(.01, Math.min((r.width - 32) / AW, (r.height - 32 - (stage.classList.contains('kf-open') ? 290 : 0)) / AH));
+  const r = stage.getBoundingClientRect(), m = BARE ? 0 : 32, k = Math.max(.01, Math.min((r.width - m) / AW, (r.height - m - (stage.classList.contains('kf-open') ? 290 : 0)) / AH));
   const w = Math.round(AW * k), h = Math.round(AH * k), dpr = devicePixelRatio || 1;
   frame.style.width = w + 'px'; frame.style.height = h + 'px'; frame.style.background = themeBg();
   placeBar();
@@ -1755,8 +1766,16 @@ function render() {
   const v = viewBox(), z = AW / v.w;
   ctx.setTransform(cv.width / AW * z, 0, 0, cv.height / AH * z, -v.x * cv.width / AW * z, -v.y * cv.height / AH * z);
   if (zSnap && zSnap.w === cv.width && zSnap.h === cv.height && zoomSnapOk()) {
-    const r = zS() / zSnap.z;
-    if (r <= 1.15) {
+    // Past ×2.5 the zoom is a lens over the picture, about the frame's middle: there the bitmap is scaled by the lens
+    // (before, only by the part under ×2.5, so past it the picture stood still until the wheel stopped).
+    const r = zS() / zSnap.z, rl = lens() / zSnap.l;
+    if (Math.abs(r - 1) < 1e-9 && Math.abs(rl - 1) > 1e-9 && rl <= 1.15) {
+      const X = cv.width / 2, Y = cv.height / 2;
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(zSnap.c, X - X * rl, Y - Y * rl, zSnap.w * rl, zSnap.h * rl);
+      return;
+    }
+    if (r <= 1.15 && Math.abs(rl - 1) < 1e-9) {
       // (scaled about the model's middle, as zoomFrom scales the pixels)
       const T = ctx.getTransform(), ox = AW / 2 + S.panX, oy = AH / 2 + S.panY, X = T.a * ox + T.e, Y = T.d * oy + T.f;
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingQuality = 'high';
@@ -1768,7 +1787,7 @@ function render() {
   const list = shown || zoomFrom() || dissolving() || pts;
   if (!list) return;
   prismBusy = false;
-  draw(ctx, list); viewQ = 1; drawnZ = zS(); // (going closer past the bitmap: this crisp drawing is the next one, taken at the next notch, once the canvas has drawn it)
+  draw(ctx, list); viewQ = 1; drawnZ = zS(); drawnL = lens(); // (going closer past the bitmap: this crisp drawing is the next one, taken at the next notch, once the canvas has drawn it)
   loupeSrc = { list, v, z, w }; loupePaint(); // (the Lupa over it, drawn again with it)
   // moving bubbles: the picture is drawn again every frame while prisms show
   if (PrismSprite.pending && !filming) prismBusy = true; // (some drawings left for the next frame)
@@ -3312,6 +3331,18 @@ loadPresets();
 loadPreset();
 $('#pMode').addEventListener('change', e => { S.pMode = e.target.value; sync(); });
 $('#bridge').addEventListener('change', e => { S.bridge = e.target.value; sync(); });
+// Bare: the page around drives the zoom as the wheel does. While it moves (settle false) the pixels drawn are scaled,
+// not sampled anew, and the particles open with the zoom; settled, the set for that zoom comes in with its dissolve.
+window.PixelBare = {
+  ready: () => !!model && !!pts,
+  zoomMax: () => Math.min(zMax(), S.mTo), // where the particles are whole
+  zoom: () => S.zoom,
+  zoomTo(z, settle) {
+    S.zoom = clamp(z, .4, zMax());
+    if (settle) { zSnap = null; sync(); return; }
+    zoomHold = true; zoomSnapTake(); sync(true); zoomHold = false;
+  },
+};
 window.PERCEPTA_SLIDERS = SLIDERS; // for the panel (DialKit): the sliders with uneven stops
 sync();
 </script>

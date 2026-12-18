@@ -88,6 +88,22 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 .tl > div.trim { text-box: trim-both cap alphabetic; }
 .tl > div.box { display: flex; flex-direction: column; }
 .tl ::selection { background: rgba(123,82,212,.25); }
+/* A slide with the tool inside it: where Figma has a video, the tool itself (Particles in its bare mode) in an iframe, in
+   screen pixels (not scaled: it draws at the screen's own resolution), under HTML controls drawn on the slide's grid. */
+.tool { position: absolute; overflow: hidden; background: #fafafa; }
+.tool iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; opacity: 0; transition: opacity .6s; }
+.tool.on iframe { opacity: 1; }
+.ctl { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform: scale(var(--k, .5)); transform-origin: 0 0; pointer-events: none; }
+.zs { position: absolute; width: 483px; height: 71px; padding: 12px 24px; border-radius: 48px; pointer-events: auto; user-select: none; -webkit-user-select: none; touch-action: none;
+  background: rgba(250,250,250,.2); -webkit-backdrop-filter: blur(2.5px) saturate(1.1); backdrop-filter: blur(2.5px) saturate(1.1);
+  box-shadow: inset 1px 1px 1px rgba(255,255,255,.95), inset -1px -1px 1px rgba(255,255,255,.6), inset 0 0 12px rgba(255,255,255,.5), 0 0 0 .5px rgba(17,17,17,.05); }
+.zs .trk { position: relative; height: 24px; margin: 0 12px; cursor: pointer; }
+.zs .trk::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 1px; background: linear-gradient(90deg, #fafafa, #cbcbcb 10%, #cbcbcb 90%, #fafafa); }
+.zs .knob { position: absolute; top: 7.5px; left: calc(var(--p, 0) * 100% - 4.5px); width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1px #cbcbcb, 0 0 4px rgba(0,0,0,.15); cursor: grab; }
+.zs:focus-visible { outline: 2px solid rgba(123,82,212,.5); outline-offset: 2px; }
+.zs .ends { display: flex; justify-content: space-between; }
+.zs .ends button { all: unset; cursor: pointer; font: 400 18px/23.4px var(--font); letter-spacing: -.36px; color: #111; transition: opacity .25s; }
+.zs .ends button:hover { opacity: .6; }
 .live .stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform: scale(var(--k, .5)); transform-origin: 0 0; background: #fff; color: #111; font: 400 15px/21px var(--font); overflow: hidden; }
 .slide figcaption i { font-style: normal; font: 400 10px var(--mono); color: #7B52D4; border: 1px solid currentColor; border-radius: 999px; padding: 1px 7px; margin-left: 4px; align-self: center; opacity: .8; }
 .stage .hd { position: absolute; top: 23px; left: 0; right: 32px; font-size: 12px; line-height: 14px; }
@@ -172,6 +188,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   <section class="log">
     <h2>Changelog</h2>
     <ul>
+      <li><time>2026-12-18</time>Graphic System 4.1, Look closer: the picture is the Particles tool itself, live, not a video. From afar / Up close works: Up close zooms into the skyscraper, on an eased curve, until each particle is whole; the knob can be dragged too.</li>
       <li><time>2026-12-18</time>Updated from Figma: a new Logotype cover; Graphic System rewritten (The concept, Look closer, The dot, Following the shape, Built environments, Color modes, The magnifying glass, Creating an illustration, Imagery); Photography Style gets Portrait and Lifestyle photography; Layouts gets its grids and social media posts; Iconography gets the icon set, usage guidelines, application and instructions. Color combinations and Color modes have real text again.</li>
       <li><time>2026-12-18</time>The slides' text is now real text, not part of the image: it can be selected, copied and searched, and it stays sharp at any size. It is set in the brand fonts (texts drawn in Geist, Arial or other fonts in Figma now use ABC Areal). The type specimens of other typefaces and the rotated business card stay as image.</li>
       <li><time>2026-12-18</time>Introduction updated from Figma: the cover (Brand Guidelines), a new index, and the revised About, Target audience, Brand personality and Brand concept slides.</li>
@@ -337,6 +354,51 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     if (tall()) { d.style.width = w0 + 'px'; d.style.wordSpacing = ''; }
   });
   document.fonts?.ready.then(fitLines);
+
+  // ── Slides with the tool inside ──────────────────────────────────────────────────────────────────────────────
+  // Where the Figma slide has a video of the tool, the tool itself: Particles in its bare mode (only the picture, set
+  // up by the address: model, proportion, view), loaded when the slide comes near. The background export has the
+  // tool's first frame in that box (so nothing jumps when it fades in), and the controls are HTML on the slide.
+  // Look closer: From afar → Up close zooms in, evenly in scale, until each particle is whole (Morph to), on an
+  // ease-in-out curve; dragging the knob follows it, eased.
+  const TOOL_DIR = '../pixel-model/';
+  const TOOLS = {
+    'graphic-system-02': { box: [662, 156, 1225, 768], src: '?bare&preset=rascacielos&aspect=1225:768&yaw=45&pitch=15&zoom=3.9&panX=29&panY=762', z0: 3.9, slider: [1033, 703] },
+  };
+  const ease = u => u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
+  Object.entries(TOOLS).forEach(([id, t]) => {
+    const fig = document.getElementById(id); if (!fig) return;
+    const img = fig.querySelector('.img'), [bx, by, bw, bh] = t.box, px = v => `calc(var(--k, .5) * ${v}px)`;
+    img.classList.add('txt'); // (for --k)
+    img.insertAdjacentHTML('beforeend', `<div class="tool" style="left:${px(bx)};top:${px(by)};width:${px(bw)};height:${px(bh)};border-radius:${px(7)}"></div>`
+      + `<div class="ctl"><div class="zs" style="left:${t.slider[0]}px;top:${t.slider[1]}px" role="slider" tabindex="0" aria-label="From afar to up close" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">`
+      + '<div class="trk"><i class="knob"></i></div><div class="ends"><button type="button" data-to="0">From afar</button><button type="button" data-to="1">Up close</button></div></div></div>');
+    const box = img.querySelector('.tool'), zs = img.querySelector('.zs'), trk = zs.querySelector('.trk');
+    let ifr = null, P = null, p = 0, tw = null, follow = null, settleT = 0;
+    const zoomAt = v => t.z0 * (P.zoomMax() / t.z0) ** v;
+    const show = () => { zs.style.setProperty('--p', p); zs.setAttribute('aria-valuenow', Math.round(p * 100)); };
+    // while it moves the tool scales what it drew; once still (200 ms), it draws that zoom anew
+    const apply = () => { show(); if (!P) return; P.zoomTo(zoomAt(p), false); clearTimeout(settleT); settleT = setTimeout(() => P.zoomTo(zoomAt(p), true), 200); };
+    const step = now => {
+      if (tw) { const u = Math.min(1, (now - tw.t0) / tw.dur); p = tw.a + (tw.b - tw.a) * ease(u); if (u >= 1) tw = null; }
+      else if (follow !== null) { p += (follow - p) * .16; if (Math.abs(follow - p) < .0005) { p = follow; if (!drag) follow = null; } }
+      apply(); if (tw || follow !== null) requestAnimationFrame(step);
+    };
+    const go = b => { b = Math.min(1, Math.max(0, b)); if (Math.abs(b - p) < 1e-4) return; const run = !tw && follow === null; follow = null; tw = { a: p, b, t0: performance.now(), dur: 700 + 1900 * Math.abs(b - p) }; if (run) requestAnimationFrame(step); };
+    const toward = b => { const run = !tw && follow === null; tw = null; follow = Math.min(1, Math.max(0, b)); if (run) requestAnimationFrame(step); };
+    const at = e => { const r = trk.getBoundingClientRect(); return (e.clientX - r.left) / r.width; };
+    let drag = false;
+    trk.addEventListener('pointerdown', e => { drag = true; trk.setPointerCapture(e.pointerId); e.target.classList.contains('knob') ? toward(at(e)) : go(at(e)); });
+    trk.addEventListener('pointermove', e => { if (drag && e.buttons) toward(at(e)); });
+    trk.addEventListener('pointerup', () => { drag = false; });
+    zs.querySelectorAll('[data-to]').forEach(b => b.addEventListener('click', () => go(+b.dataset.to)));
+    zs.addEventListener('keydown', e => { const d = { ArrowRight: .1, ArrowUp: .1, ArrowLeft: -.1, ArrowDown: -.1 }[e.key]; if (d) { e.preventDefault(); go(p + d); } if (e.key === 'Home') go(0); if (e.key === 'End') go(1); });
+    // loaded when the slide comes near; shown when it has drawn
+    const ready = () => { try { const B = ifr.contentWindow.PixelBare; if (B && B.ready()) { P = B; if (p) P.zoomTo(zoomAt(p), true); setTimeout(() => box.classList.add('on'), 120); return; } } catch (e) {} setTimeout(ready, 150); };
+    new IntersectionObserver((es, io) => { if (!es.some(e => e.isIntersecting)) return; io.disconnect();
+      ifr = document.createElement('iframe'); ifr.title = 'Particles'; ifr.tabIndex = -1; ifr.src = TOOL_DIR + t.src; box.append(ifr); ready();
+    }, { rootMargin: '800px 0px' }).observe(fig);
+  });
 
   const lives = [...document.querySelectorAll('.live')];
   lives.forEach(el => { el.querySelector('.stage').innerHTML = BUILD[el.dataset.live](); });
