@@ -398,33 +398,35 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     let ifr = null, P = null, p = 0, tw = null, follow = null, settleT = 0, cv = null;
     const show = () => { zs.style.setProperty('--p', p); zs.setAttribute('aria-valuenow', Math.round(p * 100)); };
     // The dot, drawn here: from afar one flat disc; closer, it comes apart into Particles' particle (the radial screen:
-    // a 13 × 13 grid turned 45°, the dots biggest in the middle and smaller outwards) with the same outline. The disc is
-    // that same grid with every dot grown until it covers its cell, cut to the particle's round patch; coming closer,
-    // each dot shrinks to its own size, the outermost first and inwards, so the gaps open from the edge in and nothing
-    // moves or jumps. (Dots just past the patch, of size 0 open, only fill the disc's edge.)
-    const DOT_N = 6, DOT_R = 152;
+    // a 13 × 13 grid turned 45°, the dots biggest in the middle and smaller outwards) with the same outline. Every dot is
+    // always whole (never cut by a mask): each starts as big as it can be inside the disc (covering its cell, less near
+    // the edge) and shrinks to its own size, the outermost first and inwards; the solid disc shrinks just ahead of them,
+    // from the edge in, so from afar it is a clean circle and nothing moves or jumps.
+    const DOT_N = 6, DOT_R = 152, DOT_T = .55;
     let GRID = null;
     const grid = () => {
       if (GRID) return GRID;
       const c = 2 * DOT_R / (2 * DOT_N + 1), a = Math.PI / 4, L = [];
-      for (let j = -DOT_N - 2; j <= DOT_N + 2; j++) for (let i = -DOT_N - 2; i <= DOT_N + 2; i++) {
-        const x = i * c, y = j * c, rho = Math.hypot(x, y) / DOT_R; if (rho > 1.2) continue;
-        L.push({ x: x * Math.cos(a) - y * Math.sin(a), y: x * Math.sin(a) + y * Math.cos(a), rho, d: rho < 1 ? c * .95 * Math.pow(1 - rho, .9) : 0 });
+      for (let j = -DOT_N; j <= DOT_N; j++) for (let i = -DOT_N; i <= DOT_N; i++) {
+        const x = i * c, y = j * c, dist = Math.hypot(x, y), rho = dist / DOT_R; if (rho >= 1) continue;
+        const d = c * .95 * Math.pow(1 - rho, .9);
+        L.push({ x: x * Math.cos(a) - y * Math.sin(a), y: x * Math.sin(a) + y * Math.cos(a), rho, d, big: Math.max(d, Math.min(c * 1.5, 2 * (DOT_R - dist))) });
       }
-      return GRID = { L, cover: c * 1.5 };
+      return GRID = L;
     };
     const sm = v => (v = Math.min(1, Math.max(0, v)), v * v * (3 - 2 * v));
     const drawDot = () => {
       if (!cv) return; const r0 = box.getBoundingClientRect(), d = devicePixelRatio || 1, W = Math.round(r0.width * d), H = Math.round(r0.height * d);
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-      const x = cv.getContext('2d'), k = W / bw, { L, cover } = grid();
-      x.clearRect(0, 0, W, H); x.save(); x.beginPath(); x.arc(W / 2, H / 2, DOT_R * k, 0, Math.PI * 2); x.clip();
-      x.fillStyle = DOT; x.beginPath();
-      for (const q of L) {
-        const o = sm((p - .55 * (1 - Math.min(1, q.rho))) / .45), r = (q.d + (cover - q.d) * (1 - o)) * k / 2; if (r <= .05) continue;
+      const x = cv.getContext('2d'), k = W / bw;
+      x.clearRect(0, 0, W, H); x.fillStyle = DOT; x.beginPath();
+      const disc = DOT_R * Math.max(0, 1 - p / DOT_T) * k;
+      if (disc > .05) { x.moveTo(W / 2 + disc, H / 2); x.arc(W / 2, H / 2, disc, 0, Math.PI * 2); }
+      for (const q of grid()) {
+        const o = sm((p - DOT_T * (1 - q.rho)) / (1 - DOT_T)), r = (q.d + (q.big - q.d) * (1 - o)) * k / 2; if (r <= .05) continue;
         const X = W / 2 + q.x * k, Y = H / 2 + q.y * k; x.moveTo(X + r, Y); x.arc(X, Y, r, 0, Math.PI * 2);
       }
-      x.fill(); x.restore();
+      x.fill();
     };
     // Follow shape, preloaded: each value takes Particles ~0.4 s to sample anew (too slow to follow the slider), so once
     // the bridge is in, it is drawn at nine values from 1 to 0 (the three stops first), one after the other with a
