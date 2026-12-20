@@ -42,11 +42,14 @@ http.createServer(async (req, res) => {
 // with local edits in the way it does nothing and says so, never overwriting them.
 if (process.argv.includes('--pull')) {
   const { execFile } = await import('node:child_process');
+  const { existsSync } = await import('node:fs');
+  // (on Windows, right after Git is installed, the PATH a program was started with does not have it yet: its usual place)
+  const GIT = ['C:\\Program Files\\Git\\cmd\\git.exe', 'C:\\Program Files (x86)\\Git\\cmd\\git.exe'].find(f => process.platform === 'win32' && existsSync(f)) || 'git';
   let last = '';
-  const pull = () => execFile('git', ['pull', '--ff-only', '--quiet'], { cwd: root }, (err, out, errOut) => {
+  const pull = () => execFile(GIT, ['pull', '--ff-only', '--quiet'], { cwd: root }, (err, out, errOut) => {
     const msg = err ? 'No se pudo traer lo nuevo: ' + String(errOut || err.message).trim().split('\n')[0] : '';
     if (msg && msg !== last) console.log(msg);
-    if (!err) execFile('git', ['log', '-1', '--format=%h %s'], { cwd: root }, (e, o) => { const h = String(o).trim(); if (!e && h !== last) { if (last) console.log('Al día: ' + h); last = h; } });
+    if (!err) execFile(GIT, ['log', '-1', '--format=%h %s'], { cwd: root }, (e, o) => { const h = String(o).trim(); if (!e && h !== last) { if (last) console.log('Al día: ' + h); last = h; } });
     else last = msg;
   });
   pull(); setInterval(pull, 15000);
