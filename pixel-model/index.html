@@ -226,7 +226,8 @@ main.kf-open { padding-bottom: calc(16px + var(--kfh)); }
 /* Bare (?bare): only the picture, filling the window, for a page that holds the tool inside it (the brandbook's slides).
    No bars, panel, timeline or tools; the page around it drives it (window.PixelBare). */
 html.bare body > :not(.app), html.bare .app > :not(main), html.bare main > :not(.frame) { display: none !important; }
-html.bare .app { grid-template-columns: 1fr; }
+html.bare, html.bare body { height: 100% !important; } /* (embedded narrow, under 768 px, the phone layout gave the picture 55 % of the height) */
+html.bare .app { grid-template-columns: 1fr; grid-template-rows: 1fr !important; flex: 1 !important; }
 html.bare main { padding: 0; background: transparent; }
 html.bare body { background: transparent; }
 html.bare .frame { box-shadow: none; pointer-events: none; }
