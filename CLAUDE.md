@@ -139,7 +139,7 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
 - `stipple3d.js` (render 3D a puntos), `prism-sprite.js`, `video-source.js`, `gif-media.js`, `vendor/` (DialKit,
   mp4-muxer, omggif), `presets.json` + `scripts/dev.mjs` (presets compartidos).
 - **Versión en los scripts compartidos** (19/12): cada página carga `toolbar.js`, `stipple3d.js`, `prism-sprite.js`,
-  `video-source.js` y `gif-media.js` con `?v=AAAAMMDD` (y `index.html` sus dos iframes también). **Al cambiar uno, subí la
+  `video-source.js` y `gif-media.js` con `?v=AAAAMMDD` (y `index.html` sus dos iframes también; el de `pixel-model/` va en `?v=20261220`). **Al cambiar uno, subí la
   versión en todas las páginas.** Así una página guardada en el caché del navegador sigue pidiendo los scripts de su
   época y nunca se mezcla con los nuevos: tras la limpieza del 18/12, la página vieja de Particles con el `toolbar.js`
   nuevo rompía la timeline entera (no abría, los desplegables no andaban).
@@ -204,6 +204,19 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   ~1 ms y un solo recálculo al soltar. Acercándose, la foto sirve hasta ×1,15 su tamaño; más allá los puntos se dibujan
   de verdad (nítidos) y ese cuadro es la foto siguiente, copiada en la muesca siguiente. No se usa con las partículas en
   pantalla (su morph sigue al zoom paso a paso), con una animación, la lupa, un video o filmando (`zoomSnapOk`).
+  **Margen (overscan, 20/12):** alejándose rápido, la foto achicada dejaba bloques del fondo arriba y abajo (lo que
+  estaba fuera del cuadro nunca se había dibujado). Ahora, en pantalla, los puntos se calculan también en un margen
+  del **25 % por lado** (`OVERSCAN`, `viewBoxWide`; el render más grande en la misma proporción, mismo detalle; las
+  columnas de las líneas, ancladas al borde del cuadro) y la foto del zoom es ese cuadro más grande (`zWide`, dibujada
+  en un momento libre, 400 ms después del último dibujo; dibujarla al empezar la rueda trababa la imagen). Cubre
+  alejarse hasta ~×0,67 de un tirón; más que eso, todavía asoma el borde. Costo: cada recálculo en pantalla tarda
+  ~1,6–1,7× (en parte compensado sacando `Stipple3D.edges` y el área cubierta, que nadie usaba). **Solo en pantalla**
+  (`over`, lo pone `sync`): exportar, la timeline reproduciendo y las keys de Forma calculan el cuadro solo, como antes.
+  La línea de datos cuenta solo los puntos dentro del cuadro; PNG / JPG / SVG y Transiciones toman solo los que tocan
+  el cuadro (`ptsIn`). Lo que se ve en reposo queda igual (el margen es un número entero de píxeles del render y las
+  posiciones se cuentan desde la esquina del cuadro: solo algún punto corrido una fracción de píxel); los videos salen
+  idénticos. Mientras se arrastra para girar (dibujos rápidos) no hay margen; al soltar, sí. Si no alcanza, la idea siguiente: que los puntos nuevos
+  aparezcan escalonados del medio hacia afuera.
 - **Imagen:** se carga de frente (0°), no rota salvo con la herramienta **Rotación** (barra izquierda); Relieve y Cortar
   saltos en 0 por defecto; las líneas siguen la profundidad de la foto aunque Relieve sea 0.
 - Barra izquierda (tipo Adobe): **Profundidad** (Lejos / Cerca achica o agranda los puntos), Rotación (solo Imagen) y
