@@ -103,6 +103,8 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 .zs .trk::after { content: ""; position: absolute; right: 0; top: 10px; width: 1px; height: 4px; background: #cbcbcb; }
 .zs .knob { position: absolute; top: 6px; left: calc(var(--p, 0) * (100% - 12px)); width: 12px; height: 12px; border-radius: 50%; background: #fafafa; box-shadow: inset 0 0 0 1.33px #cbcbcb, 0 0 5.33px rgba(0,0,0,.15); cursor: grab; }
 .tool canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tool.turn.on { cursor: grab; touch-action: pan-y; }
+.tool.turn.grab { cursor: grabbing; }
 .zs:focus-visible { outline: 2px solid rgba(123,82,212,.5); outline-offset: 2px; }
 .zs .ends { display: flex; justify-content: space-between; }
 .zs .ends button { all: unset; cursor: pointer; font: 400 18px/23.4px var(--font); letter-spacing: -.36px; color: #111; transition: opacity .25s; }
@@ -191,6 +193,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   <section class="log">
     <h2>Changelog</h2>
     <ul>
+      <li><time>2026-12-20</time>Built environments: a building, a bridge and a city block, each live in Particles; drag one to turn it. The dot keeps one size from solid disc to open particle. Following the shape: a suspension bridge, closer, and the slider snaps to 1, 0.5 and 0.</li>
       <li><time>2026-12-20</time>Graphic System 4.2, The dot: a flat disc from afar that comes apart into the particle as the slider goes up close. 4.4, Following the shape: the High Bridge in Particles, with Follow shape in three stops (1, 0.5, 0), preloaded so it moves smoothly. (Bridge model: <a href="https://sketchfab.com/3d-models/nyc-the-high-bridge-1a98cc4fe0064c009f4c2da35f0fc232">“NYC, The High Bridge”</a> by 99.Miles, <a href="http://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.) The sliders follow the new Figma design, on the panel's lower edge. Look closer no longer leaves empty bands at the edges when zooming back out.</li>
       <li><time>2026-12-18</time>Graphic System 4.1, Look closer: the picture is the Particles tool itself, live, not a video. From afar / Up close works: Up close zooms into the skyscraper, on an eased curve, until each particle is whole; the knob can be dragged too.</li>
       <li><time>2026-12-18</time>Updated from Figma: a new Logotype cover; Graphic System rewritten (The concept, Look closer, The dot, Following the shape, Built environments, Color modes, The magnifying glass, Creating an illustration, Imagery); Photography Style gets Portrait and Lifestyle photography; Layouts gets its grids and social media posts; Iconography gets the icon set, usage guidelines, application and instructions. Color combinations and Color modes have real text again.</li>
@@ -366,7 +369,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   // tool's first frame in that box (so nothing jumps when it fades in), and the controls are HTML on the slide.
   // Look closer: From afar → Up close zooms in, evenly in scale, until each particle is whole (Morph to), on an
   // ease-in-out curve; dragging the knob follows it, eased.
-  const TOOL_DIR = '../pixel-model/';
+  const TOOL_DIR = '../pixel-model/', TOOL_V = '&v=20261220b'; // (the version: a cached Particles without PixelBare.turnTo never mixes in)
   // Slides whose panel is the tool itself, under a slider as Figma draws it (20/12: 483 × 71 at 1033, 890, half over
   // the panel's lower edge). Each says how the slider's place p (0 … 1) drives it: the zoom of Particles (Look closer),
   // the particle drawn here (The dot), or Follow shape in three stops (Following the shape).
@@ -378,7 +381,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     'graphic-system-03': { kind: 'dot', label: 'From afar to up close', ends: [['From afar', 0], ['Up close', 1]] },
     // Follow shape 1, then 0.5, then 0 (Figma has the labels the other way round)
     'graphic-system-04': { kind: 'follow', label: 'Follow shape', ends: [['1', 0], ['0.5', .5], ['0', 1]], stops: [0, .5, 1],
-      src: '?bare&preset=bridge&bridge=b&aspect=1225:768&yaw=40&pitch=22&zoom=2.4&panX=-120&lineFollow=1' },
+      src: '?bare&preset=bridge&bridge=a&aspect=1225:768&yaw=30&pitch=10&zoom=3&lineFollow=1' },
   };
   const ease = u => u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
   const DOT = '#7B52D4';
@@ -399,11 +402,16 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     const drawDot = () => {
       if (!cv) return; const r0 = box.getBoundingClientRect(), d = devicePixelRatio || 1, W = Math.round(r0.width * d), H = Math.round(r0.height * d);
       if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-      const x = cv.getContext('2d'), k = W / bw, R = (64 + 60 * p) * k;
+      // The particle keeps one outline the whole way: the solid disc from afar is as wide as the open particle up close.
+      // Its dots reach out further as it opens (the middle one shrinks while the rings come in around it), so each
+      // step is scaled to that same reach (E, the radius of the open particle).
+      const x = cv.getContext('2d'), k = W / bw, E = 152 * k, u = .85 * (1 - p);
+      const unit = PrismSprite.radial(100, u, 45); let reach = 0; for (const [a, b, dd] of unit) if (dd > .1) reach = Math.max(reach, Math.hypot(a, b) + dd / 2);
+      const s = E / reach;
       x.clearRect(0, 0, W, H); x.fillStyle = DOT; x.beginPath();
       // (from .85: past it the particle is only its middle dot growing into the disc, so the slider's first stretch would
-      // shrink a disc before anything came apart)
-      for (const [a, b, dd] of PrismSprite.radial(R, .85 * (1 - p), 45)) { const r = dd / 2; if (r <= .05) continue; x.moveTo(W / 2 + a + r, H / 2 + b); x.arc(W / 2 + a, H / 2 + b, r, 0, Math.PI * 2); }
+      // change nothing)
+      for (const [a0, b0, dd] of unit) { const a = a0 * s, b = b0 * s, r = dd * s / 2; if (r <= .05) continue; x.moveTo(W / 2 + a + r, H / 2 + b); x.arc(W / 2 + a, H / 2 + b, r, 0, Math.PI * 2); }
       x.fill();
     };
     // Follow shape, preloaded: each value takes Particles ~0.4 s to sample anew (too slow to follow the slider), so once
@@ -449,8 +457,9 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     const near = v => t.stops ? t.stops.reduce((a, s) => Math.abs(s - v) < Math.abs(a - v) ? s : a) : v;
     const at = e => { const r = trk.getBoundingClientRect(); return (e.clientX - r.left - 6) / (r.width - 12); };
     let drag = false;
-    trk.addEventListener('pointerdown', e => { drag = true; trk.setPointerCapture(e.pointerId); e.target.classList.contains('knob') ? toward(at(e)) : go(near(at(e))); });
-    trk.addEventListener('pointermove', e => { if (drag && e.buttons) toward(at(e)); });
+    trk.addEventListener('pointerdown', e => { drag = true; trk.setPointerCapture(e.pointerId); e.target.classList.contains('knob') ? toward(near(at(e))) : go(near(at(e))); });
+    // (with stops the knob snaps to them as it is dragged, easing from one to the next)
+    trk.addEventListener('pointermove', e => { if (drag && e.buttons) toward(near(at(e))); });
     trk.addEventListener('pointerup', () => { drag = false; if (t.stops && follow !== null) go(near(follow)); });
     zs.querySelectorAll('[data-to]').forEach(b => b.addEventListener('click', () => go(+b.dataset.to)));
     zs.addEventListener('keydown', e => {
@@ -462,8 +471,39 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     // loaded when the slide comes near; shown when it has drawn
     const ready = () => { try { const B = ifr.contentWindow.PixelBare; if (B && B.ready()) { P = B; if (p) drive(true); setTimeout(() => box.classList.add('on'), 120); if (t.kind === 'follow') setTimeout(() => preload().then(() => drive(true)), 900); return; } } catch (e) {} setTimeout(ready, 150); };
     new IntersectionObserver((es, io) => { if (!es.some(e => e.isIntersecting)) return; io.disconnect();
-      ifr = document.createElement('iframe'); ifr.title = 'Particles'; ifr.tabIndex = -1; ifr.src = TOOL_DIR + t.src; box.append(ifr); ready();
+      ifr = document.createElement('iframe'); ifr.title = 'Particles'; ifr.tabIndex = -1; ifr.src = TOOL_DIR + t.src + TOOL_V; box.append(ifr); ready();
     }, { rootMargin: '800px 0px' }).observe(fig);
+  });
+
+  // Built environments: three columns, each its model in Particles (a building, a bridge, a city block), turned by
+  // dragging on it (sideways turns it round, up and down tilts it a little; on a touch screen only round, so the page
+  // still scrolls). While dragged it draws fast, as a drag in the tool does; let go, in full.
+  const TURNS = {
+    'graphic-system-05': [
+      { box: [664, 175, 405, 815], src: '?bare&preset=rascacielos&aspect=405:815&yaw=45&pitch=8&zoom=2.2&panY=80' },
+      { box: [1073, 175, 405, 815], src: '?bare&preset=bridge&bridge=b&aspect=405:815&yaw=30&pitch=10&zoom=2.6&panY=120' },
+      { box: [1482, 175, 406, 815], src: '?bare&preset=blocks&aspect=406:815&yaw=35&pitch=20&zoom=1.3&panY=120' },
+    ],
+  };
+  Object.entries(TURNS).forEach(([id, list]) => {
+    const fig = document.getElementById(id); if (!fig) return;
+    const img = fig.querySelector('.img'), px = v => `calc(var(--k, .5) * ${v}px)`;
+    img.classList.add('txt');
+    list.forEach(({ box: [bx, by, bw, bh], src }) => {
+      img.insertAdjacentHTML('beforeend', `<div class="tool turn" style="left:${px(bx)};top:${px(by)};width:${px(bw)};height:${px(bh)}"></div>`);
+      const box = img.lastElementChild; let ifr = null, P = null, drag = null, raf = 0;
+      const ready = () => { try { const B = ifr.contentWindow.PixelBare; if (B && B.ready()) { P = B; setTimeout(() => box.classList.add('on'), 120); return; } } catch (e) {} setTimeout(ready, 150); };
+      new IntersectionObserver((es, io) => { if (!es.some(e => e.isIntersecting)) return; io.disconnect();
+        ifr = document.createElement('iframe'); ifr.title = 'Particles'; ifr.tabIndex = -1; ifr.src = TOOL_DIR + src + TOOL_V; box.append(ifr); ready();
+      }, { rootMargin: '800px 0px' }).observe(fig);
+      box.addEventListener('pointerdown', e => { if (!P) return; box.setPointerCapture(e.pointerId); box.classList.add('grab'); drag = { x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch', ...P.view() }; });
+      box.addEventListener('pointermove', e => {
+        if (!drag) return; drag.yaw2 = drag.yaw + (e.clientX - drag.x) * .5; drag.pitch2 = drag.touch ? drag.pitch : Math.min(45, Math.max(-5, drag.pitch + (e.clientY - drag.y) * .3));
+        if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (drag) P.turnTo(drag.yaw2, drag.pitch2, false); });
+      });
+      const end = () => { if (!drag) return; const d = drag; drag = null; box.classList.remove('grab'); if (d.yaw2 !== undefined) P.turnTo(d.yaw2, d.pitch2, true); };
+      box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+    });
   });
 
   const lives = [...document.querySelectorAll('.live')];

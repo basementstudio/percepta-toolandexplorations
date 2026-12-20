@@ -3401,6 +3401,10 @@ window.PixelBare = {
   },
   // Follow shape, as its slider sets it: on the way (settle false) the pixels are sampled fast, once it rests in full
   followTo(v, settle) { S.lineFollow = clamp(v, 0, 1); sync(!settle); },
+  // The model turned by the page around (a drag on the slide): on the way drawn fast, as a drag here does; once let go,
+  // in full
+  view: () => ({ yaw: S.yaw, pitch: S.pitch }),
+  turnTo(yaw, pitch, settle) { S.yaw = ((yaw + 540) % 360 + 360) % 360 - 180; S.pitch = clamp(pitch, -89, 89); sync(!settle); },
 };
 window.PERCEPTA_SLIDERS = SLIDERS; // for the panel (DialKit): the sliders with uneven stops
 sync();
