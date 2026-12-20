@@ -20,6 +20,10 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   teclas de los menús de keyframes siguen la palabra en español (F Forma, T Todas, A Aumento, E Espacio, U lupa).
   Los **comentarios del código**, en inglés, en prosa (explican el porqué).
 - **Commits:** mensajes en español, que describan el cambio para quien usa la herramienta. Commit y push al terminar.
+  **Siempre, después de cada pedido** (20/12, a pedido), salvo que la persona diga que no: commit y push a la rama en la que
+  trabaja, así lo ve en su localhost. Su compu (Windows, `R:\Trabajo\basement\Percepta`) corre `npm run dev -- --pull`,
+  que trae la rama sola cada 15 s (`git pull --ff-only`; con cambios locales en el medio no pisa nada y avisa). Desde la
+  nube no se puede escribir en su compu.
 - **Probar:** servir el repo y abrirlo en el navegador. `npm run dev` (scripts/dev.mjs, http://localhost:5173) o
   `python3 -m http.server`. Probá con Playwright (ya instalado en las sesiones en la nube) mirando capturas: los cambios
   son visuales y hay que verlos. Hay pruebas de regresión en `tests/*.html` (cada una expone `window.testResults`).

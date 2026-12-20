@@ -36,3 +36,19 @@ http.createServer(async (req, res) => {
     res.end(data);
   } catch (e) { res.writeHead(e.code === 'ENOENT' ? 404 : 500); res.end(String(e.message || e)); }
 }).listen(port, () => console.log(`Pixel: http://localhost:${port}  (los presets se guardan en presets.json)`));
+
+// `npm run dev -- --pull` (or `node scripts/dev.mjs --pull`): every 15 s, brings in what was pushed to the branch that is
+// checked out, so a page reloaded in the browser shows the latest work without touching the console. Fast-forward only:
+// with local edits in the way it does nothing and says so, never overwriting them.
+if (process.argv.includes('--pull')) {
+  const { execFile } = await import('node:child_process');
+  let last = '';
+  const pull = () => execFile('git', ['pull', '--ff-only', '--quiet'], { cwd: root }, (err, out, errOut) => {
+    const msg = err ? 'No se pudo traer lo nuevo: ' + String(errOut || err.message).trim().split('\n')[0] : '';
+    if (msg && msg !== last) console.log(msg);
+    if (!err) execFile('git', ['log', '-1', '--format=%h %s'], { cwd: root }, (e, o) => { const h = String(o).trim(); if (!e && h !== last) { if (last) console.log('Al día: ' + h); last = h; } });
+    else last = msg;
+  });
+  pull(); setInterval(pull, 15000);
+  console.log('Trayendo lo nuevo de la rama cada 15 s (--pull)');
+}
