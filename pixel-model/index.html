@@ -506,6 +506,22 @@ const lensX = (x, f) => AW / 2 + (x - AW / 2) * f, lensY = (y, f) => AH / 2 + (y
 // units): what is rendered is what shows. (Before, it was the frame round the model's middle, and the pan only moved
 // the pixels afterwards: a model moved down lost its top at a straight line, what had been above the frame.)
 function viewBoxNow() { const ar = AW / AH, h = 1.15 / zS(), hx = ar >= 1 ? h * ar : h, hy = ar >= 1 ? h : h / ar, u = 2 * hx / AW, ox = S.panX * u, oy = S.panY * u; return { x0: -hx - ox, y0: -hy - oy, x1: hx - ox, y1: hy - oy }; }
+// Overscan: on screen, the pixels are worked out for a margin round the frame too (OVERSCAN of its width and of its
+// height on each side), so that zooming out, while the wheel only scales what is already there, has something to show
+// at the edges instead of the empty background (blocks above and below, the model cut where the frame was). Only for
+// the picture on screen (over is set by sync): exports, the timeline playing and the Forma keys are worked out for the
+// frame alone, exactly as before. The render is made larger to match (the same detail per unit), and the points keep
+// the frame's units: those in the margin only fall outside 0…AW, 0…AH.
+const OVERSCAN = .25;
+let over = 0;
+// wide(res) → [box, res] for a render of res columns over the frame: the margin a whole number of the render's pixels
+// on each side, so its pixels fall exactly where the frame's own render has them (a fraction of a pixel off moved every
+// line a little, and the picture at rest was not the same as before)
+function wide(res) {
+  const b = viewBoxNow(), w = b.x1 - b.x0, k = res / w, H = Math.max(1, Math.round(res * (b.y1 - b.y0) / w)), a = Math.round(over * res), c = Math.round(over * H);
+  if (!a && !c) return [b, res];
+  return [{ x0: b.x0 - a / k, y0: b.y0 - c / k, x1: b.x1 + a / k, y1: b.y0 + (H + c) / k }, res + 2 * a];
+}
 const DEFAULTS = {
   yaw: -20, pitch: 12, zoom: 1, panX: 0, panY: 0, lightAz: 220, lightEl: 40, ambient: .25, shadow: .65,
   count: 40000, size: 3, sizeMin: .6, sizeMax: 3, contrast: .5, threshold: 0, edge: .8, jitter: 1, seed: 1,
@@ -1061,20 +1077,18 @@ let pts = null, ptsPan = [0, 0], panSet = [0, 0];
 function build(fast, yaw) {
   if (S.anim === 'stable') return stableFrame(yaw ?? S.yaw, fast, yaw === undefined); // Estable: the pixels stay on the model
   stb = null; // leaving Estable: the next time it starts from the picture of that moment
-  const tris = viewTris(yaw), box = viewBoxNow();
+  const o = over; if (fast) over = 0; // (a quick frame, while dragging: no margin; the full one after has it)
+  const tris = viewTris(yaw), [box, res] = wide(zRes(fast ? 420 : 900)), view = viewBoxNow(); over = o;
   const az = S.lightAz * Math.PI / 180, el = S.lightEl * Math.PI / 180;
   const light = [Math.cos(el) * Math.cos(az), -Math.sin(el), Math.cos(el) * Math.sin(az) * -1 + .0001];
   // (no abs on the depth part: with it the light was mirrored to the front, 0°–180° repeated 180°–360° and turning
   // Direction a whole way round never put the light behind the model; from 180° to 360° it is as it was)
-  const buf = withAlbedo(Stipple3D.render(tris, box, zRes(fast ? 420 : 900), [light[0], light[1], light[2] + .35], { ambient: S.ambient, shadowDim: 1 - S.shadow }));
-  const e = Stipple3D.edges(buf, .02 / zS()), r = rng(S.seed);
-  // Cantidad is a density: the count for a model that would fill a third of the frame, scaled by the area it
-  // actually covers, so a slender model is not crammed darker than a broad one.
-  let area = 0; for (let i = 0; i < buf.mask.length; i++) area += buf.mask[i];
-  const want = Math.round(count() * Math.min(2, area / buf.mask.length * 3));
-  const sc = { buf, e, box };
+  const buf = withAlbedo(Stipple3D.render(tris, box, res, [light[0], light[1], light[2] + .35], { ambient: S.ambient, shadowDim: 1 - S.shadow }));
+  // (the pixels follow the lines: their count comes from the lines and Density, nothing to work out here; the edges
+  // and the covered area once computed for the modes that are gone were left out, a tenth of the time)
+  const sc = { buf, box, view };
   if (yaw === undefined) scene = sc;
-  return stipple(fast ? Math.min(want, 15000) : want, r, sc);
+  return stipple(0, rng(S.seed), sc);
 }
 // n pixels from the last render: into artboard units, square, never rotated, each a little off its sample
 // (Superposición).
@@ -1086,16 +1100,23 @@ let scene = null;
 // the light sets the pixels: closer together where dark (frequency modulation) or, with Modular el tamaño, evenly
 // spaced and smaller the lighter it is, down to nothing.
 // contour(buf, …) → [x, y, z, dark, …] in view units, one point per crossing.
-function contour(buf, cp, spn, fo, gap, pitch) {
+function contour(buf, cp, spn, fo, gap, pitch, fr = buf.box) {
   // Sampled in columns pitch apart across the picture (Tamaño + Espacio entre píxeles): in each, the line crosses
   // between two rows of the same surface (not across a jump in depth); so along a line the pixels sit evenly, and
   // they line up in columns.
   const { W, H, k, box, depth, mask, lit, ldep } = buf, out = [], jump = 6 / k;
-  const lev = new Float32Array(W * H);
+  const lev = new Float32Array(W * H), ax = fr.x0, ay = fr.y0;
+  // (places counted from the frame's own corner, the overscan margin a whole number of pixels before it, so the frame's
+  // part comes out to the same numbers as without the margin)
+  const ca = Math.round((ax - box.x0) * k), cb = Math.round((ay - box.y0) * k);
   // the lines follow the surface's depth (a picture's: its depth map too, so they follow its form even laid flat)
-  for (let i = 0; i < W * H; i++) if (mask[i]) { const Y = box.y0 + (Math.floor(i / W) + .5) / k, d = depth[i] * spn + (ldep ? ldep[i] : 0); lev[i] = (Y * (1 - fo) + (Y * cp - d) * fo) / gap; }
-  for (let X = box.x0 + pitch / 2; X < box.x1; X += pitch) {
-    const gx = (X - box.x0) * k - .5, i0 = Math.max(0, Math.min(W - 2, Math.floor(gx))), fx = Math.min(1, Math.max(0, gx - i0));
+  for (let i = 0; i < W * H; i++) if (mask[i]) { const Y = ay + (Math.floor(i / W) - cb + .5) / k, d = depth[i] * spn + (ldep ? ldep[i] : 0); lev[i] = (Y * (1 - fo) + (Y * cp - d) * fo) / gap; }
+  // (the columns sit where they would on the frame alone, ax its left edge, and carry on into the overscan margin: those
+  // of the frame stepped exactly as before, from ax, so they land on the very same values)
+  const cols = []; for (let m = Math.floor((ax - box.x0) / pitch); m >= 1; m--) cols.push(ax + pitch / 2 - m * pitch);
+  for (let X = ax + pitch / 2; X < box.x1; X += pitch) cols.push(X);
+  for (const X of cols) {
+    const gx = (X - ax) * k + ca - .5, i0 = Math.max(0, Math.min(W - 2, Math.floor(gx))), fx = Math.min(1, Math.max(0, gx - i0));
     const ok = y => mask[y * W + i0] && mask[y * W + i0 + 1] && Math.abs(depth[y * W + i0] - depth[y * W + i0 + 1]) <= jump;
     const at = (A, y) => A[y * W + i0] * (1 - fx) + A[y * W + i0 + 1] * fx;
     for (let y = 0; y < H - 1; y++) {
@@ -1104,7 +1125,7 @@ function contour(buf, cp, spn, fo, gap, pitch) {
       const a = at(lev, y), b = at(lev, y + 1); if (Math.floor(a) === Math.floor(b)) continue;
       for (let L = Math.floor(Math.min(a, b)) + 1; L <= Math.max(a, b); L++) {
         const t = (L - a) / (b - a);
-        out.push(X, box.y0 + (y + t + .5) / k, da + (db - da) * t, 1 - (at(lit, y) + (at(lit, y + 1) - at(lit, y)) * t));
+        out.push(X, ay + (y - cb + t + .5) / k, da + (db - da) * t, 1 - (at(lit, y) + (at(lit, y + 1) - at(lit, y)) * t));
       }
     }
   }
@@ -1153,7 +1174,7 @@ function linePick(raw, kA, r, at) {
 let stb = null;
 // (the zoom too: a capture holds only what its view shows, so one made zoomed in would leave the model cut once zoomed
 // out; a new zoom, a new capture)
-const stbKey = () => JSON.stringify([zS(), S.panX, S.panY, modelName, presetSeed, model && model.length, AW, AH, S.sizeMin, S.lines, S.lineGap, S.lineAM, S.lineDot, S.lineFollow, S.square, S.lightAz, S.lightEl, S.ambient, S.shadow, count(), S.size, S.contrast, S.threshold, S.edge, S.jitter, S.seed]);
+const stbKey = () => JSON.stringify([over, zS(), S.panX, S.panY, modelName, presetSeed, model && model.length, AW, AH, S.sizeMin, S.lines, S.lineGap, S.lineAM, S.lineDot, S.lineFollow, S.square, S.lightAz, S.lightEl, S.ambient, S.shadow, count(), S.size, S.contrast, S.threshold, S.edge, S.jitter, S.seed]);
 const STB_K = 8;
 const sstep = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 // the side (of STB_K, around the vertical) a model-space normal faces most, counted from the capture's own view
@@ -1161,16 +1182,15 @@ const stbSide = n => (((Math.round((-Math.atan2(n[0], n[2]) * 180 / Math.PI - st
 function stbView(v) {
   // the view v·45° round from the capture, at its tilt and zoom, stippled as the static picture is
   const keep = [S.pitch, S.zoom, S.panX, S.panY]; [S.pitch, S.zoom, S.panX, S.panY] = [stb.pitch, stb.zoom, ...stb.pan]; // (where it was in the frame: the part that shows)
-  const yaw = stb.yaw0 + v * 360 / STB_K, tris = viewTris(yaw), box = viewBoxNow(), k = AW / (box.x1 - box.x0);
+  const yaw = stb.yaw0 + v * 360 / STB_K, tris = viewTris(yaw), [wb, res] = wide(900), box = viewBoxNow(), k = AW / (box.x1 - box.x0);
   const az = S.lightAz * Math.PI / 180, el = S.lightEl * Math.PI / 180, light = [Math.cos(el) * Math.cos(az), -Math.sin(el), Math.cos(el) * Math.sin(az) * -1 + .0001];
-  const buf = withAlbedo(Stipple3D.render(tris, box, 900, [light[0], light[1], light[2] + .35], { ambient: S.ambient, shadowDim: 1 - S.shadow }));
-  const e = Stipple3D.edges(buf, .02 / zS()); let area = 0; for (let i = 0; i < buf.mask.length; i++) area += buf.mask[i];
-  const list = stipple(Math.round(count() * Math.min(2, area / buf.mask.length * 3)), rng(S.seed + v * 977), { buf, e, box });
+  const buf = withAlbedo(Stipple3D.render(tris, wb, res, [light[0], light[1], light[2] + .35], { ambient: S.ambient, shadowDim: 1 - S.shadow }));
+  const list = stipple(0, rng(S.seed + v * 977), { buf, box: wb, view: box });
   const y = yaw * Math.PI / 180, p = S.pitch * Math.PI / 180, cy = Math.cos(y), sy = Math.sin(y), cp = Math.cos(p), sp = Math.sin(p);
   const back = (X, Y, Z) => { const y1 = -Y, yy = y1 * cp + Z * sp, z1 = -y1 * sp + Z * cp; return [X * cy - z1 * sy, yy, X * sy + z1 * cy]; };
   const out = [];
   for (const q of list) {
-    const X = q.x / k + box.x0, Y = q.y / k + box.y0, ix = Math.min(buf.W - 1, Math.max(0, Math.floor((X - box.x0) * buf.k))), iy = Math.min(buf.H - 1, Math.max(0, Math.floor((Y - box.y0) * buf.k))), o = iy * buf.W + ix;
+    const X = q.x / k + box.x0, Y = q.y / k + box.y0, ix = Math.min(buf.W - 1, Math.max(0, Math.floor((X - wb.x0) * buf.k))), iy = Math.min(buf.H - 1, Math.max(0, Math.floor((Y - wb.y0) * buf.k))), o = iy * buf.W + ix;
     if (!buf.mask[o]) continue;
     let n = [buf.nrm[o * 3], buf.nrm[o * 3 + 1], buf.nrm[o * 3 + 2]]; if (n[2] < 0) n = n.map(c => -c);
     const nm = back(...n);
@@ -1186,8 +1206,8 @@ function stbView(v) {
 // the capture's own view as a depth picture (what stbSeen0 asks), made when the first side view needs it
 function stbZ0() {
   const keep = [S.pitch, S.zoom, S.panX, S.panY]; [S.pitch, S.zoom, S.panX, S.panY] = [stb.pitch, stb.zoom, ...stb.pan]; // (where it was in the frame: the part that shows)
-  const yaw = stb.yaw0, tris = viewTris(yaw), box = viewBoxNow(), y = yaw * Math.PI / 180, p = S.pitch * Math.PI / 180;
-  stb.z0 = { zb: Stipple3D.render(tris, box, 900, [0, 0, 1], { shadows: false }), box, cy: Math.cos(y), sy: Math.sin(y), cp: Math.cos(p), sp: Math.sin(p) };
+  const yaw = stb.yaw0, tris = viewTris(yaw), [box, res] = wide(900), y = yaw * Math.PI / 180, p = S.pitch * Math.PI / 180;
+  stb.z0 = { zb: Stipple3D.render(tris, box, res, [0, 0, 1], { shadows: false }), box, cy: Math.cos(y), sy: Math.sin(y), cp: Math.cos(p), sp: Math.sin(p) };
   [S.pitch, S.zoom, S.panX, S.panY] = keep;
 }
 // A capture that lives one frame only (the timeline's scale changes by the next: Zoom, the pixels' size, Relieve, so the
@@ -1210,14 +1230,16 @@ function stableFrame(yaw = S.yaw, fast, main) {
   const rel = ((yaw - stb.yaw0) % 360 + 360) % 360;
   if (!stb.views[0]) stb.views[0] = stbView(0);
   if (!stbBrief) for (let v = 1; v < STB_K; v++) { let d = Math.abs(v * 360 / STB_K - rel) % 360; d = Math.min(d, 360 - d); if (d <= 90 + 360 / STB_K / 2 + 1 && !stb.views[v]) { if (!stb.z0) stbZ0(); stb.views[v] = stbView(v); } }
-  const tris = viewTris(yaw), box = viewBoxNow(), k = AW / (box.x1 - box.x0);
-  const zb = Stipple3D.render(tris, box, zRes(fast ? 600 : 900), [0, 0, 1], { shadows: false });
-  if (main) scene = { buf: zb, e: Stipple3D.edges(zb, .02 / zS()), box };
+  // (a quick frame, while dragging, without the margin: it is drawn again in full, margin included, once let go)
+  const o = over; if (fast) over = 0;
+  const tris = viewTris(yaw), [wb, res] = wide(zRes(fast ? 600 : 900)), box = viewBoxNow(), k = AW / (box.x1 - box.x0); over = o;
+  const zb = Stipple3D.render(tris, wb, res, [0, 0, 1], { shadows: false });
+  if (main) scene = { buf: zb, box: wb, view: box };
   const y = yaw * Math.PI / 180, pp = S.pitch * Math.PI / 180, cy = Math.cos(y), sy = Math.sin(y), cp = Math.cos(pp), sp = Math.sin(pp);
   const { W, H, depth } = zb, bk = zb.k, eps = .03 / zS(), occR = 3 * bk / 390, out = [];
   for (let v = 0; v < STB_K; v++) (stb.views[v] || []).forEach((q, qi) => {
     const [x, yy, z] = q.m, x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y1 = yy * cp - z1 * sp, Z = yy * sp + z1 * cp, X = x1, Y = -y1;
-    const fx = (X - box.x0) * bk - .5, fy = (Y - box.y0) * bk - .5;
+    const fx = (X - wb.x0) * bk - .5, fy = (Y - wb.y0) * bk - .5;
     if (fx < -1 || fy < -1 || fx > W || fy > H) return;
     // turning away: its surface's normal toward the viewer, shrinking it to nothing edge-on (before it goes behind)
     const [nx, ny, nz] = q.n, nz1 = -nx * sy + nz * cy, f = ny * sp + nz1 * cp, face = sstep(-.04, .08, f);
@@ -1240,8 +1262,8 @@ const placePick = (x, y) => {
   h = Math.imul(h ^ h >>> 15, 0x85ebca6b); h = Math.imul(h ^ h >>> 13, 0xc2b2ae35); return ((h ^ h >>> 16) >>> 0) / 4294967296;
 };
 function lineStipple(sc, r) {
-  const { buf, box } = sc, kA = AW / (box.x1 - box.x0), p = S.pitch * Math.PI / 180;
-  const raw = contour(buf, Math.cos(p), Math.sin(p), S.lineFollow, S.lineGap / kA, (S.size + S.lineDot) / kA);
+  const { buf } = sc, box = sc.view || sc.box, kA = AW / (box.x1 - box.x0), p = S.pitch * Math.PI / 180; // (box: the frame; the render may reach past it, the overscan)
+  const raw = contour(buf, Math.cos(p), Math.sin(p), S.lineFollow, S.lineGap / kA, (S.size + S.lineDot) / kA, box);
   // A pixel's random colour comes from where it sits on its line (a hash of its place, 1/64 px), not from its turn in
   // the list: the lines don't depend on the light, but which pixels are picked does, so a list-order draw reshuffled
   // the colours of every pixel after one that came or went (animating the light made Palette flicker). r() is still
@@ -1683,7 +1705,7 @@ function sync(fast) {
   if (!(turn && turn.move)) panSet = [S.panX, S.panY];
   const k = JSON.stringify([zRes(900), modelName, presetSeed, AW, AH, panSet, S.yaw, S.pitch, zS(), S.lightAz, S.lightEl, S.ambient, S.shadow, count(), S.size, S.sizeMin, S.contrast, S.threshold, S.edge, S.jitter, S.seed, S.lines, S.lineGap, S.lineFollow, S.lineAM, S.lineDot, S.square, S.anim === 'stable', S.lines && S.blend && [S.blendA, S.blendB]]);
   if (zoomHold && pts && k !== key && key && JSON.stringify(JSON.parse(k).map((v, i) => i === 8 ? 0 : v)) === JSON.stringify(JSON.parse(key).map((v, i) => i === 8 ? 0 : v))) { /* zooming: the same pixels, scaled (render) */ }
-  else if (k !== key || (!fast && fastNext)) { const was = pts && zoomFrom(); fastNext = !!fast; pts = build(fast); key = k; ptsPan = [S.panX, S.panY]; ptsZ = zS(); if (was) dissolveFrom(was); }
+  else if (k !== key || (!fast && fastNext)) { const was = pts && zoomFrom(); fastNext = !!fast; over = overOk() ? OVERSCAN : 0; try { pts = build(fast); } finally { over = 0; } key = k; ptsPan = [S.panX, S.panY]; ptsZ = zS(); if (was) dissolveFrom(was); }
   // Moved in the frame (Shift + drag): the same pixels, shifted; nothing is re-sampled.
   if (ptsPan[0] !== S.panX || ptsPan[1] !== S.panY) { const dx = S.panX - ptsPan[0], dy = S.panY - ptsPan[1]; for (const p of pts) { p.x += dx; p.y += dy; } ptsPan = [S.panX, S.panY]; }
   if (S.anim !== prevAnim) {
@@ -1709,14 +1731,41 @@ let zoomHold = false, ptsZ = 0, dissolve = null;
 // pixels are drawn for real, crisp, and that drawing is the next bitmap (copied at the next notch: copying it at once
 // made the canvas finish drawing it there and then, as long as the drawing itself). Never with the particles on screen (their
 // morph follows the zoom step by step), with an animation playing, with the loupe, or while filming.
-let zSnap = null, drawnZ = 0, drawnL = 1;
+let zSnap = null, drawnZ = 0, drawnL = 1, drawnList = null, drawnT = null;
+// (the overscan only for the picture on screen, as it is looked at: not while filming or with the timeline playing)
+const overOk = () => !filming && !(typeof KF !== 'undefined' && KF.open && KF.playing);
 const zoomSnapOk = () => !shown && !dissolve && !animOn() && !LP.on && !filming && !videoSource && !prismSeen && !(KF.open && KF.playing);
-function zoomSnapTake() {
+// The bitmap reaches past the canvas by the overscan on each side: at the start of a gesture the pixels last drawn are
+// drawn once more into it, margin included (those past the frame, worked out by the overscan), so going away shows
+// them at the edges. Going closer, the next bitmap is only the canvas copied (no margin needed that way, and copying
+// costs nothing).
+function zoomSnapTake(plain) {
   if (zSnap === false || zSnap || !zoomSnapOk() || !drawnZ || !cv.width) return;
+  if (!plain && zWide && zWide.list === drawnList && zWide.z === drawnZ && zWide.l === drawnL && zWide.w === cv.width && zWide.h === cv.height) { zSnap = zWide; return; }
   const c = zoomSnapCv || (zoomSnapCv = document.createElement('canvas'));
   if (c.width !== cv.width || c.height !== cv.height) { c.width = cv.width; c.height = cv.height; }
   const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.drawImage(cv, 0, 0);
-  zSnap = { c, z: drawnZ, l: drawnL, w: cv.width, h: cv.height };
+  zSnap = { c, z: drawnZ, l: drawnL, w: cv.width, h: cv.height, mx: 0, my: 0 };
+}
+// The wide bitmap is drawn when the browser is idle after the picture has settled (drawing it as the wheel starts
+// held the first notch long enough, on a photo, for the settle to fire in the middle of the gesture).
+let zoomSnapIn = false, drawnQ = 1, zWide = null, zWideCv = null, zWideIdle = 0;
+function zoomWideLater() {
+  // (once nothing has been drawn for 400 ms, and then in idle time: never in the middle of a drag or an animation)
+  clearTimeout(zWideIdle); window.cancelIdleCallback?.(zWideIdle2);
+  zWideIdle = setTimeout(() => { zWideIdle2 = (window.requestIdleCallback || setTimeout)(zoomWideDraw, { timeout: 1500 }); }, 400);
+}
+let zWideIdle2 = 0;
+function zoomWideDraw() {
+  const list = drawnList, T = drawnT;
+  if (!list || list !== pts || zSnap || dissolve || !zoomSnapOk() || !cv.width) return;
+  if (zWide && zWide.list === list && zWide.z === drawnZ && zWide.l === drawnL && zWide.w === cv.width && zWide.h === cv.height) return;
+  const mx = Math.round(cv.width * OVERSCAN), my = Math.round(cv.height * OVERSCAN);
+  const c = zWideCv || (zWideCv = document.createElement('canvas'));
+  if (c.width !== cv.width + 2 * mx || c.height !== cv.height + 2 * my) { c.width = cv.width + 2 * mx; c.height = cv.height + 2 * my; }
+  const x = c.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height);
+  x.setTransform(T.a, T.b, T.c, T.d, T.e + mx, T.f + my); const q = viewQ; viewQ = drawnQ; draw(x, list); viewQ = q;
+  zWide = { c, list, z: drawnZ, l: drawnL, w: cv.width, h: cv.height, mx, my };
 }
 let zoomSnapCv = null;
 const DISSOLVE_MS = 320;
@@ -1774,27 +1823,29 @@ function render() {
     if (Math.abs(r - 1) < 1e-9 && Math.abs(rl - 1) > 1e-9 && rl <= 1.15 && rl >= 1 / 1.15) {
       const X = cv.width / 2, Y = cv.height / 2;
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(zSnap.c, X - X * rl, Y - Y * rl, zSnap.w * rl, zSnap.h * rl);
+      ctx.drawImage(zSnap.c, X - (X + zSnap.mx) * rl, Y - (Y + zSnap.my) * rl, zSnap.c.width * rl, zSnap.c.height * rl);
       return;
     }
     if (r <= 1.15 && Math.abs(rl - 1) < 1e-9) {
       // (scaled about the model's middle, as zoomFrom scales the pixels)
       const T = ctx.getTransform(), ox = AW / 2 + S.panX, oy = AH / 2 + S.panY, X = T.a * ox + T.e, Y = T.d * oy + T.f;
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(zSnap.c, X - X * r, Y - Y * r, zSnap.w * r, zSnap.h * r);
+      ctx.drawImage(zSnap.c, X - (X + zSnap.mx) * r, Y - (Y + zSnap.my) * r, zSnap.c.width * r, zSnap.c.height * r);
       return;
     }
-    zSnap = null; // (too close for the bitmap: drawn for real below, and taken again from that)
+    zSnap = null; zoomSnapIn = true; // (too close for the bitmap: drawn for real below, and taken again from that)
   }
   const list = shown || zoomFrom() || dissolving() || pts;
   if (!list) return;
   prismBusy = false;
-  draw(ctx, list); viewQ = 1; drawnZ = zS(); drawnL = lens(); // (going closer past the bitmap: this crisp drawing is the next one, taken at the next notch, once the canvas has drawn it)
+  draw(ctx, list); drawnQ = viewQ; viewQ = 1; drawnZ = zS(); drawnL = lens(); drawnList = list; drawnT = ctx.getTransform(); if (list === pts && !dissolve) zoomWideLater(); // (going closer past the bitmap: this crisp drawing is the next one, taken at the next notch, once the canvas has drawn it)
   loupeSrc = { list, v, z, w }; loupePaint(); // (the Lupa over it, drawn again with it)
   // moving bubbles: the picture is drawn again every frame while prisms show
   if (PrismSprite.pending && !filming) prismBusy = true; // (some drawings left for the next frame)
   cancelAnimationFrame(prismRaf); if (prismBusy && !filming) prismRaf = requestAnimationFrame(render);
-  $('#stats').textContent = `${list.length.toLocaleString('en')} pixels · ${modelName} · drag to turn, Shift to move (double-click: center)`;
+  // (those in the frame: the overscan's margin is not counted)
+  let nIn = 0; for (const p of list) if (p.x >= 0 && p.y >= 0 && p.x <= AW && p.y <= AH) nIn++;
+  $('#stats').textContent = `${nIn.toLocaleString('en')} pixels · ${modelName} · drag to turn, Shift to move (double-click: center)`;
 }
 new ResizeObserver(() => pts && schedule()).observe(stage);
 
@@ -1835,7 +1886,7 @@ frame.addEventListener('dblclick', () => { if (S.panX || S.panY) { S.panX = S.pa
 addEventListener('keydown', e => { if (e.key === 'Shift' && !turn) frame.classList.add('moving'); });
 addEventListener('keyup', e => { if (e.key === 'Shift' && !turn) frame.classList.remove('moving'); });
 frame.addEventListener('pointerup', endTurn); frame.addEventListener('pointercancel', endTurn);
-frame.addEventListener('wheel', e => { e.preventDefault(); S.zoom = clamp(S.zoom * Math.exp(-e.deltaY * .0015), .4, zMax()); zoomHold = true; zoomSnapTake(); sync(true); zoomHold = false; clearTimeout(frame.t); frame.t = setTimeout(() => { zSnap = null; sync(); }, 200); }, { passive: false });
+frame.addEventListener('wheel', e => { e.preventDefault(); S.zoom = clamp(S.zoom * Math.exp(-e.deltaY * .0015), .4, zMax()); zoomHold = true; zoomSnapTake(zoomSnapIn); sync(true); zoomHold = false; clearTimeout(frame.t); frame.t = setTimeout(() => { zSnap = null; zoomSnapIn = false; sync(); }, 200); }, { passive: false });
 
 // ---------- Animation ----------
 // Every animation is a loop of Duración del loop seconds, played on screen and exported as is. A mano: the
@@ -2209,7 +2260,9 @@ async function stripPNG(W, H, paint) {
   const ihdr = new Uint8Array(13), v = new DataView(ihdr.buffer); v.setUint32(0, W); v.setUint32(4, H); ihdr.set([8, 6, 0, 0, 0], 8);
   return new Blob([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), ...chunk('IHDR', ihdr), ...chunk('IDAT', z), ...chunk('IEND', new Uint8Array(0))], { type: 'image/png' });
 }
-const exportList = () => S.anim === 'paint' ? (shown || []) : pts;
+// the pixels on screen that touch the frame (the overscan's margin left out: exports and Transiciones take the frame)
+const ptsIn = (list = pts) => { if (!list) return list; const m = S.size * lens() / 2 + 1; return list.filter(p => p.x > -m && p.y > -m && p.x < AW + m && p.y < AH + m); };
+const exportList = () => S.anim === 'paint' ? (shown || []) : ptsIn();
 function exportBox() {
   const b = loupeBox(bounds(exportList())); return b ? { b, z: 1 } : null;
 }

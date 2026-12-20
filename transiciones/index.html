@@ -278,7 +278,7 @@ async function pixelDots(file) {
   if (run !== pxRun) return null;
   ev('key = ""; sync()');
   const out = ev(`(() => { const box = viewBoxNow(), k = AW / (box.x1 - box.x0), [cx, cy, cz, r] = fitAt, ar = reliefSrc.ar;
-    return pts.map(p => { const X = (p.x - S.panX) / k + box.x0, Y = (p.y - S.panY) / k + box.y0, s = sizeOf(p), z = p.sc === undefined ? s : s * p.sc;
+    return (typeof ptsIn === 'function' ? ptsIn() : pts).map(p => { const X = (p.x - S.panX) / k + box.x0, Y = (p.y - S.panY) / k + box.y0, s = sizeOf(p), z = p.sc === undefined ? s : s * p.sc;
       return [(X * r + cx) / ar + .5, .5 - (-Y * r + cy), z / k * r / ar, colorOf(p)]; }); })()`);
   status(''); return out;
 }
