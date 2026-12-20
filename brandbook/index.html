@@ -90,16 +90,19 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 .tl ::selection { background: rgba(123,82,212,.25); }
 /* A slide with the tool inside it: where Figma has a video, the tool itself (Particles in its bare mode) in an iframe, in
    screen pixels (not scaled: it draws at the screen's own resolution), under HTML controls drawn on the slide's grid. */
-.tool { position: absolute; overflow: hidden; background: #fafafa; }
+.tool { position: absolute; overflow: hidden; }
+.tool.on { background: #fafafa; }
 .tool iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; opacity: 0; transition: opacity .6s; }
 .tool.on iframe { opacity: 1; }
 .ctl { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform: scale(var(--k, .5)); transform-origin: 0 0; pointer-events: none; }
 .zs { position: absolute; width: 483px; height: 71px; padding: 12px 24px; border-radius: 48px; pointer-events: auto; user-select: none; -webkit-user-select: none; touch-action: none;
-  background: rgba(250,250,250,.2); -webkit-backdrop-filter: blur(2.5px) saturate(1.1); backdrop-filter: blur(2.5px) saturate(1.1);
-  box-shadow: inset 1px 1px 1px rgba(255,255,255,.95), inset -1px -1px 1px rgba(255,255,255,.6), inset 0 0 12px rgba(255,255,255,.5), 0 0 0 .5px rgba(17,17,17,.05); }
-.zs .trk { position: relative; height: 24px; margin: 0 12px; cursor: pointer; }
-.zs .trk::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 1px; background: linear-gradient(90deg, #fafafa, #cbcbcb 10%, #cbcbcb 90%, #fafafa); }
-.zs .knob { position: absolute; top: 7.5px; left: calc(var(--p, 0) * 100% - 4.5px); width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1px #cbcbcb, 0 0 4px rgba(0,0,0,.15); cursor: grab; }
+  background: rgba(250,250,250,.3); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  box-shadow: 0 0 16px rgba(0,0,0,.05), inset 1px 1px 1px rgba(255,255,255,.9), inset -1px -1px 1px rgba(255,255,255,.5); }
+.zs .trk { position: relative; height: 24px; cursor: pointer; }
+.zs .trk::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 1px; background: #cbcbcb; }
+.zs .trk::after { content: ""; position: absolute; right: 0; top: 10px; width: 1px; height: 4px; background: #cbcbcb; }
+.zs .knob { position: absolute; top: 6px; left: calc(var(--p, 0) * (100% - 12px)); width: 12px; height: 12px; border-radius: 50%; background: #fafafa; box-shadow: inset 0 0 0 1.33px #cbcbcb, 0 0 5.33px rgba(0,0,0,.15); cursor: grab; }
+.tool canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .zs:focus-visible { outline: 2px solid rgba(123,82,212,.5); outline-offset: 2px; }
 .zs .ends { display: flex; justify-content: space-between; }
 .zs .ends button { all: unset; cursor: pointer; font: 400 18px/23.4px var(--font); letter-spacing: -.36px; color: #111; transition: opacity .25s; }
@@ -188,6 +191,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   <section class="log">
     <h2>Changelog</h2>
     <ul>
+      <li><time>2026-12-20</time>Graphic System 4.2, The dot: a flat disc from afar that comes apart into the particle as the slider goes up close. 4.4, Following the shape: the High Bridge in Particles, with Follow shape in three stops (1, 0.5, 0), preloaded so it moves smoothly. The sliders follow the new Figma design, on the panel's lower edge. Look closer no longer leaves empty bands at the edges when zooming back out.</li>
       <li><time>2026-12-18</time>Graphic System 4.1, Look closer: the picture is the Particles tool itself, live, not a video. From afar / Up close works: Up close zooms into the skyscraper, on an eased curve, until each particle is whole; the knob can be dragged too.</li>
       <li><time>2026-12-18</time>Updated from Figma: a new Logotype cover; Graphic System rewritten (The concept, Look closer, The dot, Following the shape, Built environments, Color modes, The magnifying glass, Creating an illustration, Imagery); Photography Style gets Portrait and Lifestyle photography; Layouts gets its grids and social media posts; Iconography gets the icon set, usage guidelines, application and instructions. Color combinations and Color modes have real text again.</li>
       <li><time>2026-12-18</time>The slides' text is now real text, not part of the image: it can be selected, copied and searched, and it stays sharp at any size. It is set in the brand fonts (texts drawn in Geist, Arial or other fonts in Figma now use ABC Areal). The type specimens of other typefaces and the rotated business card stay as image.</li>
@@ -201,6 +205,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 </main>
 
 <script src="texts.js"></script>
+<script src="../prism-sprite.js?v=20261219"></script>
 <script>
 {
   // Each chapter: its slides as they are in Figma (row by row in the Brandbook section; node ids for updating them).
@@ -362,23 +367,77 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   // Look closer: From afar → Up close zooms in, evenly in scale, until each particle is whole (Morph to), on an
   // ease-in-out curve; dragging the knob follows it, eased.
   const TOOL_DIR = '../pixel-model/';
+  // Slides whose panel is the tool itself, under a slider as Figma draws it (20/12: 483 × 71 at 1033, 890, half over
+  // the panel's lower edge). Each says how the slider's place p (0 … 1) drives it: the zoom of Particles (Look closer),
+  // the particle drawn here (The dot), or Follow shape in three stops (Following the shape).
+  const BOX = [662, 156, 1225, 768], SLIDER = [1033, 890];
   const TOOLS = {
-    'graphic-system-02': { box: [662, 156, 1225, 768], src: '?bare&preset=rascacielos&aspect=1225:768&yaw=45&pitch=15&zoom=3.9&panX=29&panY=762', z0: 3.9, slider: [1033, 703] },
+    'graphic-system-02': { kind: 'zoom', label: 'From afar to up close', ends: [['From afar', 0], ['Up close', 1]],
+      src: '?bare&preset=rascacielos&aspect=1225:768&yaw=45&pitch=15&zoom=3.9&panX=29&panY=762', z0: 3.9 },
+    // the dot: one flat disc from afar; closer, it comes apart into the radial screen of dots (the particle)
+    'graphic-system-03': { kind: 'dot', label: 'From afar to up close', ends: [['From afar', 0], ['Up close', 1]] },
+    // Follow shape 1, then 0.5, then 0 (Figma has the labels the other way round)
+    'graphic-system-04': { kind: 'follow', label: 'Follow shape', ends: [['1', 0], ['0.5', .5], ['0', 1]], stops: [0, .5, 1],
+      src: '?bare&preset=bridge&bridge=b&aspect=1225:768&yaw=40&pitch=22&zoom=2.4&panX=-120&lineFollow=1' },
   };
   const ease = u => u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
+  const DOT = '#7B52D4';
   Object.entries(TOOLS).forEach(([id, t]) => {
     const fig = document.getElementById(id); if (!fig) return;
-    const img = fig.querySelector('.img'), [bx, by, bw, bh] = t.box, px = v => `calc(var(--k, .5) * ${v}px)`;
+    const img = fig.querySelector('.img'), [bx, by, bw, bh] = BOX, px = v => `calc(var(--k, .5) * ${v}px)`;
     img.classList.add('txt'); // (for --k)
+    // (the slider's own captions in the text layer are the ones drawn here)
+    img.querySelectorAll('.tl > *').forEach(el => { const x = parseFloat(el.style.left), y = parseFloat(el.style.top); if (x >= bx && x < bx + bw && y >= by && y < SLIDER[1] + 71) el.remove(); });
     img.insertAdjacentHTML('beforeend', `<div class="tool" style="left:${px(bx)};top:${px(by)};width:${px(bw)};height:${px(bh)};border-radius:${px(7)}"></div>`
-      + `<div class="ctl"><div class="zs" style="left:${t.slider[0]}px;top:${t.slider[1]}px" role="slider" tabindex="0" aria-label="From afar to up close" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">`
-      + '<div class="trk"><i class="knob"></i></div><div class="ends"><button type="button" data-to="0">From afar</button><button type="button" data-to="1">Up close</button></div></div></div>');
+      + `<div class="ctl"><div class="zs" style="left:${SLIDER[0]}px;top:${SLIDER[1]}px" role="slider" tabindex="0" aria-label="${t.label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">`
+      + '<div class="trk"><i class="knob"></i></div><div class="ends">' + t.ends.map(([l, v]) => `<button type="button" data-to="${v}">${l}</button>`).join('') + '</div></div></div>');
     const box = img.querySelector('.tool'), zs = img.querySelector('.zs'), trk = zs.querySelector('.trk');
-    let ifr = null, P = null, p = 0, tw = null, follow = null, settleT = 0;
-    const zoomAt = v => t.z0 * (P.zoomMax() / t.z0) ** v;
+    let ifr = null, P = null, p = 0, tw = null, follow = null, settleT = 0, cv = null;
     const show = () => { zs.style.setProperty('--p', p); zs.setAttribute('aria-valuenow', Math.round(p * 100)); };
-    // while it moves the tool scales what it drew; once still (200 ms), it draws that zoom anew
-    const apply = () => { show(); if (!P) return; P.zoomTo(zoomAt(p), false); clearTimeout(settleT); settleT = setTimeout(() => P.zoomTo(zoomAt(p), true), 200); };
+    // The dot, drawn here: a disc that opens into Particles' particle (PrismSprite.radial: 1 the flat disc, 0 open);
+    // it grows a little as it comes closer.
+    const drawDot = () => {
+      if (!cv) return; const r0 = box.getBoundingClientRect(), d = devicePixelRatio || 1, W = Math.round(r0.width * d), H = Math.round(r0.height * d);
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      const x = cv.getContext('2d'), k = W / bw, R = (64 + 60 * p) * k;
+      x.clearRect(0, 0, W, H); x.fillStyle = DOT; x.beginPath();
+      // (from .85: past it the particle is only its middle dot growing into the disc, so the slider's first stretch would
+      // shrink a disc before anything came apart)
+      for (const [a, b, dd] of PrismSprite.radial(R, .85 * (1 - p), 45)) { const r = dd / 2; if (r <= .05) continue; x.moveTo(W / 2 + a + r, H / 2 + b); x.arc(W / 2 + a, H / 2 + b, r, 0, Math.PI * 2); }
+      x.fill();
+    };
+    // Follow shape, preloaded: each value takes Particles ~0.4 s to sample anew (too slow to follow the slider), so once
+    // the bridge is in, it is drawn at nine values from 1 to 0 (the three stops first), one after the other with a
+    // breath between, and kept as pictures; the slider then shows them, the two around its place faded one into the
+    // other. Until a value is in, the tool itself draws it.
+    const FOLLOW = [1, .5, 0, .75, .25, .875, .625, .375, .125], pics = new Map(); let ov = null;
+    const frames = n => new Promise(r => { const f = () => --n ? requestAnimationFrame(f) : r(); requestAnimationFrame(f); });
+    const preload = async () => {
+      const src = ifr.contentDocument.getElementById('cv');
+      for (const v of FOLLOW) {
+        P.followTo(v, true); await frames(2);
+        const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0);
+        pics.set(v, c); await new Promise(r => setTimeout(r, 120));
+      }
+      P.followTo(1 - p, true);
+    };
+    const drawFollow = () => {
+      const f = 1 - p, have = [...pics.keys()], lo = Math.max(...have.filter(v => v <= f + 1e-6)), hi = Math.min(...have.filter(v => v >= f - 1e-6));
+      if (!isFinite(lo) || !isFinite(hi) || hi - lo > .5) return false;
+      if (!ov) { ov = document.createElement('canvas'); box.append(ov); }
+      const a = pics.get(lo), b = pics.get(hi), u = hi > lo ? (f - lo) / (hi - lo) : 0;
+      if (ov.width !== a.width || ov.height !== a.height) { ov.width = a.width; ov.height = a.height; }
+      const x = ov.getContext('2d'); x.clearRect(0, 0, ov.width, ov.height);
+      x.globalAlpha = 1 - u; x.drawImage(a, 0, 0); if (u > 0) { x.globalAlpha = u; x.drawImage(b, 0, 0); } x.globalAlpha = 1;
+      return true;
+    };
+    // while it moves the tool works fast; once still (200 ms) it draws in full
+    const drive = settle => {
+      if (t.kind === 'dot') return drawDot(); if (!P) return;
+      if (t.kind === 'zoom') P.zoomTo(t.z0 * (P.zoomMax() / t.z0) ** p, settle);
+      else if (!drawFollow() && settle) { if (ov) ov.remove(), ov = null; P.followTo(1 - p, true); }
+    };
+    const apply = () => { show(); drive(false); clearTimeout(settleT); settleT = setTimeout(() => drive(true), 200); };
     const step = now => {
       if (tw) { const u = Math.min(1, (now - tw.t0) / tw.dur); p = tw.a + (tw.b - tw.a) * ease(u); if (u >= 1) tw = null; }
       else if (follow !== null) { p += (follow - p) * .16; if (Math.abs(follow - p) < .0005) { p = follow; if (!drag) follow = null; } }
@@ -386,15 +445,22 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     };
     const go = b => { b = Math.min(1, Math.max(0, b)); if (Math.abs(b - p) < 1e-4) return; const run = !tw && follow === null; follow = null; tw = { a: p, b, t0: performance.now(), dur: 700 + 1900 * Math.abs(b - p) }; if (run) requestAnimationFrame(step); };
     const toward = b => { const run = !tw && follow === null; tw = null; follow = Math.min(1, Math.max(0, b)); if (run) requestAnimationFrame(step); };
-    const at = e => { const r = trk.getBoundingClientRect(); return (e.clientX - r.left) / r.width; };
+    // (with stops, the slider comes to rest on the nearest one)
+    const near = v => t.stops ? t.stops.reduce((a, s) => Math.abs(s - v) < Math.abs(a - v) ? s : a) : v;
+    const at = e => { const r = trk.getBoundingClientRect(); return (e.clientX - r.left - 6) / (r.width - 12); };
     let drag = false;
-    trk.addEventListener('pointerdown', e => { drag = true; trk.setPointerCapture(e.pointerId); e.target.classList.contains('knob') ? toward(at(e)) : go(at(e)); });
+    trk.addEventListener('pointerdown', e => { drag = true; trk.setPointerCapture(e.pointerId); e.target.classList.contains('knob') ? toward(at(e)) : go(near(at(e))); });
     trk.addEventListener('pointermove', e => { if (drag && e.buttons) toward(at(e)); });
-    trk.addEventListener('pointerup', () => { drag = false; });
+    trk.addEventListener('pointerup', () => { drag = false; if (t.stops && follow !== null) go(near(follow)); });
     zs.querySelectorAll('[data-to]').forEach(b => b.addEventListener('click', () => go(+b.dataset.to)));
-    zs.addEventListener('keydown', e => { const d = { ArrowRight: .1, ArrowUp: .1, ArrowLeft: -.1, ArrowDown: -.1 }[e.key]; if (d) { e.preventDefault(); go(p + d); } if (e.key === 'Home') go(0); if (e.key === 'End') go(1); });
+    zs.addEventListener('keydown', e => {
+      const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+      if (d) { e.preventDefault(); if (!t.stops) go(p + d * .1); else { const i = t.stops.indexOf(near(p)); go(t.stops[Math.max(0, Math.min(t.stops.length - 1, i + d))]); } }
+      if (e.key === 'Home') go(0); if (e.key === 'End') go(1);
+    });
+    if (t.kind === 'dot') { cv = document.createElement('canvas'); box.append(cv); box.classList.add('on'); drawDot(); new ResizeObserver(drawDot).observe(box); return; }
     // loaded when the slide comes near; shown when it has drawn
-    const ready = () => { try { const B = ifr.contentWindow.PixelBare; if (B && B.ready()) { P = B; if (p) P.zoomTo(zoomAt(p), true); setTimeout(() => box.classList.add('on'), 120); return; } } catch (e) {} setTimeout(ready, 150); };
+    const ready = () => { try { const B = ifr.contentWindow.PixelBare; if (B && B.ready()) { P = B; if (p) drive(true); setTimeout(() => box.classList.add('on'), 120); if (t.kind === 'follow') setTimeout(() => preload().then(() => drive(true)), 900); return; } } catch (e) {} setTimeout(ready, 150); };
     new IntersectionObserver((es, io) => { if (!es.some(e => e.isIntersecting)) return; io.disconnect();
       ifr = document.createElement('iframe'); ifr.title = 'Particles'; ifr.tabIndex = -1; ifr.src = TOOL_DIR + t.src; box.append(ifr); ready();
     }, { rootMargin: '800px 0px' }).observe(fig);

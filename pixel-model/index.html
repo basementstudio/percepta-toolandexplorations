@@ -533,7 +533,7 @@ const DEFAULTS = {
 };
 const S = structuredClone(DEFAULTS);
 // (bare: the proportion of the box it fills, e.g. ?aspect=1227:770, and its view: ?yaw= ?pitch= ?zoom= ?panX= ?panY=)
-if (BARE) { const q = new URLSearchParams(location.search); if (/^\d+(\.\d+)?:\d+(\.\d+)?$/.test(q.get('aspect') || '')) S.aspect = q.get('aspect'); for (const k of ['yaw', 'pitch', 'zoom', 'panX', 'panY']) if (q.has(k) && isFinite(+q.get(k))) S[k] = +q.get(k); }
+if (BARE) { const q = new URLSearchParams(location.search); if (/^\d+(\.\d+)?:\d+(\.\d+)?$/.test(q.get('aspect') || '')) S.aspect = q.get('aspect'); for (const k of ['yaw', 'pitch', 'zoom', 'panX', 'panY', 'lineFollow']) if (q.has(k) && isFinite(+q.get(k))) S[k] = +q.get(k); if (/^[a-d]$/.test(q.get('bridge') || '')) S.bridge = q.get('bridge'); }
 const roundNow = () => true; // the pixel is always round
 // A lower Previsualización (the timeline open, not exporting) makes the model's own depth map smaller too: on every
 // frame the model is drawn into it to find what shows and how it is lit, the most of a frame's work, and it was
@@ -3398,6 +3398,8 @@ window.PixelBare = {
     if (settle) { zSnap = null; sync(); return; }
     zoomHold = true; zoomSnapTake(); sync(true); zoomHold = false;
   },
+  // Follow shape, as its slider sets it: on the way (settle false) the pixels are sampled fast, once it rests in full
+  followTo(v, settle) { S.lineFollow = clamp(v, 0, 1); sync(!settle); },
 };
 window.PERCEPTA_SLIDERS = SLIDERS; // for the panel (DialKit): the sliders with uneven stops
 sync();
