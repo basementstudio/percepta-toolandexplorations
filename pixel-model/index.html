@@ -1769,7 +1769,9 @@ function render() {
     // Past ×2.5 the zoom is a lens over the picture, about the frame's middle: there the bitmap is scaled by the lens
     // (before, only by the part under ×2.5, so past it the picture stood still until the wheel stopped).
     const r = zS() / zSnap.z, rl = lens() / zSnap.l;
-    if (Math.abs(r - 1) < 1e-9 && Math.abs(rl - 1) > 1e-9 && rl <= 1.15) {
+    // (only up to 1.15 times either way: shrunk further, the bitmap left the frame's edges empty, a block in the middle
+    // until the wheel stopped; past the lens the pixels cover the whole frame, so they are drawn for real instead)
+    if (Math.abs(r - 1) < 1e-9 && Math.abs(rl - 1) > 1e-9 && rl <= 1.15 && rl >= 1 / 1.15) {
       const X = cv.width / 2, Y = cv.height / 2;
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(zSnap.c, X - X * rl, Y - Y * rl, zSnap.w * rl, zSnap.h * rl);

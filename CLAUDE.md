@@ -242,7 +242,7 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   (un corte recto).
 - **La cámara es independiente:** cambiar un parámetro nunca reencuadra ni hace zoom out; solo otro modelo se reencuadra.
 - **Pasado ×2,5 la foto del zoom se escala por la lupa** (18/12): antes solo seguía la parte del zoom de hasta ×2,5, así
-  que entre ×2,5 y donde aparecen las partículas el cuadro quedaba quieto hasta soltar la rueda (`drawnL`, `zSnap.l`).
+  que entre ×2,5 y donde aparecen las partículas el cuadro quedaba quieto hasta soltar la rueda (`drawnL`, `zSnap.l`). La foto se usa solo hasta 1,15 veces hacia cada lado (20/12): alejándose, achicada más allá dejaba un bloque en el medio y los bordes vacíos (los "bloques blancos" de Look closer) hasta soltar; ahí los puntos cubren el cuadro entero, así que se dibujan de verdad.
 - **Zoom con la rueda sin flicker:** mientras gira, los puntos que hay se escalan como una imagen (no se vuelven a
   sortear en cada paso); al detenerse (200 ms) entra el set nuevo con un fundido punto por punto (`zoomFrom`, `dissolving`).
   **Mientras gira, se escala una foto del cuadro** (`zSnap`: una copia del lienzo, no cada punto dibujado de nuevo):
