@@ -178,7 +178,7 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   cover y de Logomark grid (`logotype-02`) no están en la imagen** (`GRIDS`): cada una es dos capas, `slides/<id>-gv.webp`
   y `-gh.webp` (#111 con el alfa de cada píxel, sacado de la captura de Figma; lo tapado por letras, puntos o cruces,
   interpolado a lo largo de la línea), y cada línea es una franja de 7 px de su capa que entra con `clip-path`: las
-  verticales de arriba abajo, las horizontales de izquierda a derecha, una tras otra, 1,2 s con curva Smooth. En el fondo,
+  verticales de arriba abajo, las horizontales de izquierda a derecha, una tras otra, 2 s cada una (21/12, a pedido: "al menos 2 segundos"; antes 1,2 s) con curva Smooth. En el fondo,
   las líneas se borraron (en Logomark grid, todo el recuadro a #FAFAFA salvo los puntos). Para rehacerlas: leer la captura
   de Figma a 1920 y las coordenadas de las líneas (`get_metadata`) y volver a sacar las capas.
   **Slides con la herramienta adentro** (18/12, a pedido: "que no sea mp4, que la tool esté embebida"): donde la slide de
