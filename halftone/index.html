@@ -1233,6 +1233,7 @@ document.fonts && document.fonts.ready.then(() => { fields.clear(); srcKey = '';
 // Particles draws it in the same box)
 const bareQ = new URLSearchParams(location.search);
 if (BARE && bareQ.has('logo')) {
+  if (+bareQ.get('cell') > 0) S.cell = clamp(+bareQ.get('cell'), 2, 120); // (the cell: big, so each dot in the loupe is a whole particle)
   const [aw, ah] = (bareQ.get('aspect') || '1:1').split(':').map(Number), [x0, y0, x1, y1] = (bareQ.get('box') || '.3,.1,.7,.9').split(',').map(Number);
   const D = [[20, 20], [68, 20], [20, 68], [68, 68], [116, 68], [20, 116], [68, 116], [116, 116], [20, 164], [68, 164], [20, 212], [20, 260]];
   const VH = 280 / (y1 - y0), VW = VH * aw / ah, ox = (x0 + x1) / 2 * VW - 68, oy = y0 * VH; // (its height sets the scale; centred across the box)

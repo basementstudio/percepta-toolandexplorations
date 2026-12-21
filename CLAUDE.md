@@ -187,8 +187,14 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   iframes, Particles (Palette) y **Halftone bare** (`halftone/?bare&logo&aspect=&box=`: el logo en negro, vectorial, y la
   lupa con `LP.only`: halftone solo adentro; `window.HalftoneBare.loupeTo`); la lupa recorre los discos del logo sola
   (Catmull-Rom, uno cada 2,4 s) o sigue al puntero (`PixelBare.loupeTo`). Particles: Tamaño 1,5, Aumento ×10; Halftone:
-  Tamaño 1, Aumento ×3,5 (a ×10 se ve solo trama, sin el borde del disco, y vacía entre discos) (pidió "size a full": ×4 se veía como una mancha). Los fondos de 06 y 07 llevan el primer cuadro horneado.
-  Los iframes comparten el hilo: la precarga de Follow shape (puente A) traba la ola si coinciden.
+  Tamaño 1, Aumento ×3,5 y **celda 36** (`&cell=`, `HT_CELL`; 21/12, a pedido: "la partícula más grande posible": 2 a 3
+  partículas enteras y abiertas a lo ancho de la lupa, y se ve el borde de cada disco) (pidió "size a full": ×4 se veía como una mancha). Los fondos de 06 y 07 llevan el primer cuadro horneado.
+  **Las herramientas del brandbook cargan de a una** (21/12: "no anda"; `queueLoad`, `pumpLoad`): comparten el hilo, y
+  ocho Particles cargando juntas no respondían por uno o dos minutos en una compu lenta (medido con la CPU a 1/6: Color
+  50 s, Follow 143 s). La cola elige la más cercana a la pantalla cuando el scroll de la página se detiene (300 ms; no el
+  de otros elementos: el índice scrollea solo) y espera a que la anterior esté lista (o 20 s). Follow precarga solo los
+  3 stops (antes 9). Color muestra One color apenas está y dibuja los demás después; un modo cliqueado antes de estar
+  se dibuja en el momento. Desde que llegás: Color ~1 s, la lupa ~3 s.
 - `toolbar.js` — compartido: **barra de arriba** (Percepta · Pixel · Halftone; sumar una herramienta: `EXPLORATIONS`;
   sin Home), paletas, toggle claro / oscuro, panel DialKit, presets compartidos entre mitades, etc. `photo-preset/`
   sigue, sin enlaces: se abre por su dirección.

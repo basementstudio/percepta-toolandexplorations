@@ -204,6 +204,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   <section class="log">
     <h2>Changelog</h2>
     <ul>
+      <li><time>2026-12-21</time>The live tools load one at a time, the nearest first, so each answers within a second or two of reaching it. In The magnifying glass, Halftone's loupe shows each dot as a whole, large particle.</li>
       <li><time>2026-12-21</time>Color modes: the Percepta mark in Particles; the mode bar switches One color, Palette, Monochrome and Gradients with a wave from top to bottom. The magnifying glass: the loupe travels over the mark by itself (or follows the pointer); the bar switches between Particles and Halftone, where the mark is flat black vector and only the loupe shows the halftone.</li>
       <li><time>2026-12-20</time>Built environments: a building, a bridge and a city block, each live in Particles; drag one to turn it. The dot keeps one size from solid disc to open particle. Following the shape: a suspension bridge, closer, and the slider snaps to 1, 0.5 and 0.</li>
       <li><time>2026-12-20</time>Graphic System 4.2, The dot: a flat disc from afar that comes apart into the particle as the slider goes up close. 4.4, Following the shape: the High Bridge in Particles, with Follow shape in three stops (1, 0.5, 0), preloaded so it moves smoothly. (Bridge model: <a href="https://sketchfab.com/3d-models/nyc-the-high-bridge-1a98cc4fe0064c009f4c2da35f0fc232">“NYC, The High Bridge”</a> by 99.Miles, <a href="http://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.) The sliders follow the new Figma design, on the panel's lower edge. Look closer no longer leaves empty bands at the edges when zooming back out.</li>
@@ -381,6 +382,21 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   // tool's first frame in that box (so nothing jumps when it fades in), and the controls are HTML on the slide.
   // Look closer: From afar → Up close zooms in, evenly in scale, until each particle is whole (Morph to), on an
   // ease-in-out curve; dragging the knob follows it, eased.
+  // The tools load one at a time, the one nearest what is on screen first: they share one thread, and eight of them
+  // loading together (Look closer, Built environments' three, the bridge, Color modes, the loupe's two) kept every one
+  // of them from answering for a minute or two on a slower computer. Each start() resolves once its tool is ready (and
+  // preloaded); one that hangs gives way after 20 s.
+  const LOADQ = []; let loadBusy = false;
+  const queueLoad = (el, start) => { LOADQ.push({ el, start }); pumpLoad(); };
+  // (and it chooses once the scrolling stops: scrolling down quickly, the first slide met is not the one to load first)
+  let scrolledAt = 0; addEventListener('scroll', () => scrolledAt = performance.now(), { passive: true }); // (the page's own scroll only: the index scrolls itself along)
+  const pumpLoad = () => {
+    if (loadBusy || !LOADQ.length) return;
+    const idle = performance.now() - scrolledAt; if (idle < 300) { clearTimeout(pumpLoad.t); pumpLoad.t = setTimeout(pumpLoad, 310 - idle); return; }
+    const far = q => { const r = q.el.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2); };
+    LOADQ.sort((a, b) => far(a) - far(b)); const q = LOADQ.shift(); loadBusy = true;
+    Promise.race([Promise.resolve().then(q.start).catch(() => {}), new Promise(r => setTimeout(r, 20000))]).then(() => { loadBusy = false; setTimeout(pumpLoad, 50); });
+  };
   const TOOL_DIR = '../pixel-model/', TOOL_V = '&v=20261221'; // (the version: a cached Particles without PixelBare.turnTo never mixes in)
   // Slides whose panel is the tool itself, under a slider as Figma draws it (20/12: 483 × 71 at 1033, 890, half over
   // the panel's lower edge). Each says how the slider's place p (0 … 1) drives it: the zoom of Particles (Look closer),
@@ -441,10 +457,10 @@ body.folded main { margin-left: 0; padding-left: 72px; }
       x.fill();
     };
     // Follow shape, preloaded: each value takes Particles ~0.4 s to sample anew (too slow to follow the slider), so once
-    // the bridge is in, it is drawn at nine values from 1 to 0 (the three stops first), one after the other with a
-    // breath between, and kept as pictures; the slider then shows them, the two around its place faded one into the
-    // other. Until a value is in, the tool itself draws it.
-    const FOLLOW = [1, .5, 0, .75, .25, .875, .625, .375, .125], pics = new Map(); let ov = null;
+    // the bridge is in, it is drawn at the slider's three stops (1, 0.5, 0), one after the other with a breath between,
+    // and kept as pictures; on the way from one stop to the next the two are faded one into the other. (Nine values
+    // were drawn before: three times the wait, for in-betweens the slider, snapping to the stops, only passes by.)
+    const FOLLOW = [1, .5, 0], pics = new Map(); let ov = null;
     const frames = n => new Promise(r => { const f = () => --n ? requestAnimationFrame(f) : r(); requestAnimationFrame(f); });
     const preload = async () => {
       const src = ifr.contentDocument.getElementById('cv');
@@ -498,11 +514,11 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     // loaded when the slide comes near; shown when it has drawn
     // (Following the shape stays on its first frame, which the slide's background holds, until all nine values are in:
     // shown while preloading, the tool would flick through them)
-    const ready = () => { try { const B = ifr.contentWindow.PixelBare; if (B && B.ready()) { P = B;
-      if (t.kind === 'follow') { setTimeout(() => preload().then(() => { drive(true); box.classList.add('on'); }), 300); return; }
-      if (p) drive(true); setTimeout(() => box.classList.add('on'), 120); return; } } catch (e) {} setTimeout(ready, 150); };
+    const ready = done => { try { const B = ifr.contentWindow.PixelBare; if (B && B.ready()) { P = B;
+      if (t.kind === 'follow') { setTimeout(() => preload().then(() => { drive(true); box.classList.add('on'); done(); }), 100); return; }
+      if (p) drive(true); setTimeout(() => { box.classList.add('on'); done(); }, 120); return; } } catch (e) {} setTimeout(() => ready(done), 150); };
     new IntersectionObserver((es, io) => { if (!es.some(e => e.isIntersecting)) return; io.disconnect();
-      ifr = document.createElement('iframe'); ifr.title = 'Particles'; ifr.tabIndex = -1; ifr.src = TOOL_DIR + t.src + TOOL_V; box.append(ifr); ready();
+      queueLoad(fig, () => new Promise(done => { ifr = document.createElement('iframe'); ifr.title = 'Particles'; ifr.tabIndex = -1; ifr.src = TOOL_DIR + t.src + TOOL_V; box.append(ifr); ready(done); }));
     }, { rootMargin: t.kind === 'follow' ? '3000px 0px' : '800px 0px' }).observe(fig); // (follow: early, so its preload is done before it is reached)
   });
 
@@ -523,9 +539,9 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     list.forEach(({ box: [bx, by, bw, bh], src }) => {
       img.insertAdjacentHTML('beforeend', `<div class="tool turn" style="left:${px(bx)};top:${px(by)};width:${px(bw)};height:${px(bh)}"></div>`);
       const box = img.lastElementChild; let ifr = null, P = null, drag = null, raf = 0;
-      const ready = () => { try { const B = ifr.contentWindow.PixelBare; if (B && B.ready()) { P = B; setTimeout(() => box.classList.add('on'), 120); return; } } catch (e) {} setTimeout(ready, 150); };
+      const ready = done => { try { const B = ifr.contentWindow.PixelBare; if (B && B.ready()) { P = B; setTimeout(() => { box.classList.add('on'); done(); }, 120); return; } } catch (e) {} setTimeout(() => ready(done), 150); };
       new IntersectionObserver((es, io) => { if (!es.some(e => e.isIntersecting)) return; io.disconnect();
-        ifr = document.createElement('iframe'); ifr.title = 'Particles'; ifr.tabIndex = -1; ifr.src = TOOL_DIR + src + TOOL_V; box.append(ifr); ready();
+        queueLoad(box, () => new Promise(done => { ifr = document.createElement('iframe'); ifr.title = 'Particles'; ifr.tabIndex = -1; ifr.src = TOOL_DIR + src + TOOL_V; box.append(ifr); ready(done); }));
       }, { rootMargin: '800px 0px' }).observe(fig);
       box.addEventListener('pointerdown', e => { if (!P) return; box.setPointerCapture(e.pointerId); box.classList.add('grab'); drag = { x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch', ...P.view() }; });
       box.addEventListener('pointermove', e => {
@@ -580,16 +596,21 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     const frame = (dir, src) => { const f = document.createElement('iframe'); f.title = dir.includes('halftone') ? 'Halftone' : 'Particles'; f.tabIndex = -1; f.src = dir + src + TOOL_V; box.append(f); return f; };
     const api = (f, k) => { try { const B = f.contentWindow[k]; return B && B.ready() ? B : null; } catch (e) { return null; } };
     const when = (f, k) => new Promise(r => { const t = () => { const B = api(f, k); B ? r(B) : setTimeout(t, 150); }; t(); });
-    const near = cb => new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); cb(); } }, { rootMargin: '2000px 0px' }).observe(fig);
+    const near = cb => new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); queueLoad(fig, cb); } }, { rootMargin: '2000px 0px' }).observe(fig);
 
     if (m.kind === 'color') {
-      let pics = null, ov = null, cur = 'ink', anim = null;
+      // (One color is drawn first and shown; the other three are drawn after it, a breath apart, each kept as a picture.
+      // A mode clicked before its picture is in is drawn right then, so a click always answers)
+      let pics = {}, ov = null, cur = 'ink', anim = null, P = null, cv = null, lock = Promise.resolve();
+      const pic = v => pics[v] ? Promise.resolve(pics[v]) : (lock = lock.then(async () => { if (!pics[v]) { P.colorTo(v); await frames(2); pics[v] = copy(cv); } return pics[v]; }));
+      const showMode = async v => { const b = await pic(v); if (v !== cur || !ov) return; const from = copy(ov); still.matches ? ov.getContext('2d').drawImage(b, 0, 0) : wave(from, b); };
       near(async () => {
-        const f = frame(TOOL_DIR, '?bare&' + MARK + '&color=ink'), P = await when(f, 'PixelBare');
-        await frames(3); const cv = f.contentDocument.getElementById('cv'); pics = {};
-        for (const [v] of m.opts) { P.colorTo(v); await frames(3); pics[v] = copy(cv); }
+        const f = frame(TOOL_DIR, '?bare&' + MARK + '&color=ink'); P = await when(f, 'PixelBare');
+        await frames(3); cv = f.contentDocument.getElementById('cv'); pics.ink = copy(cv);
         ov = document.createElement('canvas'); ov.width = cv.width; ov.height = cv.height; box.append(ov);
-        ov.getContext('2d').drawImage(pics[cur], 0, 0); box.classList.add('on');
+        ov.getContext('2d').drawImage(pics.ink, 0, 0); box.classList.add('on');
+        if (cur !== 'ink') showMode(cur);
+        for (const [v] of m.opts) { await pic(v); await new Promise(r => setTimeout(r, 60)); }
       });
       // the wave: the new picture over the old one, let in from the top through a soft edge a quarter of the height
       const wave = (a, b) => {
@@ -608,16 +629,15 @@ body.folded main { margin-left: 0; padding-left: 72px; }
       };
       bar.addEventListener('click', e => {
         const b = e.target.closest('button'); if (!b || b.dataset.v === cur) return;
-        pillGo(bar, b, true); const v = b.dataset.v; cur = v;
-        if (!ov) return; const from = copy(ov); // (from what shows: a wave caught half way starts from there)
-        still.matches ? ov.getContext('2d').drawImage(pics[v], 0, 0) : wave(from, pics[v]);
+        pillGo(bar, b, true); cur = b.dataset.v;
+        if (ov) showMode(cur); // (from what shows: a wave caught half way starts from there)
       });
     } else {
       let fp = null, fh = null, P = null, H = null, show = 'p', on = false, ptr = null, at = [.45, .255], seen = false, raf = 0;
       // (Particles' loupe: Aumento ×10 and each particle ×1.5, so they read one by one as in Figma; Halftone's ×10)
-      const LO = { p: { r: .12, mag: 10, ps: 1.5 }, h: { r: .12, mag: 3.5, ps: 1 } };
+      const HT_CELL = 36, LO = { p: { r: .12, mag: 10, ps: 1.5 }, h: { r: .12, mag: 3.5, ps: 1 } };
       near(async () => {
-        fp = frame(TOOL_DIR, '?bare&' + MARK + '&color=pal'); fh = frame(HT_DIR, '?bare&logo&aspect=1226:750&box=' + MARK_BOX);
+        fp = frame(TOOL_DIR, '?bare&' + MARK + '&color=pal'); fh = frame(HT_DIR, '?bare&logo&aspect=1226:750&box=' + MARK_BOX + '&cell=' + HT_CELL);
         fp.classList.add('swap'); fh.classList.add('swap');
         [P, H] = await Promise.all([when(fp, 'PixelBare'), when(fh, 'HalftoneBare')]);
         P.loupeTo(...at, LO.p); H.loupeTo(...at, LO.h); await frames(3);
