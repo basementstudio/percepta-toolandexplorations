@@ -189,12 +189,16 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   **Logotype al día con Figma** (21/12): portada nueva, Brandmark, Clearspace y Correct use (el resto, retoques). Brandmark
   tenía en Figma un borde amarillo de 20 px (marca de revisión): se sacó del fondo. Logomark grid no cambió (sus capas de
   la grilla siguen). Los marcos "Logotype / 19" y "/ 20" (fuera de la fila) no entran.
-  **Wordmark animada** (21/12, `logotype-03`, `WM`): en Figma la slide tiene "Percepta" en #D322FF (una serif común, en
-  vectores) sobre la wordmark. Al verse la slide (30 %), cada letra magenta entra (sube 12 px, 0,7 s, 90 ms entre una y
-  otra); después cada contorno pasa al de la wordmark (los dos vectores de Figma, remuestreados a 200 puntos el contorno y
-  100 cada hueco, misma dirección y mejor punto de inicio) y se corre a su lugar (el tracking se cierra), 1,5 s con curva
-  suave, 45 ms entre letras; al calzar, lo magenta se desvanece y queda la wordmark negra de atrás. Vuelve a correr al
-  volver a la slide o con un clic. Sin animación si el sistema pide menos movimiento.
+  **Wordmark animada** (21/12, `logotype-03`, `WM`): en Figma la slide tiene "Percepta" (una serif común, en vectores)
+  sobre la wordmark. Al verse la slide (30 %), cada letra entra en **neutral 400, #9D9D9D** (21/12, a pedido: "no entra en
+  magenta"; sube 12 px, 0,7 s, 90 ms entre una y otra); después **se ven sus vectores** (a pedido: "si se nota lo de los
+  nodos, mejor"): el contorno y los nodos en azul de editor (#0D99FF, cuadraditos blancos), y cada contorno pasa al de la
+  wordmark (los dos vectores de Figma, remuestreados a 200 puntos el contorno y 100 cada hueco, misma dirección y mejor
+  punto de inicio) mientras se corre a su lugar (el tracking se cierra) y se oscurece a #111111, 1,7 s con curva suave,
+  60 ms entre letras. Los nodos son los puntos de anclaje de los dos vectores sobre la forma: los de la serif se achican y
+  crecen los de la wordmark. **La wordmark de atrás no se ve** durante la animación: el gris se convierte en ella; al
+  calzar, el contorno exacto toma el lugar del dibujado y los vectores se apagan. Vuelve a correr al volver a la slide o
+  con un clic. Sin animación si el sistema pide menos movimiento.
   **Slides con la herramienta adentro** (18/12, a pedido: "que no sea mp4, que la tool esté embebida"): donde la slide de
   Figma tiene un video de la herramienta, va la herramienta misma: Particles en **modo bare** (`pixel-model/?bare`: solo
   el cuadro, sin barras ni panel, llenando la ventana; la dirección da fuente, proporción y vista: `preset`, `aspect`,
