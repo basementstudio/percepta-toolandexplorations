@@ -212,7 +212,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   <section class="log">
     <h2>Changelog</h2>
     <ul>
-      <li><time>2026-12-21</time>The index is Figma's new sidebar: the Percepta logo, "Brand Guidelines · By Basement Studio", and a row per chapter with a thumbnail of its cover that opens to its slides. Logotype updated from Figma (a new cover, Brandmark, Clearspace and Correct use). Wordmark comes alive: the name comes in letter by letter in light grey, an outline comes up, every letter is redrawn at once into the wordmark's own as the spacing tightens, and it turns black (click to see it again).</li>
+      <li><time>2026-12-21</time>The index is Figma's new sidebar: the Percepta logo, "Brand Guidelines · By Basement Studio", and a row per chapter with a thumbnail of its cover that opens to its slides. Logotype updated from Figma (a new cover, Brandmark, Clearspace and Correct use). Wordmark comes alive: the name comes in letter by letter in light grey, an outline comes up, the spacing tightens, then every letter is redrawn at once into the wordmark's own, and it turns black (click to see it again).</li>
       <li><time>2026-12-21</time>Introduction comes in: each slide's texts one after another as it comes into view. The grid of the cover and of Logomark grid draws itself in, the vertical lines downwards and the horizontal ones across.</li>
       <li><time>2026-12-21</time>The live tools load one at a time, the nearest first, so each answers within a second or two of reaching it. In The magnifying glass, Halftone's loupe shows each dot as a whole, large particle.</li>
       <li><time>2026-12-21</time>Color modes: the Percepta mark in Particles; the mode bar switches One color, Palette, Monochrome and Gradients with a wave from top to bottom. The magnifying glass: the loupe travels over the mark by itself (or follows the pointer); the bar switches between Particles and Halftone, where the mark is flat black vector and only the loupe shows the halftone.</li>
@@ -417,8 +417,8 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 
 
   // ── Wordmark (1.2): the name comes in set in a plain serif, in neutral 300 (#B4B4B4), letter by letter; then an
-  // outline in neutral 600 (#6E6E6E) comes up, every letter is redrawn at once into the wordmark's (its outline turns
-  // into the wordmark's while it moves to its place: the spacing tightens) and it all turns black. The wordmark is never
+  // outline in neutral 600 (#6E6E6E) comes up, the spacing tightens (each letter slides, as it is, to the wordmark's
+  // letter's place), then every letter is redrawn at once into the wordmark's, and then it all turns black. The wordmark is never
   // shown behind it: only when the morph lands does the exact outline take over. Both outlines are Figma's (the slide
   // 6309:1336: the "Percepta" over the Final Logo, Type=Wordmark), in the panel's coordinates; each letter's contours
   // (outline and counter) are resampled to as many points, matched in direction and start, and drawn in between. It
@@ -453,25 +453,25 @@ body.folded main { margin-left: 0; padding-left: 72px; }
         return r;
       };
       L = mag.map((m, i) => {
-        const t = ink[i], pairs = [[m.o, t.o, 200]];
+        const t = ink[i], off = t.o.b.x + t.o.b.width / 2 - m.o.b.x - m.o.b.width / 2, pairs = [[m.o, t.o, 200]];
         for (let k = 0; k < Math.max(m.h.length, t.h.length); k++) pairs.push([m.h[k], t.h[k], 100]);
         return pairs.map(([a, b, n]) => {
           const pa = a ? pts(a, n) : dot(mid(pts(b, n)), n), pb = b ? pts(b, n) : dot(mid(pa), n);
-          return { pa, pb: match(pa, pb) };
+          return { pa, pb: match(pa, pb), off };
         });
       });
       tmp.remove();
     };
     const ease = u => u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2, cl = u => u < 0 ? 0 : u > 1 ? 1 : u;
-    const STEP = 90, APPEAR = 700, S0 = 1500, SDUR = 500, M0 = 2200, MDUR = 1400, K0 = M0 + MDUR * .6, KDUR = 900, END = K0 + KDUR;
+    const STEP = 90, APPEAR = 700, S0 = 1500, SDUR = 500, P0 = 2200, PDUR = 1000, M0 = P0 + PDUR + 150, MDUR = 1300, K0 = M0 + MDUR, KDUR = 600, END = K0 + KDUR;
     const mix = (c0, c1, t) => `rgb(${c0.map((c, j) => Math.round(c + (c1[j] - c) * t)).join(',')})`;
     const N300 = [0xb4, 0xb4, 0xb4], N600 = [0x6e, 0x6e, 0x6e], INK = [0x11, 0x11, 0x11];
     const draw = T => {
-      const st = ease(cl((T - S0) / SDUR)), m = ease(cl((T - M0) / MDUR)), k = ease(cl((T - K0) / KDUR));
+      const st = ease(cl((T - S0) / SDUR)), sp = ease(cl((T - P0) / PDUR)), m = ease(cl((T - M0) / MDUR)), k = ease(cl((T - K0) / KDUR));
       L.forEach((cs, i) => {
         const a = ease(cl((T - i * STEP) / APPEAR)), p = paths[i], dy = (1 - a) * 12;
         let d = '';
-        for (const c of cs) { const n = c.pa.length / 2; for (let j = 0; j < n; j++) d += (j ? 'L' : 'M') + (c.pa[2 * j] + (c.pb[2 * j] - c.pa[2 * j]) * m).toFixed(2) + ' ' + (c.pa[2 * j + 1] + (c.pb[2 * j + 1] - c.pa[2 * j + 1]) * m + dy).toFixed(2); d += 'Z'; }
+        for (const c of cs) { const n = c.pa.length / 2; for (let j = 0; j < n; j++) d += (j ? 'L' : 'M') + (c.pa[2 * j] + c.off * sp + (c.pb[2 * j] - c.off - c.pa[2 * j]) * m).toFixed(2) + ' ' + (c.pa[2 * j + 1] + (c.pb[2 * j + 1] - c.pa[2 * j + 1]) * m + dy).toFixed(2); d += 'Z'; }
         p.setAttribute('d', d); p.style.opacity = a;
       });
       // the outline comes up, then goes black with the fill

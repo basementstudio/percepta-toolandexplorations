@@ -191,14 +191,15 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   la grilla siguen). Los marcos "Logotype / 19" y "/ 20" (fuera de la fila) no entran.
   **Wordmark animada** (21/12, `logotype-03`, `WM`): en Figma la slide tiene "Percepta" (una serif común, en vectores)
   sobre la wordmark. Al verse la slide (30 %): (1) la serif entra letra por letra en **neutral 300, #B4B4B4** (sube 12 px,
-  0,7 s, 90 ms entre una y otra); (2) aparece un **stroke de neutral 600, #6E6E6E** (0,5 s); (3) **se redibuja todo a la
-  vez**: cada contorno pasa al de la wordmark (los dos vectores de Figma, remuestreados a 200 puntos el contorno y 100
-  cada hueco, misma dirección y mejor punto de inicio) mientras se corre a su lugar (el tracking se cierra), 1,4 s con
-  curva suave; (4) **se pone negro** (relleno y stroke a #111111, desde el 60 % del redibujo, 0,9 s). La wordmark de atrás
-  no se ve nunca: al terminar, el contorno exacto toma el lugar del dibujado. Vuelve a correr al volver a la slide o con
-  un clic; sin animación si el sistema pide menos movimiento. (Se probaron y se sacaron a pedido, 21/12: entrar en
-  magenta #D322FF con la wordmark visible atrás, y mostrar los nodos de los vectores en azul, todos o solo los que se
-  movían: "mejor que no se vean los puntos".)
+  0,7 s, 90 ms entre una y otra); (2) aparece un **stroke de neutral 600, #6E6E6E** (0,5 s); (3) **se ajusta el
+  espaciado**: cada letra, tal cual, se corre a donde va la de la wordmark (por el centro de su contorno), 1 s; (4) **después
+  cambia la forma**, todas las letras a la vez: cada contorno pasa al de la wordmark (los dos vectores de Figma,
+  remuestreados a 200 puntos el contorno y 100 cada hueco, misma dirección y mejor punto de inicio), 1,3 s; (5) **ahí pasa
+  a negro** (relleno y stroke a #111111, 0,6 s). Todo con curva suave. La wordmark de atrás no se ve nunca: al terminar, el
+  contorno exacto toma el lugar del dibujado. Vuelve a correr al volver a la slide o con un clic; sin animación si el
+  sistema pide menos movimiento. (Se probaron y se sacaron a pedido, 21/12: entrar en magenta #D322FF con la wordmark
+  visible atrás; mostrar los nodos de los vectores, todos o solo los que se movían ("mejor que no se vean los puntos");
+  espaciado y forma a la vez ("que se ajuste el espacio y luego la forma").)
   **Slides con la herramienta adentro** (18/12, a pedido: "que no sea mp4, que la tool esté embebida"): donde la slide de
   Figma tiene un video de la herramienta, va la herramienta misma: Particles en **modo bare** (`pixel-model/?bare`: solo
   el cuadro, sin barras ni panel, llenando la ventana; la dirección da fuente, proporción y vista: `preset`, `aspect`,
