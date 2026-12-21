@@ -183,6 +183,11 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   arranca en 898; el fondo tiene el papel liso y los puntos redibujados (r 20,25, #CBCBCB): al sacar las líneas quedaban
   arcos alrededor de cada punto, visibles antes de que entrara la grilla.) Para rehacerlas: leer la captura
   de Figma a 1920 y las coordenadas de las líneas (`get_metadata`) y volver a sacar las capas.
+  **Scroll infinito en claro** (21/12, a pedido): en modo claro las slides van una pegada a la otra, sin borde ni
+  esquinas redondeadas, sin espacio entre ellas, sin el título de cada capítulo (Introduction…) ni la bajada de cada
+  slide (00.01 Index…), sobre #FAFAFA, el papel de las slides: parece una sola página. En oscuro, por ahora, como antes.
+  Los fondos ya no cargan al scrollear (`loading="lazy"` aparecían a medida que llegabas): se piden todos al abrir
+  (3,5 MB), los primeros con prioridad.
   **Sidebar** (21/12, a pedido: "usá este sidebar", Figma 7144:929): 303 px, blanco con borde #EEEEEE; arriba el logo
   (el SVG de Figma, `currentColor`; 21/12: la brandmark chica, 83 × 21), "Brand Guidelines · By Basement Studio" y el botón de plegar (el ícono de Figma); cada
   capítulo es una fila de 24 px: miniatura de su portada (`slides/thumbs/<capítulo>.webp`, 48 px, la parte con más
