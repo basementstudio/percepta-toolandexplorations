@@ -110,6 +110,8 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 .replay svg { width: 16px; height: 16px; transition: rotate .6s cubic-bezier(.65, 0, .35, 1); }
 .replay.go svg { rotate: -360deg; }
 .slide.rs .gx i { transition: none; }
+#logotype-02 .gx i { transition-duration: 4s; }
+.slide .mk img { width: auto; height: auto; }
 @media (prefers-reduced-motion: reduce) { .gx i { clip-path: none !important; } .replay { display: none; } }
 /* A slide with the tool inside it: where Figma has a video, the tool itself (Particles in its bare mode) in an iframe, in
    screen pixels (not scaled: it draws at the screen's own resolution), under HTML controls drawn on the slide's grid. */
@@ -416,6 +418,19 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   // Introduction, from the cover to The brand concept: when a slide comes into view its texts come in one after another
   // (as the tools' pages do: each rising 12 px while it fades in over 1 s, at most 40 ms apart), top to bottom, left to
   // right; the chapter's title first.
+  // Logomark grid: the grid comes in at half the speed (4 s a line), and only once it is all in do the measures (the
+  // two brackets, out of the picture, and their "1x" and "0.25x") come in, one after another, as the slide texts do.
+  const MARKS = [[874, 585, 'iVBORw0KGgoAAAANSUhEUgAAAAwAAAAuCAYAAAAcEfjaAAAAPklEQVR42mMUFBRkIAUwMZAIkDU0MDAw7IfSOAEzJycnjH2AgYFBkZAGipw0qmFUw6iGUQ2jGkY1jGoY4hoAI2UDy3yEJKoAAAAASUVORK5CYII='], [874, 631, 'iVBORw0KGgoAAAANSUhEUgAAAAwAAAALCAYAAABLcGxfAAAAQklEQVR42mMUFBRkgII6BgYGRwYGhv0MDAxNDDgAMycnJ4x9kIGBQZGBgaGRAQ9gYiARjGogVUMDGo0VMCLFNFEAALhwBPpiY1AGAAAAAElFTkSuQmCC']];
+  const lgFig = document.getElementById('logotype-02');
+  if (lgFig) lgFig.querySelector('.tl').insertAdjacentHTML('beforebegin', `<div class="ui mk">${MARKS.map(([x, y, b]) => `<img src="data:image/png;base64,${b}" alt="" style="position:absolute;left:${x}px;top:${y}px">`).join('')}</div>`);
+  const measures = () => {
+    if (!lgFig || calm) return;
+    const els = [...lgFig.querySelectorAll('.mk img'), ...[...lgFig.querySelectorAll('.tl > div')].filter(d => /^(1x|0\.25x)$/i.test(d.textContent.trim()))]
+      .sort((a, b) => parseFloat(a.style.top) - parseFloat(b.style.top));
+    els.forEach(el => el.getAnimations().forEach(x => x.cancel()));
+    // (after the last line: 21 lines × 30 ms of stagger plus its 4 s)
+    els.forEach((el, i) => el.animate([{ opacity: 0, translate: '0 12px', offset: 0 }], { duration: 1000, delay: 4700 + i * 120, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' }));
+  };
   const STAGGER = ['intro-01', 'intro-02', 'intro-03', 'intro-04', 'intro-05', 'intro-06', 'intro-07', 'intro-08'];
   const rise = (els, d0 = 0) => { const step = Math.min(40, 900 / Math.max(1, els.length));
     // (one keyframe, at the start (offset 0): it comes in to the text's own opacity, some are set lighter)
@@ -431,6 +446,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
       // whole for one frame before coming in)
       if (a.length) { a[0].ready.then(() => fig.classList.add('in')); return; }
     }
+    if (fig === lgFig) measures();
     fig.classList.add('in');
   }), { threshold: .3 });
   if (!calm) STAGGER.forEach(id => document.getElementById(id)?.classList.add('stg'));
@@ -525,7 +541,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
       if (fig.replay) return fig.replay();
       // (the lines go back to nothing at once, not drawn backwards, and then come in again)
       fig.classList.add('rs'); fig.classList.remove('in'); void fig.offsetWidth; fig.classList.remove('rs');
-      requestAnimationFrame(() => fig.classList.add('in'));
+      requestAnimationFrame(() => { if (fig === lgFig) measures(); fig.classList.add('in'); });
     });
   }
   const fitLines = () => document.querySelectorAll('.tl > div[data-h]:not([data-h=""])').forEach(d => {

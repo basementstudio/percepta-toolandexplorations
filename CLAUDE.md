@@ -181,7 +181,9 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   verticales de arriba abajo, las horizontales de izquierda a derecha, una tras otra, 2 s cada una (21/12, a pedido: "al menos 2 segundos"; antes 1,2 s) con curva Smooth. En el fondo,
   las líneas se borraron (en Logomark grid, todo el recuadro a #FAFAFA salvo los puntos). (21/12: en Figma la grilla, los puntos y las marcas de Logomark grid se corrieron 2 px a la derecha, la grilla
   arranca en 898; el fondo tiene el papel liso y los puntos redibujados (r 20,25, #CBCBCB): al sacar las líneas quedaban
-  arcos alrededor de cada punto, visibles antes de que entrara la grilla.) Para rehacerlas: leer la captura
+  arcos alrededor de cada punto, visibles antes de que entrara la grilla.) **En Logomark grid las líneas tardan el doble** (4 s cada una;
+  21/12, a pedido) y, ya puesta la grilla (~4,7 s), **entran las medidas** con el stagger de los textos: los dos corchetes
+  (sacados del fondo, `MARKS`, PNG en la página) y "1x" / "0.25x", de arriba abajo (`measures`; también con Replay). Para rehacerlas: leer la captura
   de Figma a 1920 y las coordenadas de las líneas (`get_metadata`) y volver a sacar las capas.
   **Scroll infinito en claro** (21/12, a pedido): en modo claro las slides van una pegada a la otra, sin borde ni
   esquinas redondeadas, sin espacio entre ellas, sin el título de cada capítulo (Introduction…) ni la bajada de cada
