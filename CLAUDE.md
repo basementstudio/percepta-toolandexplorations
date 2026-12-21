@@ -218,6 +218,16 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   no en Logomark grid: se puso en la grilla, la anterior a Wordmark. **Clearspace** (`logotype-05`): el marco que Figma le
   sumó al logo y sus divisiones (trazos de 1 px, #B4B4B4) se sacaron del fondo y entran como las grillas (en `GRIDS`, con
   `col`: líneas lisas, sin capa de imagen); las flechas de medida siguen en la imagen.
+  **Paleta en una slide** (21/12, a pedido: "los 3 slides de paleta, unificalos. q cada uno tenga su dropdown"): Primary
+  colors, Color shades y Neutral tones son una sola slide viva (`palette-01`, `palette`; nodo 7043:2662): a la izquierda,
+  un desplegable por grupo (`PAL`, `PAL_TEXT`; se abre uno a la vez) que cambia el panel de la derecha. Se borró la
+  slide Correct use de "Avoid placing the logo over visually busy images…" (`logotype-10`).
+  **Copiar y descargar el logo** (21/12, a pedido): Logomark, Wordmark y Brandmark tienen los íconos de Figma bajo el
+  logo (`GET`, 24 px, #9D9D9D): copiar pone el SVG en el portapapeles (texto: se pega como vectores en Figma o
+  Illustrator), descargar baja `percepta-<logomark|wordmark|brandmark>.svg`; los SVG son el componente "Final Logo" de
+  Figma exportado (`brandbook/logos/`, con su margen). Al usarlos, el ícono pasa a un tilde y dice Copied / Downloaded.
+  **Layouts** (21/12): al día con Figma. En sus slides los textos de los mockups (afiches, pantallas) quedan en la imagen
+  (borrarlos de una foto dejaba manchas); solo los rótulos de abajo (01 / GRID OVERLAY…) son HTML (`ART` en el build).
   **Slides con la herramienta adentro** (18/12, a pedido: "que no sea mp4, que la tool esté embebida"): donde la slide de
   Figma tiene un video de la herramienta, va la herramienta misma: Particles en **modo bare** (`pixel-model/?bare`: solo
   el cuadro, sin barras ni panel, llenando la ventana; la dirección da fuente, proporción y vista: `preset`, `aspect`,
