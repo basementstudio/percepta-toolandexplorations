@@ -195,8 +195,11 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   nodos, mejor"): el contorno y los nodos en azul de editor (#0D99FF, cuadraditos blancos), y cada contorno pasa al de la
   wordmark (los dos vectores de Figma, remuestreados a 200 puntos el contorno y 100 cada hueco, misma dirección y mejor
   punto de inicio) mientras se corre a su lugar (el tracking se cierra) y se oscurece a #111111, 1,7 s con curva suave,
-  60 ms entre letras. Los nodos son los puntos de anclaje de los dos vectores sobre la forma: los de la serif se achican y
-  crecen los de la wordmark. **La wordmark de atrás no se ve** durante la animación: el gris se convierte en ella; al
+  60 ms entre letras (2,2 s cada una). **Solo se ven los nodos que se están moviendo** (21/12, a pedido): cada punto del
+  contorno se mueve en su propio tramo (40 % de la morph de la letra), los tramos en barrido a lo largo del contorno, así
+  la forma cambia de a partes; un nodo (los puntos de anclaje de los dos vectores) aparece mientras se mueve, creciendo y
+  achicándose. La letra se corre a su lugar entera (el tracking, por el centro de su contorno) y solo la forma va de a
+  partes: si el corrimiento también iba por partes, las letras se deformaban en manchas. **La wordmark de atrás no se ve** durante la animación: el gris se convierte en ella; al
   calzar, el contorno exacto toma el lugar del dibujado y los vectores se apagan. Vuelve a correr al volver a la slide o
   con un clic. Sin animación si el sistema pide menos movimiento.
   **Slides con la herramienta adentro** (18/12, a pedido: "que no sea mp4, que la tool esté embebida"): donde la slide de
