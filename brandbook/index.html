@@ -436,8 +436,22 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     // (one keyframe, at the start (offset 0): it comes in to the text's own opacity, some are set lighter)
     return els.map((el, i) => el.animate([{ opacity: 0, translate: '0 12px', offset: 0 }], { duration: 1000, delay: d0 + i * step, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' })); };
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // A slide comes in once 30 % of it is on screen and stays there a moment (150 ms). The observer also reports a slide
+  // that is in view only a little (at load, the one peeking under the first; isIntersecting is true for any part of
+  // it), and a jump from the index scrolls past slides in a blink: both used to play the slide where nobody saw it.
+  const seen = fig => { const r = fig.getBoundingClientRect(), h = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0); return h >= .3 * Math.min(r.height, innerHeight); };
+  const wait = new Map();
   const comeIn = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return; comeIn.unobserve(e.target); const fig = e.target;
+    const fig = e.target; clearTimeout(wait.get(fig));
+    if (e.intersectionRatio < .3 && !seen(fig)) return;
+    arm(fig);
+  }), { threshold: [0, .3, .6] });
+  // (while the page flies by, faster than half a screen in those 150 ms, it waits for it to slow down)
+  const arm = fig => { const y0 = scrollY; wait.set(fig, setTimeout(() => {
+    if (!seen(fig)) return; if (Math.abs(scrollY - y0) > innerHeight / 2) return arm(fig);
+    comeIn.unobserve(fig); wait.delete(fig); start(fig);
+  }, 150)); };
+  const start = fig => {
     if (fig.classList.contains('stg')) {
       const els = [...fig.querySelectorAll('.tl > div')].sort((a, b) => (parseFloat(a.style.top) - parseFloat(b.style.top)) || (parseFloat(a.style.left) - parseFloat(b.style.left)));
       const head = fig.id === STAGGER[0] ? fig.closest('.part')?.querySelector('h2') : null;
@@ -448,7 +462,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     }
     if (fig === lgFig) measures();
     fig.classList.add('in');
-  }), { threshold: .3 });
+  };
   if (!calm) STAGGER.forEach(id => document.getElementById(id)?.classList.add('stg'));
   [...new Set([...STAGGER, ...Object.keys(GRIDS)])].forEach(id => { const f = document.getElementById(id); if (f) comeIn.observe(f); });
 

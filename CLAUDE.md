@@ -173,7 +173,9 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   9 slides; Photography, Layouts e Iconography con sus slides; portada nueva de Logotype).
   **Entradas animadas** (21/12, a pedido): las slides de Introduction (del cover a The brand concept, `STAGGER`) entran con
   el stagger de las herramientas (cada texto sube 12 px mientras aparece, 1 s, hasta 40 ms entre uno y otro, de arriba
-  abajo; el título del capítulo primero) cuando se ve el 30 % de la slide (`comeIn`, `rise`; WAAPI con un solo keyframe
+  abajo; el título del capítulo primero) cuando se ve el 30 % de la slide **y se queda ahí 150 ms** (21/12: "a veces no lo hace": el observer también avisaba de una
+  slide apenas asomada, la de abajo del cover al cargar, y un salto del índice disparaba las que pasaban de largo; si la
+  página va a más de media pantalla en esos 150 ms, espera; `seen`, `arm`) (`comeIn`, `rise`; WAAPI con un solo keyframe
   en offset 0, y la slide oculta hasta que la animación está lista: si no, un cuadro con todo visible). **Las grillas del
   cover y de Logomark grid (`logotype-02`) no están en la imagen** (`GRIDS`): cada una es dos capas, `slides/<id>-gv.webp`
   y `-gh.webp` (#111 con el alfa de cada píxel, sacado de la captura de Figma; lo tapado por letras, puntos o cruces,
