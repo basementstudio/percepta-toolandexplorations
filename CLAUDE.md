@@ -171,6 +171,16 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   textos con `use_figma` (solo lectura) y su captura a 1920 **en el mismo momento** (si la persona está editando, no
   coinciden), borrar el texto y regenerar. 18/12, a la noche: todo al día con el Figma (68 slides: Graphic System nuevo,
   9 slides; Photography, Layouts e Iconography con sus slides; portada nueva de Logotype).
+  **Entradas animadas** (21/12, a pedido): las slides de Introduction (del cover a The brand concept, `STAGGER`) entran con
+  el stagger de las herramientas (cada texto sube 12 px mientras aparece, 1 s, hasta 40 ms entre uno y otro, de arriba
+  abajo; el título del capítulo primero) cuando se ve el 30 % de la slide (`comeIn`, `rise`; WAAPI con un solo keyframe
+  en offset 0, y la slide oculta hasta que la animación está lista: si no, un cuadro con todo visible). **Las grillas del
+  cover y de Logomark grid (`logotype-02`) no están en la imagen** (`GRIDS`): cada una es dos capas, `slides/<id>-gv.webp`
+  y `-gh.webp` (#111 con el alfa de cada píxel, sacado de la captura de Figma; lo tapado por letras, puntos o cruces,
+  interpolado a lo largo de la línea), y cada línea es una franja de 7 px de su capa que entra con `clip-path`: las
+  verticales de arriba abajo, las horizontales de izquierda a derecha, una tras otra, 1,2 s con curva Smooth. En el fondo,
+  las líneas se borraron (en Logomark grid, todo el recuadro a #FAFAFA salvo los puntos). Para rehacerlas: leer la captura
+  de Figma a 1920 y las coordenadas de las líneas (`get_metadata`) y volver a sacar las capas.
   **Slides con la herramienta adentro** (18/12, a pedido: "que no sea mp4, que la tool esté embebida"): donde la slide de
   Figma tiene un video de la herramienta, va la herramienta misma: Particles en **modo bare** (`pixel-model/?bare`: solo
   el cuadro, sin barras ni panel, llenando la ventana; la dirección da fuente, proporción y vista: `preset`, `aspect`,
