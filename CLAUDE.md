@@ -179,7 +179,9 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   y `-gh.webp` (#111 con el alfa de cada píxel, sacado de la captura de Figma; lo tapado por letras, puntos o cruces,
   interpolado a lo largo de la línea), y cada línea es una franja de 7 px de su capa que entra con `clip-path`: las
   verticales de arriba abajo, las horizontales de izquierda a derecha, una tras otra, 2 s cada una (21/12, a pedido: "al menos 2 segundos"; antes 1,2 s) con curva Smooth. En el fondo,
-  las líneas se borraron (en Logomark grid, todo el recuadro a #FAFAFA salvo los puntos). Para rehacerlas: leer la captura
+  las líneas se borraron (en Logomark grid, todo el recuadro a #FAFAFA salvo los puntos). (21/12: en Figma la grilla, los puntos y las marcas de Logomark grid se corrieron 2 px a la derecha, la grilla
+  arranca en 898; el fondo tiene el papel liso y los puntos redibujados (r 20,25, #CBCBCB): al sacar las líneas quedaban
+  arcos alrededor de cada punto, visibles antes de que entrara la grilla.) Para rehacerlas: leer la captura
   de Figma a 1920 y las coordenadas de las líneas (`get_metadata`) y volver a sacar las capas.
   **Sidebar** (21/12, a pedido: "usá este sidebar", Figma 7144:929): 303 px, blanco con borde #EEEEEE; arriba el logo
   (el SVG de Figma, `currentColor`), "Brand Guidelines · By Basement Studio" y el botón de plegar (el ícono de Figma); cada
