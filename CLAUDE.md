@@ -196,10 +196,17 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   cambia la forma**, todas las letras a la vez: cada contorno pasa al de la wordmark (los dos vectores de Figma,
   remuestreados a 200 puntos el contorno y 100 cada hueco, misma dirección y mejor punto de inicio), 1,3 s; (5) **ahí pasa
   a negro** (relleno y stroke a #111111, 0,6 s). Todo con curva suave. La wordmark de atrás no se ve nunca: al terminar, el
-  contorno exacto toma el lugar del dibujado. Vuelve a correr al volver a la slide o con un clic; sin animación si el
+  contorno exacto toma el lugar del dibujado. Vuelve a correr al volver a la slide o con el botón **Replay**; sin animación si el
   sistema pide menos movimiento. (Se probaron y se sacaron a pedido, 21/12: entrar en magenta #D322FF con la wordmark
   visible atrás; mostrar los nodos de los vectores, todos o solo los que se movían ("mejor que no se vean los puntos");
   espaciado y forma a la vez ("que se ajuste el espacio y luego la forma").)
+  **Replay y Clearspace** (21/12, a pedido): Logomark grid, Wordmark y Clearspace tienen el botón **Replay** de Figma
+  (HTML, no en la imagen: píldora #FAFAFA, borde #E3E3E3, sombra 0 2 16 6 %, "Replay" 15 px #9D9D9D y el ícono de Figma;
+  `REPLAY` en `index.html`, con su lugar en la slide): vuelve a dibujar la grilla desde cero o a correr la wordmark
+  (`fig.replay`; el clic en la slide ya no la repite). En Figma el botón está en Logomark (6309:1366), que no se anima, y
+  no en Logomark grid: se puso en la grilla, la anterior a Wordmark. **Clearspace** (`logotype-05`): el marco que Figma le
+  sumó al logo y sus divisiones (trazos de 1 px, #B4B4B4) se sacaron del fondo y entran como las grillas (en `GRIDS`, con
+  `col`: líneas lisas, sin capa de imagen); las flechas de medida siguen en la imagen.
   **Slides con la herramienta adentro** (18/12, a pedido: "que no sea mp4, que la tool esté embebida"): donde la slide de
   Figma tiene un video de la herramienta, va la herramienta misma: Particles en **modo bare** (`pixel-model/?bare`: solo
   el cuadro, sin barras ni panel, llenando la ventana; la dirección da fuente, proporción y vista: `preset`, `aspect`,

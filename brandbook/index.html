@@ -94,8 +94,16 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 .slide.in .gx i { clip-path: inset(0); }
 .slide.stg:not(.in) .tl > div { opacity: 0 !important; }
 .wm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-#logotype-03 .img { cursor: pointer; }
-@media (prefers-reduced-motion: reduce) { .gx i { clip-path: none !important; } }
+/* Replay (Figma's button, on the slides that animate): plays the slide's animation again. */
+.ui { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform: scale(var(--k, .5)); transform-origin: 0 0; pointer-events: none; }
+.replay { position: absolute; height: 39px; display: flex; align-items: center; gap: 8px; padding: 0 9px 0 20px; border: 1px solid #e3e3e3; border-radius: 64px;
+  background: #fafafa; box-shadow: 0 2px 16px rgba(0,0,0,.06); font: 400 15px/21px var(--font); letter-spacing: -.15px; color: #9d9d9d; cursor: pointer; pointer-events: auto;
+  transition: color .2s, border-color .2s; }
+.replay:hover, .replay:focus-visible { color: #6e6e6e; border-color: #d4d4d4; outline: none; }
+.replay svg { width: 16px; height: 16px; transition: rotate .6s cubic-bezier(.65, 0, .35, 1); }
+.replay.go svg { rotate: -360deg; }
+.slide.rs .gx i { transition: none; }
+@media (prefers-reduced-motion: reduce) { .gx i { clip-path: none !important; } .replay { display: none; } }
 /* A slide with the tool inside it: where Figma has a video, the tool itself (Particles in its bare mode) in an iframe, in
    screen pixels (not scaled: it draws at the screen's own resolution), under HTML controls drawn on the slide's grid. */
 .tool { position: absolute; overflow: hidden; }
@@ -212,7 +220,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   <section class="log">
     <h2>Changelog</h2>
     <ul>
-      <li><time>2026-12-21</time>The index is Figma's new sidebar: the Percepta logo, "Brand Guidelines · By Basement Studio", and a row per chapter with a thumbnail of its cover that opens to its slides. Logotype updated from Figma (a new cover, Brandmark, Clearspace and Correct use). Wordmark comes alive: the name comes in letter by letter in light grey, an outline comes up, the spacing tightens, then every letter is redrawn at once into the wordmark's own, and it turns black (click to see it again).</li>
+      <li><time>2026-12-21</time>The index is Figma's new sidebar: the Percepta logo, "Brand Guidelines · By Basement Studio", and a row per chapter with a thumbnail of its cover that opens to its slides. Logotype updated from Figma (a new cover, Brandmark, Clearspace and Correct use). Wordmark comes alive: the name comes in letter by letter in light grey, an outline comes up, the spacing tightens, then every letter is redrawn at once into the wordmark's own, and it turns black. Clearspace's lines are drawn in, as the grids are, and Logomark grid, Wordmark and Clearspace have a Replay button to see it again.</li>
       <li><time>2026-12-21</time>Introduction comes in: each slide's texts one after another as it comes into view. The grid of the cover and of Logomark grid draws itself in, the vertical lines downwards and the horizontal ones across.</li>
       <li><time>2026-12-21</time>The live tools load one at a time, the nearest first, so each answers within a second or two of reaching it. In The magnifying glass, Halftone's loupe shows each dot as a whole, large particle.</li>
       <li><time>2026-12-21</time>Color modes: the Percepta mark in Particles; the mode bar switches One color, Palette, Monochrome and Gradients with a wave from top to bottom. The magnifying glass: the loupe travels over the mark by itself (or follows the pointer); the bar switches between Particles and Halftone, where the mark is flat black vector and only the loupe shows the halftone.</li>
@@ -383,12 +391,18 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     'intro-01': { v: [647, 960, 1273, 1586], h: [377, 723], step: .09 },
     'logotype-02': { v: [0, 8, 48, 56, 96, 104, 144, 152, 192, 200, 240, 248, 288, 296, 336, 344, 384, 392, 432, 440].map(x => 896 + x),
       h: [0, 8, 48, 56, 96, 104, 144, 152, 192, 200, 240, 248, 288, 296, 336, 344, 384, 392, 432, 440, 480, 488].map(y => 296 + y), step: .03 },
+    // Clearspace: the frame around the logo and its divisions, plain 1 px strokes of neutral 300 (Figma's #B4B4B4),
+    // drawn here (taken out of the picture); the line at 1093 falls between two pixels, as in Figma.
+    'logotype-05': { v: [914, 981, 1049, 1092.5, 1566, 1634], h: [480, 545, 685, 751], col: '#b4b4b4', x: [914, 1635], y: [480, 752], step: .09 },
   };
   for (const [id, g] of Object.entries(GRIDS)) {
     const fig = document.getElementById(id); if (!fig) continue;
     const img = fig.querySelector('.img'), at = (c, k) => `background-image:url(slides/${id}-g${k}.webp);background-position:${k === 'v' ? `-${c - 3}px 0` : `0 -${c - 3}px`}`;
-    const lines = [...g.v.map((c, i) => `<i class="v" style="left:${c - 3}px;${at(c, 'v')};--d:${(i * g.step).toFixed(2)}s"></i>`),
-      ...g.h.map((c, i) => `<i class="h" style="top:${c - 3}px;${at(c, 'h')};--d:${(i * g.step).toFixed(2)}s"></i>`)];
+    const lines = g.col
+      ? [...g.v.map((c, i) => `<i class="v" style="left:${c}px;width:1px;top:${g.y[0]}px;height:${g.y[1] - g.y[0]}px;background:${g.col};--d:${(i * g.step).toFixed(2)}s"></i>`),
+        ...g.h.map((c, i) => `<i class="h" style="top:${c}px;height:1px;left:${g.x[0]}px;width:${g.x[1] - g.x[0]}px;background:${g.col};--d:${(i * g.step).toFixed(2)}s"></i>`)]
+      : [...g.v.map((c, i) => `<i class="v" style="left:${c - 3}px;${at(c, 'v')};--d:${(i * g.step).toFixed(2)}s"></i>`),
+        ...g.h.map((c, i) => `<i class="h" style="top:${c - 3}px;${at(c, 'h')};--d:${(i * g.step).toFixed(2)}s"></i>`)];
     img.querySelector('img').insertAdjacentHTML('afterend', `<div class="gx">${lines.join('')}</div>`);
     img.classList.add('txt');
   }
@@ -485,12 +499,28 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     const play = () => { if (calm) return; if (!L) build(); cancelAnimationFrame(raf); t0 = performance.now(); draw(0); raf = requestAnimationFrame(tick); };
     mg.style.opacity = 0;
     new IntersectionObserver(es => es.forEach(e => { if (e.intersectionRatio >= .3) { if (!wmFig.dataset.seen) { wmFig.dataset.seen = 1; play(); } } else if (!e.isIntersecting) delete wmFig.dataset.seen; }), { threshold: [0, .3] }).observe(wmFig);
-    img.addEventListener('click', play);
+    wmFig.replay = play;
   }
 
   // A wrapped text that comes out a line taller than in Figma is a hair wider here (font builds differ, and texts drawn in
   // Geist, Arial or FK Grotesk are set in ABC Areal, which runs wider): it gets up to 6 % more width and, if that is not
   // enough, tighter word spacing, so its lines break where Figma breaks them.
+  // Replay: Figma's button (on the slides whose drawing animates) plays it again: the grid's lines from nothing, the
+  // wordmark from its first letter.
+  const REPLAY = { 'logotype-02': [1755, 207], 'logotype-03': [1755, 208], 'logotype-05': [1755, 208] };
+  const RICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M5.65833 14.192C4.93056 13.8753 4.29722 13.4475 3.75833 12.9087C3.21944 12.3698 2.79167 11.7364 2.475 11.0087C2.15833 10.2809 2 9.50033 2 8.66699H3.33333C3.33333 9.96699 3.78611 11.0698 4.69167 11.9753C5.59722 12.8809 6.7 13.3337 8 13.3337C9.3 13.3337 10.4028 12.8809 11.3083 11.9753C12.2139 11.0698 12.6667 9.96699 12.6667 8.66699C12.6667 7.36699 12.2139 6.26421 11.3083 5.35866C10.4028 4.4531 9.3 4.00033 8 4.00033H7.9L8.93333 5.03366L8 6.00033L5.33333 3.33366L8 0.666992L8.93333 1.63366L7.9 2.66699H8C8.83333 2.66699 9.61389 2.82533 10.3417 3.14199C11.0694 3.45866 11.7028 3.88644 12.2417 4.42533C12.7806 4.96421 13.2083 5.59755 13.525 6.32533C13.8417 7.0531 14 7.83366 14 8.66699C14 9.50033 13.8417 10.2809 13.525 11.0087C13.2083 11.7364 12.7806 12.3698 12.2417 12.9087C11.7028 13.4475 11.0694 13.8753 10.3417 14.192C9.61389 14.5087 8.83333 14.667 8 14.667C7.16667 14.667 6.38611 14.5087 5.65833 14.192Z"/></svg>';
+  for (const [id, [x, y]] of Object.entries(REPLAY)) {
+    const fig = document.getElementById(id); if (!fig || calm) continue;
+    fig.querySelector('.img').insertAdjacentHTML('beforeend', `<div class="ui"><button class="replay" type="button" style="left:${x}px;top:${y}px">Replay${RICON}</button></div>`);
+    const b = fig.querySelector('.replay');
+    b.addEventListener('click', () => {
+      b.classList.remove('go'); void b.offsetWidth; b.classList.add('go');
+      if (fig.replay) return fig.replay();
+      // (the lines go back to nothing at once, not drawn backwards, and then come in again)
+      fig.classList.add('rs'); fig.classList.remove('in'); void fig.offsetWidth; fig.classList.remove('rs');
+      requestAnimationFrame(() => fig.classList.add('in'));
+    });
+  }
   const fitLines = () => document.querySelectorAll('.tl > div[data-h]:not([data-h=""])').forEach(d => {
     const want = +d.dataset.h, lh = +d.dataset.lh, w0 = parseFloat(d.style.width), tall = () => d.offsetHeight > want + lh * .5;
     for (let w = w0, i = 0; tall() && i < 12; i++) { w += w0 * .005; d.style.width = w + 'px'; }
