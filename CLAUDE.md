@@ -226,7 +226,7 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   logo (`GET`, 24 px, #9D9D9D): copiar pone el SVG en el portapapeles (texto: se pega como vectores en Figma o
   Illustrator), descargar baja `percepta-<logomark|wordmark|brandmark>.svg`; los SVG son el componente "Final Logo" de
   Figma exportado (`brandbook/logos/`, con su margen). Al usarlos, el ícono pasa a un tilde y dice Copied / Downloaded.
-  **Layouts** (21/12): al día con Figma. En sus slides los textos de los mockups (afiches, pantallas) quedan en la imagen
+  **Layouts** (21/12): al día con Figma (y en Typography, 4.4 Type hierarchy, sin las fotos, y 4.6 Layout examples). En sus slides los textos de los mockups (afiches, pantallas) quedan en la imagen
   (borrarlos de una foto dejaba manchas); solo los rótulos de abajo (01 / GRID OVERLAY…) son HTML (`ART` en el build).
   **Slides con la herramienta adentro** (18/12, a pedido: "que no sea mp4, que la tool esté embebida"): donde la slide de
   Figma tiene un video de la herramienta, va la herramienta misma: Particles en **modo bare** (`pixel-model/?bare`: solo
