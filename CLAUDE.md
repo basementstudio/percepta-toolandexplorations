@@ -186,8 +186,8 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   pasa en una ola de arriba abajo (1,1 s, borde suave del 25 %). **The magnifying glass** (`graphic-system-07`): dos
   iframes, Particles (Palette) y **Halftone bare** (`halftone/?bare&logo&aspect=&box=`: el logo en negro, vectorial, y la
   lupa con `LP.only`: halftone solo adentro; `window.HalftoneBare.loupeTo`); la lupa recorre los discos del logo sola
-  (Catmull-Rom, uno cada 2,4 s) o sigue al puntero (`PixelBare.loupeTo`). Tamaño 1,5 en Particles y 1 en Halftone,
-  Aumento ×10 (pidió "size a full": ×4 se veía como una mancha). Los fondos de 06 y 07 llevan el primer cuadro horneado.
+  (Catmull-Rom, uno cada 2,4 s) o sigue al puntero (`PixelBare.loupeTo`). Particles: Tamaño 1,5, Aumento ×10; Halftone:
+  Tamaño 1, Aumento ×3,5 (a ×10 se ve solo trama, sin el borde del disco, y vacía entre discos) (pidió "size a full": ×4 se veía como una mancha). Los fondos de 06 y 07 llevan el primer cuadro horneado.
   Los iframes comparten el hilo: la precarga de Follow shape (puente A) traba la ola si coinciden.
 - `toolbar.js` — compartido: **barra de arriba** (Percepta · Pixel · Halftone; sumar una herramienta: `EXPLORATIONS`;
   sin Home), paletas, toggle claro / oscuro, panel DialKit, presets compartidos entre mitades, etc. `photo-preset/`

@@ -615,7 +615,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     } else {
       let fp = null, fh = null, P = null, H = null, show = 'p', on = false, ptr = null, at = [.45, .255], seen = false, raf = 0;
       // (Particles' loupe: Aumento ×10 and each particle ×1.5, so they read one by one as in Figma; Halftone's ×10)
-      const LO = { p: { r: .12, mag: 10, ps: 1.5 }, h: { r: .12, mag: 10, ps: 1 } };
+      const LO = { p: { r: .12, mag: 10, ps: 1.5 }, h: { r: .12, mag: 3.5, ps: 1 } };
       near(async () => {
         fp = frame(TOOL_DIR, '?bare&' + MARK + '&color=pal'); fh = frame(HT_DIR, '?bare&logo&aspect=1226:750&box=' + MARK_BOX);
         fp.classList.add('swap'); fh.classList.add('swap');
