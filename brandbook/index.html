@@ -88,6 +88,13 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 .tl > div.trim { text-box: trim-both cap alphabetic; }
 .tl > div.box { display: flex; flex-direction: column; }
 .tl ::selection { background: rgba(123,82,212,.25); }
+.gx { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform: scale(var(--k, .5)); transform-origin: 0 0; pointer-events: none; }
+.gx i { position: absolute; background-size: 1920px 1080px; transition: clip-path 1.2s cubic-bezier(.65, 0, .35, 1) var(--d, 0s); }
+.gx i.v { top: 0; height: 1080px; width: 7px; clip-path: inset(0 0 100% 0); }
+.gx i.h { left: 0; width: 1920px; height: 7px; clip-path: inset(0 100% 0 0); }
+.slide.in .gx i { clip-path: inset(0); }
+.slide.stg:not(.in) .tl > div { opacity: 0 !important; }
+@media (prefers-reduced-motion: reduce) { .gx i { clip-path: none !important; } }
 /* A slide with the tool inside it: where Figma has a video, the tool itself (Particles in its bare mode) in an iframe, in
    screen pixels (not scaled: it draws at the screen's own resolution), under HTML controls drawn on the slide's grid. */
 .tool { position: absolute; overflow: hidden; }
@@ -364,6 +371,46 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     const img = fig.querySelector('.img'); img.classList.add('txt');
     img.insertAdjacentHTML('beforeend', `<div class="tl">${textLayer(list)}</div>`);
   });
+
+  // The cover's grid and the Logomark grid's: the lines are not in the slide's picture but a layer of their own (two
+  // pictures, the vertical lines and the horizontal ones, #111 at each pixel's alpha as Figma draws them, fading out),
+  // each line its own strip of it, under the text. When the slide comes into view they come in drawn: the vertical ones
+  // from the top down, the horizontal ones from left to right, one after another, on the smooth curve (ease in-out).
+  const GRIDS = {
+    'intro-01': { v: [647, 960, 1273, 1586], h: [377, 723], step: .09 },
+    'logotype-02': { v: [0, 8, 48, 56, 96, 104, 144, 152, 192, 200, 240, 248, 288, 296, 336, 344, 384, 392, 432, 440].map(x => 896 + x),
+      h: [0, 8, 48, 56, 96, 104, 144, 152, 192, 200, 240, 248, 288, 296, 336, 344, 384, 392, 432, 440, 480, 488].map(y => 296 + y), step: .03 },
+  };
+  for (const [id, g] of Object.entries(GRIDS)) {
+    const fig = document.getElementById(id); if (!fig) continue;
+    const img = fig.querySelector('.img'), at = (c, k) => `background-image:url(slides/${id}-g${k}.webp);background-position:${k === 'v' ? `-${c - 3}px 0` : `0 -${c - 3}px`}`;
+    const lines = [...g.v.map((c, i) => `<i class="v" style="left:${c - 3}px;${at(c, 'v')};--d:${(i * g.step).toFixed(2)}s"></i>`),
+      ...g.h.map((c, i) => `<i class="h" style="top:${c - 3}px;${at(c, 'h')};--d:${(i * g.step).toFixed(2)}s"></i>`)];
+    img.querySelector('img').insertAdjacentHTML('afterend', `<div class="gx">${lines.join('')}</div>`);
+    img.classList.add('txt');
+  }
+  // Introduction, from the cover to The brand concept: when a slide comes into view its texts come in one after another
+  // (as the tools' pages do: each rising 12 px while it fades in over 1 s, at most 40 ms apart), top to bottom, left to
+  // right; the chapter's title first.
+  const STAGGER = ['intro-01', 'intro-02', 'intro-03', 'intro-04', 'intro-05', 'intro-06', 'intro-07', 'intro-08'];
+  const rise = (els, d0 = 0) => { const step = Math.min(40, 900 / Math.max(1, els.length));
+    // (one keyframe, at the start (offset 0): it comes in to the text's own opacity, some are set lighter)
+    return els.map((el, i) => el.animate([{ opacity: 0, translate: '0 12px', offset: 0 }], { duration: 1000, delay: d0 + i * step, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' })); };
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const comeIn = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return; comeIn.unobserve(e.target); const fig = e.target;
+    if (fig.classList.contains('stg')) {
+      const els = [...fig.querySelectorAll('.tl > div')].sort((a, b) => (parseFloat(a.style.top) - parseFloat(b.style.top)) || (parseFloat(a.style.left) - parseFloat(b.style.left)));
+      const head = fig.id === STAGGER[0] ? fig.closest('.part')?.querySelector('h2') : null;
+      if (head) rise([head]); const a = rise(els, head ? 40 : 0);
+      // (hidden until the animations hold them: a new animation applies only from its first frame, so the texts showed
+      // whole for one frame before coming in)
+      if (a.length) { a[0].ready.then(() => fig.classList.add('in')); return; }
+    }
+    fig.classList.add('in');
+  }), { threshold: .3 });
+  if (!calm) STAGGER.forEach(id => document.getElementById(id)?.classList.add('stg'));
+  [...new Set([...STAGGER, ...Object.keys(GRIDS)])].forEach(id => { const f = document.getElementById(id); if (f) comeIn.observe(f); });
 
   // A wrapped text that comes out a line taller than in Figma is a hair wider here (font builds differ, and texts drawn in
   // Geist, Arial or FK Grotesk are set in ABC Areal, which runs wider): it gets up to 6 % more width and, if that is not
