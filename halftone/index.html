@@ -186,9 +186,19 @@ main.kf-open { padding-bottom: var(--kfh); }
 .kf-menu button kbd { margin-left: auto; font: 11px var(--mono); color: var(--text-3); }
 .kf-menu button[aria-checked="true"] { background: #E4DEFC; color: #111111; }
 .kf-menu hr { border: 0; border-top: 1px solid var(--line); margin: 5px 4px; }
+
+/* Bare (?bare): only the picture, filling the window, for a page that holds the tool inside it (the brandbook's slides).
+   The page around it drives it (window.HalftoneBare). */
+html.bare body * { visibility: hidden !important; }
+html.bare #view, html.bare #view .frame, html.bare #view .frame * { visibility: visible !important; }
+html.bare .view { position: fixed !important; inset: 0; z-index: 100; width: 100vw; height: 100vh; translate: none !important; opacity: 1 !important; }
+html.bare .frame { box-shadow: none !important; }
+html.bare body, html.bare main { background: transparent !important; }
+html.bare .ptools, html.bare #stats, html.bare #kf-tab, html.bare #drop, html.bare .loupe-ui { display: none !important; }
 </style>
 </head>
 <body>
+<script>const BARE = new URLSearchParams(location.search).has('bare'); if (BARE) document.documentElement.classList.add('bare');</script>
 <script src="../toolbar.js?v=20261219"></script>
 <script src="../vendor/mp4-muxer.js"></script>
 <script src="../prism-sprite.js?v=20261219"></script>
@@ -468,7 +478,7 @@ let raf = 0;
 const schedule = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(draw); };
 function draw() {
   makePlan();
-  const r = view.getBoundingClientRect(), dpr = devicePixelRatio || 1, k = Math.max(.01, Math.min((r.width - 48) / plan.W, (r.height - 48) / plan.H));
+  const r = view.getBoundingClientRect(), dpr = devicePixelRatio || 1, M = BARE ? 0 : 48, k = Math.max(.01, Math.min((r.width - M) / plan.W, (r.height - M) / plan.H)); // (bare: no margin)
   const w = Math.round(plan.W * k), h = Math.round(plan.H * k);
   frame.style.width = w + 'px'; frame.style.height = h + 'px';
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
@@ -1218,7 +1228,28 @@ document.fonts && document.fonts.ready.then(() => { fields.clear(); srcKey = '';
 // the picture it starts with
 // (an SVG, opened as any uploaded one: drawn at 4× and, having transparency, put on the paper its colour asks for:
 // dark letters on the white; until 16/12 it was a picture of a magnifier)
-fetch('default.svg').then(r => r.blob()).then(b => openFile(new File([b], 'out-of-the-lab.svg', { type: 'image/svg+xml' }))).catch(() => toast('Could not load the default image.'));
+// (bare with ?logo: Percepta's mark, its 12 discs (radius 20 on a grid of 48, as Particles' Logo), in #111111, on a sheet
+// of the proportion ?aspect= with the mark's box at ?box=x0,y0,x1,y1 (fractions of the sheet), so it lies where
+// Particles draws it in the same box)
+const bareQ = new URLSearchParams(location.search);
+if (BARE && bareQ.has('logo')) {
+  const [aw, ah] = (bareQ.get('aspect') || '1:1').split(':').map(Number), [x0, y0, x1, y1] = (bareQ.get('box') || '.3,.1,.7,.9').split(',').map(Number);
+  const D = [[20, 20], [68, 20], [20, 68], [68, 68], [116, 68], [20, 116], [68, 116], [116, 116], [20, 164], [68, 164], [20, 212], [20, 260]];
+  const VH = 280 / (y1 - y0), VW = VH * aw / ah, ox = (x0 + x1) / 2 * VW - 68, oy = y0 * VH; // (its height sets the scale; centred across the box)
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${VW.toFixed(2)} ${VH.toFixed(2)}"><g fill="#111111" transform="translate(${ox.toFixed(2)} ${oy.toFixed(2)})">${D.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="20"/>`).join('')}</g></svg>`;
+  openFile(new File([svg], 'percepta-mark.svg', { type: 'image/svg+xml' }));
+} else fetch('default.svg').then(r => r.blob()).then(b => openFile(new File([b], 'out-of-the-lab.svg', { type: 'image/svg+xml' }))).catch(() => toast('Could not load the default image.'));
+// Bare: the page around sets the loupe down at (fx, fy), fractions of the picture, r its radius as a fraction of the
+// picture's height, mag its Aumento, ps its Tamaño; outside it, the original image (Loupe only)
+window.HalftoneBare = {
+  ready: () => !!image && !!plan && viewK > 0,
+  loupeTo(fx, fy, o = {}) {
+    if (!plan) return; const was = LP.on && LP.only;
+    LP.on = true; LP.only = true; LP.at = [fx * plan.W, fy * plan.H]; LP.r = (o.r ?? .16) * plan.H;
+    if (o.mag) LP.mag = o.mag; if (o.ps) LP.ps = o.ps;
+    if (!was) schedule(); else loupePaint();
+  },
+};
 sync();
 </script>
 </body>

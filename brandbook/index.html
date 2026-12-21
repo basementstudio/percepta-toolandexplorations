@@ -106,6 +106,17 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 .tool.turn.on { cursor: grab; touch-action: pan-y; }
 .tool.turn.grab { cursor: grabbing; }
 .zs:focus-visible { outline: 2px solid rgba(123,82,212,.5); outline-offset: 2px; }
+/* The mode bar (Color modes, The magnifying glass): a glass pill as Figma's, its black pill travelling to the choice */
+.mbar { position: absolute; display: flex; gap: 22px; padding: 12px; border-radius: 48px; pointer-events: auto; user-select: none; -webkit-user-select: none; transform: translateX(-50%);
+  background: rgba(250,250,250,.3); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  box-shadow: 0 0 16px rgba(0,0,0,.05), inset 1px 1px 1px rgba(255,255,255,.9), inset -1px -1px 1px rgba(255,255,255,.5); }
+.mbar .pill { position: absolute; top: 12px; height: 40.6px; border-radius: 40px; background: #111; }
+.mbar button { all: unset; position: relative; height: 40.6px; padding: 0 13.8px; border-radius: 40px; font: 400 13px/40.6px var(--font); color: #8c8c8c; cursor: pointer; transition: color .35s; white-space: nowrap; }
+.mbar button:hover { color: #5c5c5c; }
+.mbar button[aria-pressed="true"] { color: #fafafa; }
+.mbar button:focus-visible { outline: 2px solid rgba(123,82,212,.5); outline-offset: 2px; }
+.tool.on .swap { opacity: 0; transition: opacity .5s; }
+.tool.on .swap.vis { opacity: 1; }
 .zs .ends { display: flex; justify-content: space-between; }
 .zs .ends button { all: unset; cursor: pointer; font: 400 18px/23.4px var(--font); letter-spacing: -.36px; color: #111; transition: opacity .25s; }
 .zs .ends button:hover { opacity: .6; }
@@ -193,6 +204,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   <section class="log">
     <h2>Changelog</h2>
     <ul>
+      <li><time>2026-12-21</time>Color modes: the Percepta mark in Particles; the mode bar switches One color, Palette, Monochrome and Gradients with a wave from top to bottom. The magnifying glass: the loupe travels over the mark by itself (or follows the pointer); the bar switches between Particles and Halftone, where the mark is flat black vector and only the loupe shows the halftone.</li>
       <li><time>2026-12-20</time>Built environments: a building, a bridge and a city block, each live in Particles; drag one to turn it. The dot keeps one size from solid disc to open particle. Following the shape: a suspension bridge, closer, and the slider snaps to 1, 0.5 and 0.</li>
       <li><time>2026-12-20</time>Graphic System 4.2, The dot: a flat disc from afar that comes apart into the particle as the slider goes up close. 4.4, Following the shape: the High Bridge in Particles, with Follow shape in three stops (1, 0.5, 0), preloaded so it moves smoothly. (Bridge model: <a href="https://sketchfab.com/3d-models/nyc-the-high-bridge-1a98cc4fe0064c009f4c2da35f0fc232">“NYC, The High Bridge”</a> by 99.Miles, <a href="http://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.) The sliders follow the new Figma design, on the panel's lower edge. Look closer no longer leaves empty bands at the edges when zooming back out.</li>
       <li><time>2026-12-18</time>Graphic System 4.1, Look closer: the picture is the Particles tool itself, live, not a video. From afar / Up close works: Up close zooms into the skyscraper, on an eased curve, until each particle is whole; the knob can be dragged too.</li>
@@ -369,7 +381,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   // tool's first frame in that box (so nothing jumps when it fades in), and the controls are HTML on the slide.
   // Look closer: From afar → Up close zooms in, evenly in scale, until each particle is whole (Morph to), on an
   // ease-in-out curve; dragging the knob follows it, eased.
-  const TOOL_DIR = '../pixel-model/', TOOL_V = '&v=20261220b'; // (the version: a cached Particles without PixelBare.turnTo never mixes in)
+  const TOOL_DIR = '../pixel-model/', TOOL_V = '&v=20261221'; // (the version: a cached Particles without PixelBare.turnTo never mixes in)
   // Slides whose panel is the tool itself, under a slider as Figma draws it (20/12: 483 × 71 at 1033, 890, half over
   // the panel's lower edge). Each says how the slider's place p (0 … 1) drives it: the zoom of Particles (Look closer),
   // the particle drawn here (The dot), or Follow shape in three stops (Following the shape).
@@ -523,6 +535,119 @@ body.folded main { margin-left: 0; padding-left: 72px; }
       const end = () => { if (!drag) return; const d = drag; drag = null; box.classList.remove('grab'); if (d.yaw2 !== undefined) P.turnTo(d.yaw2, d.pitch2, true); };
       box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
     });
+  });
+
+  // Color modes and The magnifying glass: Percepta's mark in the tool, under a bar of modes (Figma's: a glass pill, the
+  // choice in black). Color modes: the mark in Particles; a mode drawn anew is shown by a wave from the top, the old
+  // colours giving way to the new ones (the dots are the same, only their colour changes): the four modes are drawn
+  // once when it loads and kept as pictures. The magnifying glass: the mark in Particles and in Halftone (the mark
+  // as it is, black, the halftone only inside the loupe), one over the other; the bar fades from one to the other.
+  // The loupe goes slowly round the mark by itself; with the pointer over it, it follows the pointer.
+  const MBOX = [662, 175, 1226, 750], MBAR_Y = 890, MBAR_X = 1275;
+  const MARK = 'preset=logo&aspect=1226:750', MARK_BOX = '.42,.204,.627,.911'; // (where Particles draws the mark in that box: Halftone's sheet puts it there too)
+  const HT_DIR = '../halftone/';
+  const MODES = {
+    'graphic-system-06': { kind: 'color', opts: [['ink', 'One Color'], ['pal', 'Palette'], ['mono', 'Monochrome'], ['grad', 'Gradients']] },
+    'graphic-system-07': { kind: 'loupe', opts: [['p', 'Particles'], ['h', 'Halftone']] },
+  };
+  const pillGo = (bar, b, animate) => {
+    const pill = bar.querySelector('.pill'), to = { l: b.offsetLeft, w: b.offsetWidth }, from = pill._at || to; pill._at = to;
+    pill.style.left = to.l + 'px'; pill.style.width = to.w + 'px';
+    bar.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    if (!animate || still.matches || from.l === to.l) return;
+    const l0 = Math.min(from.l, to.l), r0 = Math.max(from.l + from.w, to.l + to.w), dir = Math.sign(to.l - from.l);
+    pill.animate([
+      { left: from.l + 'px', width: from.w + 'px', transform: 'scaleY(1)' },
+      { left: (dir > 0 ? from.l + from.w * .2 : l0) + 'px', width: (r0 - l0) * .78 + 'px', transform: 'scaleY(.84)', offset: .42 },
+      { left: (to.l + dir * 3) + 'px', width: to.w + 'px', transform: 'scaleY(1.04)', offset: .78 },
+      { left: to.l + 'px', width: to.w + 'px', transform: 'scaleY(1)' },
+    ], { duration: 620, easing: 'cubic-bezier(.3,.7,.2,1)' });
+  };
+  Object.entries(MODES).forEach(([id, m]) => {
+    const fig = document.getElementById(id); if (!fig) return;
+    const img = fig.querySelector('.img'), [bx, by, bw, bh] = MBOX, px = v => `calc(var(--k, .5) * ${v}px)`;
+    img.classList.add('txt');
+    // (the bar's labels in the text layer are the ones drawn here)
+    img.querySelectorAll('.tl > *').forEach(el => { const x = parseFloat(el.style.left), y = parseFloat(el.style.top); if (y > MBAR_Y - 10 && y < MBAR_Y + 70 && x > 1000 && x < 1550) el.remove(); });
+    img.insertAdjacentHTML('beforeend', `<div class="tool" style="left:${px(bx)};top:${px(by)};width:${px(bw)};height:${px(bh)}"></div>`
+      + `<div class="ctl"><div class="mbar" role="group" aria-label="${m.kind === 'color' ? 'Color mode' : 'Tool'}" style="left:${MBAR_X}px;top:${MBAR_Y}px"><i class="pill"></i>`
+      + m.opts.map(([v, l], i) => `<button type="button" data-v="${v}" aria-pressed="${!i}">${l}</button>`).join('') + '</div></div>');
+    const box = img.querySelector('.tool'), bar = img.querySelector('.mbar');
+    requestAnimationFrame(() => pillGo(bar, bar.querySelector('button'), false));
+    document.fonts?.ready.then(() => { bar.querySelector('.pill')._at = null; pillGo(bar, bar.querySelector('[aria-pressed="true"]'), false); });
+    const frames = n => new Promise(r => { const f = () => --n ? requestAnimationFrame(f) : r(); requestAnimationFrame(f); });
+    const copy = c => { const o = document.createElement('canvas'); o.width = c.width; o.height = c.height; o.getContext('2d').drawImage(c, 0, 0); return o; };
+    const frame = (dir, src) => { const f = document.createElement('iframe'); f.title = dir.includes('halftone') ? 'Halftone' : 'Particles'; f.tabIndex = -1; f.src = dir + src + TOOL_V; box.append(f); return f; };
+    const api = (f, k) => { try { const B = f.contentWindow[k]; return B && B.ready() ? B : null; } catch (e) { return null; } };
+    const when = (f, k) => new Promise(r => { const t = () => { const B = api(f, k); B ? r(B) : setTimeout(t, 150); }; t(); });
+    const near = cb => new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { io.disconnect(); cb(); } }, { rootMargin: '2000px 0px' }).observe(fig);
+
+    if (m.kind === 'color') {
+      let pics = null, ov = null, cur = 'ink', anim = null;
+      near(async () => {
+        const f = frame(TOOL_DIR, '?bare&' + MARK + '&color=ink'), P = await when(f, 'PixelBare');
+        await frames(3); const cv = f.contentDocument.getElementById('cv'); pics = {};
+        for (const [v] of m.opts) { P.colorTo(v); await frames(3); pics[v] = copy(cv); }
+        ov = document.createElement('canvas'); ov.width = cv.width; ov.height = cv.height; box.append(ov);
+        ov.getContext('2d').drawImage(pics[cur], 0, 0); box.classList.add('on');
+      });
+      // the wave: the new picture over the old one, let in from the top through a soft edge a quarter of the height
+      const wave = (a, b) => {
+        const W = ov.width, H = ov.height, x = ov.getContext('2d'), t0 = performance.now(), D = 1100, soft = .25;
+        const tmp = document.createElement('canvas'); tmp.width = W; tmp.height = H; const t = tmp.getContext('2d');
+        cancelAnimationFrame(anim);
+        const step = now => {
+          const u = Math.min(1, (now - t0) / D), e = u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2, y = (-soft + (1 + 2 * soft) * e) * H;
+          t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, W, H); t.drawImage(b, 0, 0);
+          const g = t.createLinearGradient(0, y - soft * H, 0, y); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+          t.globalCompositeOperation = 'destination-in'; t.fillStyle = g; t.fillRect(0, 0, W, H);
+          x.clearRect(0, 0, W, H); x.drawImage(a, 0, 0); x.drawImage(tmp, 0, 0);
+          if (u < 1) anim = requestAnimationFrame(step);
+        };
+        anim = requestAnimationFrame(step);
+      };
+      bar.addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b || b.dataset.v === cur) return;
+        pillGo(bar, b, true); const v = b.dataset.v; cur = v;
+        if (!ov) return; const from = copy(ov); // (from what shows: a wave caught half way starts from there)
+        still.matches ? ov.getContext('2d').drawImage(pics[v], 0, 0) : wave(from, pics[v]);
+      });
+    } else {
+      let fp = null, fh = null, P = null, H = null, show = 'p', on = false, ptr = null, at = [.45, .255], seen = false, raf = 0;
+      // (Particles' loupe: Aumento ×10 and each particle ×1.5, so they read one by one as in Figma; Halftone's ×10)
+      const LO = { p: { r: .12, mag: 10, ps: 1.5 }, h: { r: .12, mag: 10, ps: 1 } };
+      near(async () => {
+        fp = frame(TOOL_DIR, '?bare&' + MARK + '&color=pal'); fh = frame(HT_DIR, '?bare&logo&aspect=1226:750&box=' + MARK_BOX);
+        fp.classList.add('swap'); fh.classList.add('swap');
+        [P, H] = await Promise.all([when(fp, 'PixelBare'), when(fh, 'HalftoneBare')]);
+        P.loupeTo(...at, LO.p); H.loupeTo(...at, LO.h); await frames(3);
+        fp.classList.add('vis'); box.classList.add('on'); on = true; if (seen) loop();
+      });
+      new IntersectionObserver(es => { seen = es.some(e => e.isIntersecting); if (seen && on) loop(); }).observe(fig);
+      // its own path: a smooth loop through the middles of the mark's discs (Catmull-Rom, closed), one disc every 2.4 s,
+      // so there is always something under the glass; the pointer, when over it, leads instead
+      const [mx0, my0, mx1, my1] = MARK_BOX.split(',').map(Number), disc = (c, r) => [mx0 + (20 + 48 * c) / 136 * (mx1 - mx0), my0 + (20 + 48 * r) / 280 * (my1 - my0)];
+      const ROUTE = [[0, 0], [1, 0], [1, 1], [2, 1], [2, 2], [1, 3], [0, 4], [0, 5], [0, 3], [0, 2], [0, 1]].map(([c, r]) => disc(c, r));
+      const along = t => { const n = ROUTE.length, f = (t / 2.4) % n, i = Math.floor(f), u = f - i, P = k => ROUTE[(i + k + n) % n];
+        return [0, 1].map(d => { const a = P(-1)[d], b = P(0)[d], c = P(1)[d], e = P(2)[d]; return .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - e) * u * u + (3 * b - a - 3 * c + e) * u * u * u); }); };
+      const t0 = performance.now();
+      const loop = () => {
+        cancelAnimationFrame(raf); if (!seen) return;
+        const t = (performance.now() - t0) / 1000, goal = ptr || along(t);
+        at = [at[0] + (goal[0] - at[0]) * (ptr ? .12 : .06), at[1] + (goal[1] - at[1]) * (ptr ? .12 : .06)];
+        if (show === 'p' || fp.classList.contains('vis')) P.loupeTo(...at, LO.p);
+        if (show === 'h' || fh.classList.contains('vis')) H.loupeTo(...at, LO.h);
+        raf = requestAnimationFrame(loop);
+      };
+      box.addEventListener('pointermove', e => { const r = box.getBoundingClientRect(); ptr = [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; });
+      box.addEventListener('pointerleave', () => { ptr = null; });
+      bar.addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b || b.dataset.v === show) return;
+        pillGo(bar, b, true); show = b.dataset.v; if (!on) return;
+        // (both follow the loupe while they cross-fade; the hidden one stops once it is gone)
+        const [a, z] = show === 'p' ? [fp, fh] : [fh, fp]; a.classList.add('vis'); z.classList.remove('vis');
+      });
+    }
   });
 
   const lives = [...document.querySelectorAll('.live')];

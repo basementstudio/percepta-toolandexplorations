@@ -231,6 +231,7 @@ html.bare .app { grid-template-columns: 1fr; grid-template-rows: 1fr !important;
 html.bare main { padding: 0; background: transparent; }
 html.bare body { background: transparent; }
 html.bare .frame { box-shadow: none; pointer-events: none; }
+html.bare .loupe-ui, html.bare .grad-h { display: none !important; } /* (the loupe's cross and sliders: the page around sets it) */
 </style>
 </head>
 <body>
@@ -534,7 +535,7 @@ const DEFAULTS = {
 };
 const S = structuredClone(DEFAULTS);
 // (bare: the proportion of the box it fills, e.g. ?aspect=1227:770, and its view: ?yaw= ?pitch= ?zoom= ?panX= ?panY=)
-if (BARE) { const q = new URLSearchParams(location.search); if (/^\d+(\.\d+)?:\d+(\.\d+)?$/.test(q.get('aspect') || '')) S.aspect = q.get('aspect'); for (const k of ['yaw', 'pitch', 'zoom', 'panX', 'panY', 'lineFollow']) if (q.has(k) && isFinite(+q.get(k))) S[k] = +q.get(k); if (/^[a-d]$/.test(q.get('bridge') || '')) S.bridge = q.get('bridge'); }
+if (BARE) { const q = new URLSearchParams(location.search); if (/^\d+(\.\d+)?:\d+(\.\d+)?$/.test(q.get('aspect') || '')) S.aspect = q.get('aspect'); for (const k of ['yaw', 'pitch', 'zoom', 'panX', 'panY', 'lineFollow']) if (q.has(k) && isFinite(+q.get(k))) S[k] = +q.get(k); if (/^[a-d]$/.test(q.get('bridge') || '')) S.bridge = q.get('bridge'); if (/^(ink|pal|mono|grad)$/.test(q.get('color') || '')) S.colorSrc = q.get('color'); }
 const roundNow = () => true; // the pixel is always round
 // A lower Previsualización (the timeline open, not exporting) makes the model's own depth map smaller too: on every
 // frame the model is drawn into it to find what shows and how it is lit, the most of a frame's work, and it was
@@ -3404,6 +3405,16 @@ window.PixelBare = {
   // The model turned by the page around (a drag on the slide): on the way drawn fast, as a drag here does; once let go,
   // in full
   view: () => ({ yaw: S.yaw, pitch: S.pitch }),
+  // Color, as the slide's bar sets it (ink: One color, pal: Palette, mono: Monochrome, grad: Gradients): the same
+  // pixels, coloured anew
+  colorTo(src) { S.colorSrc = src; sync(); },
+  // The loupe set down at (fx, fy), fractions of the frame, r its radius as a fraction of the frame's height; mag its
+  // Aumento, ps its Tamaño. The page around moves it (the brandbook's The magnifying glass).
+  loupeTo(fx, fy, o = {}) {
+    const s = loupeSrc; if (!s) return; const css = s.w / AW * s.z, W = frame.clientWidth, H = frame.clientHeight;
+    LP.on = true; LP.at = [s.v.x + fx * W / css, s.v.y + fy * H / css]; LP.r = (o.r ?? .16) * H / css;
+    if (o.mag) LP.mag = o.mag; if (o.ps) LP.ps = o.ps; loupePaint();
+  },
   turnTo(yaw, pitch, settle) { S.yaw = ((yaw + 540) % 360 + 360) % 360 - 180; S.pitch = clamp(pitch, -89, 89); sync(!settle); },
 };
 window.PERCEPTA_SLIDERS = SLIDERS; // for the panel (DialKit): the sliders with uneven stops
