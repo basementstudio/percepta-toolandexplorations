@@ -194,7 +194,8 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   50 s, Follow 143 s). La cola elige la más cercana a la pantalla cuando el scroll de la página se detiene (300 ms; no el
   de otros elementos: el índice scrollea solo) y espera a que la anterior esté lista (o 20 s). Follow precarga solo los
   3 stops (antes 9). Color muestra One color apenas está y dibuja los demás después; un modo cliqueado antes de estar
-  se dibuja en el momento. Desde que llegás: Color ~1 s, la lupa ~3 s.
+  se dibuja en el momento. Desde que llegás: Color ~1 s, la lupa ~3 s. La herramienta de Color queda oculta (opacidad 0) bajo
+  las imágenes: visible, su último modo (Gradients, azul) asomaba por el borde suave de cada punto y One color se veía sucio.
 - `toolbar.js` — compartido: **barra de arriba** (Percepta · Pixel · Halftone; sumar una herramienta: `EXPLORATIONS`;
   sin Home), paletas, toggle claro / oscuro, panel DialKit, presets compartidos entre mitades, etc. `photo-preset/`
   sigue, sin enlaces: se abre por su dirección.

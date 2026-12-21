@@ -609,6 +609,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
         await frames(3); cv = f.contentDocument.getElementById('cv'); pics.ink = copy(cv);
         ov = document.createElement('canvas'); ov.width = cv.width; ov.height = cv.height; box.append(ov);
         ov.getContext('2d').drawImage(pics.ink, 0, 0); box.classList.add('on');
+        f.style.opacity = '0'; // (the tool under the pictures only draws them: left showing, its last mode peeked through the dots' soft edges, a coloured fringe on One color)
         if (cur !== 'ink') showMode(cur);
         for (const [v] of m.opts) { await pic(v); await new Promise(r => setTimeout(r, 60)); }
       });
