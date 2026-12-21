@@ -184,9 +184,9 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   arcos alrededor de cada punto, visibles antes de que entrara la grilla.) Para rehacerlas: leer la captura
   de Figma a 1920 y las coordenadas de las líneas (`get_metadata`) y volver a sacar las capas.
   **Sidebar** (21/12, a pedido: "usá este sidebar", Figma 7144:929): 303 px, blanco con borde #EEEEEE; arriba el logo
-  (el SVG de Figma, `currentColor`), "Brand Guidelines · By Basement Studio" y el botón de plegar (el ícono de Figma); cada
+  (el SVG de Figma, `currentColor`; 21/12: la brandmark chica, 83 × 21), "Brand Guidelines · By Basement Studio" y el botón de plegar (el ícono de Figma); cada
   capítulo es una fila de 24 px: miniatura de su portada (`slides/thumbs/<capítulo>.webp`, 48 px, la parte con más
-  dibujo; en Figma son cuadrados negros), nombre (12 px, #9D9D9D; el actual #1D1D1D) y la flecha de Figma, que gira al
+  dibujo; en Figma son cuadrados negros), nombre (12 px, #9D9D9D; el actual #1D1D1D, en Medium) y la flecha de Figma, que gira al
   abrir sus slides. Photography dice "Photography" (`nav`). El toggle claro / oscuro quedó abajo, solo el ícono.
   **Logotype al día con Figma** (21/12): portada nueva, Brandmark, Clearspace y Correct use (el resto, retoques). Brandmark
   tenía en Figma un borde amarillo de 20 px (marca de revisión): se sacó del fondo. Logomark grid no cambió (sus capas de
