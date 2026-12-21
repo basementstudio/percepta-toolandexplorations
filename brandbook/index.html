@@ -21,41 +21,40 @@
 :root {
   --font: "ABC Areal", system-ui, sans-serif; --mono: "ABC Areal Mono", ui-monospace, monospace; --serif: "ABC Arizona Mix", Georgia, serif;
   --page: #f4f4f4; --surface: #fafafa; --fill: #efefef; --line: #dcdcdc; --text: #111111; --text-2: #5c5c5c; --text-3: #8c8c8c;
-  --side: 264px;
+  --side: 303px; --s-bg: #ffffff; --s-line: #eeeeee; --s-on: #1d1d1d; --s-off: #9d9d9d; --s-arrow: #b4b4b4; --s-icon: #1c1b1f;
 }
-:root.dark { --page: #161616; --surface: #1d1d1d; --fill: #282828; --line: #333333; --text: #eeeeee; --text-2: #ababab; --text-3: #7a7a7a; }
+:root.dark { --s-bg: #111111; --s-line: #282828; --s-on: #eeeeee; --s-off: #7a7a7a; --s-arrow: #575757; --s-icon: #ababab; --page: #161616; --surface: #1d1d1d; --fill: #282828; --line: #333333; --text: #eeeeee; --text-2: #ababab; --text-3: #7a7a7a; }
 * { box-sizing: border-box; min-width: 0; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--page); color: var(--text); font: 400 14px/1.5 var(--font); -webkit-font-smoothing: antialiased; transition: background .3s, color .3s; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid #7B52D4; outline-offset: 2px; }
 
-/* the index: chapters fold open to their slides; the whole index folds away to a rail */
-.side { position: fixed; inset: 0 auto 0 0; width: var(--side); display: flex; flex-direction: column; background: var(--surface); border-right: 1px solid var(--line); transition: transform .35s cubic-bezier(.3,.7,.2,1), background .3s, border-color .3s; z-index: 2; }
-.side header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 20px 16px 16px 20px; }
-.side .brand { font: 400 22px/1.05 var(--serif); letter-spacing: -.01em; }
-.side .brand small { display: block; margin-top: 4px; font: 400 11px var(--mono); color: var(--text-3); letter-spacing: 0; }
-.icon { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; cursor: pointer; color: var(--text-2); }
-.icon:hover { background: var(--fill); color: var(--text); }
+/* the index, as Figma's sidebar (7144:929): the logo and "Brand Guidelines · By Basement Studio" on top, then one row per
+   chapter (a thumbnail of its cover, its name, an arrow) that folds open to its slides; the whole index folds away */
+.side { position: fixed; inset: 0 auto 0 0; width: var(--side); display: flex; flex-direction: column; gap: 36px; padding: 16px 17px 16px 16px; background: var(--s-bg); border-right: 1px solid var(--s-line); color: var(--text); transition: transform .35s cubic-bezier(.3,.7,.2,1), background .3s, border-color .3s; z-index: 2; }
+.side header { display: flex; align-items: flex-start; justify-content: space-between; gap: 36px; }
+.side .logo { display: block; width: 136px; height: 52px; color: var(--text); }
+.side .logo svg { display: block; width: 136px; height: 52px; }
+.side .by { display: flex; gap: 16px; margin-top: 12px; font: 400 12px/16px var(--font); color: var(--text); white-space: nowrap; }
+.icon { width: 16px; height: 16px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 4px; background: none; cursor: pointer; color: var(--s-icon); }
+.icon:hover { color: var(--text); }
 .icon svg { width: 16px; height: 16px; }
-.toc { flex: 1; overflow-y: auto; padding: 4px 10px 16px; scrollbar-width: thin; }
-.ch { border-radius: 10px; }
-.ch > button { width: 100%; display: grid; grid-template-columns: 26px 1fr 14px; align-items: center; gap: 4px; padding: 8px 10px; border: 0; background: none; border-radius: 8px; text-align: left; cursor: pointer; color: var(--text-2); }
-.ch > button:hover { background: var(--fill); color: var(--text); }
-.ch.on > button { color: var(--text); }
-.ch > button .n { font: 400 11px var(--mono); color: var(--text-3); }
-.ch > button .t { font-size: 13px; }
-.ch > button .t em { font-style: normal; color: var(--text-3); font: 400 11px var(--mono); margin-left: 6px; }
-.ch > button svg { width: 12px; height: 12px; transition: transform .25s; color: var(--text-3); }
-.ch.open > button svg { transform: rotate(90deg); }
-.ch ul { list-style: none; margin: 0; padding: 0 0 4px 30px; display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s cubic-bezier(.3,.7,.2,1); }
+.toc { flex: 1; overflow-y: auto; margin: 0 -17px 0 -16px; padding: 0 17px 16px 16px; scrollbar-width: none; display: flex; flex-direction: column; gap: 16px; }
+.ch > button { width: 100%; height: 24px; display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; color: var(--s-off); font: 400 12px/16px var(--font); transition: color .2s; }
+.ch > button:hover, .ch.on > button { color: var(--s-on); }
+.ch .th { flex: none; width: 24px; height: 24px; border-radius: 2px; background: #000 center / cover; }
+.ch .t { flex: 1; }
+.ch > button svg { flex: none; width: 16px; height: 16px; color: var(--s-arrow); transition: transform .25s cubic-bezier(.3,.7,.2,1); }
+.ch.open > button svg { transform: rotate(180deg); }
+.ch ul { list-style: none; margin: 0; padding: 0 0 0 32px; display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s cubic-bezier(.3,.7,.2,1); }
 .ch.open ul { grid-template-rows: 1fr; }
 .ch ul > div { overflow: hidden; }
-.ch li a { display: block; padding: 4px 10px; border-radius: 6px; color: var(--text-3); text-decoration: none; font-size: 12.5px; }
-.ch li a:hover { color: var(--text); background: var(--fill); }
-.ch li a.on { color: var(--text); background: var(--fill); }
-.side footer { padding: 12px 16px 18px 20px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; font: 400 11px var(--mono); color: var(--text-3); }
-.rail { position: fixed; top: 16px; left: 16px; z-index: 1; opacity: 0; pointer-events: none; transition: opacity .25s; background: var(--surface); border: 1px solid var(--line); }
+.ch ul > div > li:first-child { margin-top: 10px; }
+.ch li a { display: block; padding: 3px 0; color: var(--s-off); text-decoration: none; font: 400 12px/16px var(--font); transition: color .2s; }
+.ch li a:hover, .ch li a.on { color: var(--s-on); }
+.side footer { display: flex; }
+.rail { position: fixed; top: 16px; left: 16px; z-index: 1; width: 32px; height: 32px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .25s; background: var(--s-bg); border: 1px solid var(--s-line); }
 body.folded .side { transform: translateX(-100%); }
 body.folded .rail { opacity: 1; pointer-events: auto; }
 
@@ -94,6 +93,9 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 .gx i.h { left: 0; width: 1920px; height: 7px; clip-path: inset(0 100% 0 0); }
 .slide.in .gx i { clip-path: inset(0); }
 .slide.stg:not(.in) .tl > div { opacity: 0 !important; }
+.wm { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#logotype-03 .img { cursor: pointer; }
+.wm .mg path { transform-box: fill-box; }
 @media (prefers-reduced-motion: reduce) { .gx i { clip-path: none !important; } }
 /* A slide with the tool inside it: where Figma has a video, the tool itself (Particles in its bare mode) in an iframe, in
    screen pixels (not scaled: it draws at the screen's own resolution), under HTML controls drawn on the slide's grid. */
@@ -198,19 +200,20 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 <body>
 <aside class="side" id="side">
   <header>
-    <div class="brand">Percepta<small>Brand Guidelines</small></div>
-    <button class="icon" id="fold" type="button" aria-label="Hide index" title="Hide index"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M6 2.5v11"/></svg></button>
+    <div><a class="logo" href="#intro" aria-label="Percepta"><svg viewBox="0 0 136 52" fill="none" aria-hidden="true"><path d="M14.625 35.25C15.6605 35.25 16.5 36.0895 16.5 37.125C16.5 38.1605 15.6605 39 14.625 39C13.5895 39 12.75 38.1605 12.75 37.125C12.75 36.0895 13.5895 35.25 14.625 35.25ZM14.625 30.75C15.6605 30.75 16.5 31.5895 16.5 32.625C16.5 33.6605 15.6605 34.5 14.625 34.5C13.5895 34.5 12.75 33.6605 12.75 32.625C12.75 31.5895 13.5895 30.75 14.625 30.75ZM14.625 26.25C15.6605 26.25 16.5 27.0895 16.5 28.125C16.5 29.1605 15.6605 30 14.625 30C13.5895 30 12.75 29.1605 12.75 28.125C12.75 27.0895 13.5895 26.25 14.625 26.25ZM19.125 26.25C20.1605 26.25 21 27.0895 21 28.125C21 29.1605 20.1605 30 19.125 30C18.0895 30 17.25 29.1605 17.25 28.125C17.25 27.0895 18.0895 26.25 19.125 26.25ZM14.625 21.75C15.6605 21.75 16.5 22.5895 16.5 23.625C16.5 24.6605 15.6605 25.5 14.625 25.5C13.5895 25.5 12.75 24.6605 12.75 23.625C12.75 22.5895 13.5895 21.75 14.625 21.75ZM19.125 21.75C20.1605 21.75 21 22.5895 21 23.625C21 24.6605 20.1605 25.5 19.125 25.5C18.0895 25.5 17.25 24.6605 17.25 23.625C17.25 22.5895 18.0895 21.75 19.125 21.75ZM23.625 21.75C24.6605 21.75 25.5 22.5895 25.5 23.625C25.5 24.6605 24.6605 25.5 23.625 25.5C22.5895 25.5 21.75 24.6605 21.75 23.625C21.75 22.5895 22.5895 21.75 23.625 21.75ZM14.625 17.25C15.6605 17.25 16.5 18.0895 16.5 19.125C16.5 20.1605 15.6605 21 14.625 21C13.5895 21 12.75 20.1605 12.75 19.125C12.75 18.0895 13.5895 17.25 14.625 17.25ZM19.125 17.25C20.1605 17.25 21 18.0895 21 19.125C21 20.1605 20.1605 21 19.125 21C18.0895 21 17.25 20.1605 17.25 19.125C17.25 18.0895 18.0895 17.25 19.125 17.25ZM23.625 17.25C24.6605 17.25 25.5 18.0895 25.5 19.125C25.5 20.1605 24.6605 21 23.625 21C22.5895 21 21.75 20.1605 21.75 19.125C21.75 18.0895 22.5895 17.25 23.625 17.25ZM14.625 12.75C15.6605 12.75 16.5 13.5895 16.5 14.625C16.5 15.6605 15.6605 16.5 14.625 16.5C13.5895 16.5 12.75 15.6605 12.75 14.625C12.75 13.5895 13.5895 12.75 14.625 12.75ZM19.125 12.75C20.1605 12.75 21 13.5895 21 14.625C21 15.6605 20.1605 16.5 19.125 16.5C18.0895 16.5 17.25 15.6605 17.25 14.625C17.25 13.5895 18.0895 12.75 19.125 12.75Z" fill="currentColor"/><path d="M97.0342 22.5176C99.8419 22.5176 101.931 24.8791 101.931 28.3584C101.931 32.2609 99.3713 34.8708 96.2139 34.8711C95.483 34.8711 94.8048 34.7334 94.208 34.4639C94.1926 34.4569 94.1787 34.4492 94.1787 34.4492C94.0051 34.3871 93.6312 34.1969 93.1855 33.7598C93.1842 33.7585 93.182 33.7545 93.1816 33.7539V37.0088C93.1816 38.4748 93.3059 39.1468 94.4248 39.3203V39.5449H89.8008V39.3203C90.746 39.1467 90.8701 38.5001 90.8701 37.0088V25.376C90.8701 24.1583 90.5709 24.0338 89.627 23.9336V23.2881L93.0312 22.6904H93.1816V24.6299C93.4511 24.2278 94.125 23.344 95.3369 22.8516L95.3613 22.8428C95.7775 22.6637 96.2422 22.5536 96.7627 22.5254C96.8218 22.5212 96.8782 22.519 96.9316 22.5176L96.9277 22.5205C96.9627 22.5205 96.9978 22.5176 97.0342 22.5176ZM52.1777 22.5176C54.7879 22.5176 56.7773 24.1075 56.7773 27.1904V27.9355H48.9717C48.9534 28.8737 49.0591 29.8218 49.4414 30.6895C50.0354 32.082 51.2929 32.9592 52.7842 33.1455C54.2501 33.3529 55.7657 32.9727 56.9424 32.0684C56.9551 32.0599 56.9668 32.0495 56.9795 32.041L57.2979 32.3604C55.9815 34.001 54.5396 34.871 52.5518 34.8711C49.2953 34.8711 46.6846 32.4841 46.6846 28.6816C46.6846 25.1768 49.0468 22.5176 52.1777 22.5176ZM73.0566 22.5176C74.1995 22.5176 75.3428 22.7656 76.2627 23.2383V25.9727H75.5908C75.2931 24.7042 74.3237 23.7842 73.0312 23.7842C70.7696 23.7843 69.3535 25.7488 69.3535 28.2588C69.3324 29.0953 69.4422 29.9463 69.7695 30.7236C71.0056 33.6171 74.7637 33.8468 77.0508 32.0664C77.0592 32.058 77.072 32.0463 77.0889 32.0322L77.4307 32.3604C76.1638 33.9516 74.6725 34.8709 72.8076 34.8711C69.3776 34.8711 66.9912 32.436 66.9912 28.8311C66.9913 25.2262 69.5266 22.5177 73.0566 22.5176ZM83.8301 22.5283C85.3835 22.62 86.6823 23.3021 87.416 24.5508C87.8293 25.2534 88.0615 26.1338 88.0615 27.1904V27.9355H80.2568C80.2569 29.5947 80.7212 30.86 81.5127 31.7051C81.5154 31.7078 81.5178 31.712 81.5205 31.7148C83.1078 33.6422 86.2133 33.6169 88.2041 32.0664C88.2126 32.0579 88.2253 32.0463 88.2422 32.0322L88.584 32.3604C88.1677 32.8824 87.3635 33.7838 86.3154 34.3086C86.034 34.4493 85.7664 34.5463 85.7383 34.5566C85.1711 34.7612 84.5581 34.8669 83.8809 34.8711H83.8359C80.5796 34.871 77.9697 32.4841 77.9697 28.6816C77.9697 25.177 80.3312 22.5178 83.4619 22.5176C83.5859 22.5176 83.7089 22.5213 83.8301 22.5283ZM107.156 22.8145H110.587V24.207H107.156C107.124 25.2961 107.239 30.6993 107.212 31.6738C107.203 32.224 107.285 32.8269 107.718 33.2432C108.511 33.9303 109.819 33.7239 110.711 33.2822C110.776 33.381 110.842 33.4784 110.91 33.5771C109.992 34.4222 109.021 34.871 107.878 34.8711C106.188 34.8711 104.869 33.9258 104.869 31.6641V24.207H102.483V23.1377C104.92 23.0389 105.417 22.5666 105.566 19.7832H107.156V22.8145ZM116.431 22.5176C118.692 22.5176 120.481 23.8591 120.482 26.8672C120.45 27.5938 120.497 31.1936 120.469 31.8447C120.46 32.1635 120.469 32.534 120.501 32.8818C120.629 33.8836 121.559 34.0098 122.337 33.6797C122.39 33.7614 122.443 33.8427 122.495 33.9258C121.75 34.5479 120.954 34.8202 120.135 34.8203C119.116 34.8203 118.22 34.1506 118.22 32.957V32.3223C118.217 32.3998 118.205 32.5042 118.17 32.6211C118.164 32.644 118.131 32.7496 118.055 32.8818C117.98 33.0113 117.901 33.0947 117.87 33.1357C117.076 34.1938 115.998 34.6145 115.983 34.6201C115.543 34.788 115.073 34.8711 114.566 34.8711C112.926 34.8709 111.584 33.7029 111.584 32.0127C111.584 30.1237 113.223 29.2526 115.61 28.5811L118.17 27.8623V26.8418C118.17 25.0033 117.126 24.208 115.66 24.208C114.443 24.208 113.275 24.6804 112.23 25.3506L111.708 24.6807C112.975 23.4376 114.642 22.5176 116.431 22.5176ZM65.5986 22.5186C65.9469 22.5186 66.1952 22.5439 66.4688 22.6426V25.0049C66.1951 24.9048 65.8723 24.8555 65.5 24.8555C63.8591 24.8555 62.7649 26.0475 62.0693 28.1357V32.0381C62.0693 33.5053 62.194 34.1769 63.3125 34.3506V34.5742H58.6895V34.3506C59.6345 34.1755 59.7588 33.5293 59.7588 32.0381V25.377C59.7587 24.1596 59.4594 24.0343 58.5156 23.9355V23.2891L61.8965 22.6924H62.0693V26.0967C62.1385 25.7409 62.6159 23.492 64.4316 22.7471C64.4344 22.7457 64.4386 22.7433 64.4414 22.7432C64.7208 22.6204 65.0231 22.5494 65.3477 22.5254H65.3584L65.3574 22.5273C65.4364 22.5217 65.5168 22.5186 65.5986 22.5186ZM39.8672 17.2969C43.6951 17.2969 46.331 19.1607 46.3311 22.293C46.3311 25.4253 43.6951 27.3643 39.8672 27.3643H37.6309V31.9639C37.6309 33.8036 37.9541 34.1267 39.4453 34.3496V34.5723H33.5547V34.3496C34.8471 34.1267 35.1445 33.8036 35.1445 31.9893V20.2559C35.1445 18.4654 34.8217 18.0929 33.5547 17.9434V17.2969H39.8672ZM96.2646 24.2568C94.7733 24.2568 93.7531 25.3269 93.1816 26.4697V29.8994C93.1817 32.4842 94.3991 33.6523 96.0654 33.6523C98.1521 33.6522 99.5448 31.6391 99.5449 28.8555C99.5449 26.0719 98.3018 24.2571 96.2646 24.2568ZM116.355 29.6016C114.989 30.0981 113.97 30.5455 113.97 31.6387C113.97 32.6332 114.691 33.2049 115.585 33.2051C116.753 33.2051 117.624 32.2354 118.17 31.3154V28.9551L116.355 29.6016ZM52.0039 23.7607C50.414 23.7608 49.3447 24.8791 49.0469 26.7666H54.4902C54.4647 24.9523 53.5206 23.7607 52.0039 23.7607ZM83.2891 23.7607C81.699 23.7607 80.6288 24.879 80.3311 26.7666H85.7744C85.7517 25.157 85.0057 24.0371 83.7783 23.8057C83.6232 23.7761 83.4597 23.7608 83.2891 23.7607ZM37.6309 26.0713H39.3213C41.9555 26.0713 43.5967 24.827 43.5967 22.293C43.5966 19.759 41.9555 18.6143 39.3213 18.6143H37.6309V26.0713Z" fill="currentColor"/></svg></a><div class="by"><span>Brand Guidelines</span><span>By Basement Studio</span></div></div>
+    <button class="icon" id="fold" type="button" aria-label="Hide index" title="Hide index"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3.8512 13.2155C3.52527 13.2155 3.24626 13.0994 3.01416 12.8673C2.78207 12.6352 2.66602 12.3562 2.66602 12.0303V3.73401C2.66602 3.40809 2.78207 3.12908 3.01416 2.89698C3.24626 2.66488 3.52527 2.54883 3.8512 2.54883H12.1475C12.4734 2.54883 12.7524 2.66488 12.9845 2.89698C13.2166 3.12908 13.3327 3.40809 13.3327 3.73401V12.0303C13.3327 12.3562 13.2166 12.6352 12.9845 12.8673C12.7524 13.0994 12.4734 13.2155 12.1475 13.2155H3.8512ZM3.8512 12.0303H8.59194V3.73401H3.8512V12.0303ZM12.1475 12.0303V3.73401H9.77713V12.0303H12.1475Z"/></svg></button>
   </header>
   <nav class="toc" id="toc" aria-label="Index"></nav>
-  <footer><span>Draft · ©2026</span><button class="icon" id="mode" type="button" aria-label="Dark mode" title="Light / dark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11A5.5 5.5 0 0 0 8 2.5Z" fill="currentColor"/></svg></button></footer>
+  <footer><button class="icon" id="mode" type="button" aria-label="Dark mode" title="Light / dark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11A5.5 5.5 0 0 0 8 2.5Z" fill="currentColor"/></svg></button></footer>
 </aside>
-<button class="icon rail" id="unfold" type="button" aria-label="Show index" title="Show index"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2" y="2.5" width="12" height="11" rx="2"/><path d="M6 2.5v11"/></svg></button>
+<button class="icon rail" id="unfold" type="button" aria-label="Show index" title="Show index"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3.8512 13.2155C3.52527 13.2155 3.24626 13.0994 3.01416 12.8673C2.78207 12.6352 2.66602 12.3562 2.66602 12.0303V3.73401C2.66602 3.40809 2.78207 3.12908 3.01416 2.89698C3.24626 2.66488 3.52527 2.54883 3.8512 2.54883H12.1475C12.4734 2.54883 12.7524 2.66488 12.9845 2.89698C13.2166 3.12908 13.3327 3.40809 13.3327 3.73401V12.0303C13.3327 12.3562 13.2166 12.6352 12.9845 12.8673C12.7524 13.0994 12.4734 13.2155 12.1475 13.2155H3.8512ZM3.8512 12.0303H8.59194V3.73401H3.8512V12.0303ZM12.1475 12.0303V3.73401H9.77713V12.0303H12.1475Z"/></svg></button>
 
 <main>
   <div class="deck" id="deck"></div>
   <section class="log">
     <h2>Changelog</h2>
     <ul>
+      <li><time>2026-12-21</time>The index is Figma's new sidebar: the Percepta logo, "Brand Guidelines · By Basement Studio", and a row per chapter with a thumbnail of its cover that opens to its slides. Logotype updated from Figma (a new cover, Brandmark, Clearspace and Correct use). Wordmark comes alive: the name comes in letter by letter in magenta, then each letter turns into the wordmark's own and the spacing tightens until it lands on the wordmark (click to see it again).</li>
       <li><time>2026-12-21</time>Introduction comes in: each slide's texts one after another as it comes into view. The grid of the cover and of Logomark grid draws itself in, the vertical lines downwards and the horizontal ones across.</li>
       <li><time>2026-12-21</time>The live tools load one at a time, the nearest first, so each answers within a second or two of reaching it. In The magnifying glass, Halftone's loupe shows each dot as a whole, large particle.</li>
       <li><time>2026-12-21</time>Color modes: the Percepta mark in Particles; the mode bar switches One color, Palette, Monochrome and Gradients with a wave from top to bottom. The magnifying glass: the loupe travels over the mark by itself (or follows the pointer); the bar switches between Particles and Halftone, where the mark is flat black vector and only the loupe shows the halftone.</li>
@@ -242,19 +245,19 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     // their exports stay in slides/ as the picture shown before the script runs.
     { id: 'palette', t: 'Palette', s: [['palette-00', 'Cover', '6309:872'], ['palette-01', 'Primary colors', '7043:2662', 'primary'], ['palette-02', 'Color shades', '7043:2908', 'shades'], ['palette-03', 'Neutral tones', '7054:3946', 'neutrals'], ['palette-04', 'Color combinations', '6321:2984'], ['palette-05', 'Color modes', '6717:2399'], ['palette-06', 'Particle color', '7049:79']] },
     { id: 'graphic-system', t: 'Graphic System', s: [['graphic-system-00', 'Cover', '6309:892'], ['graphic-system-01', 'The concept', '7108:519'], ['graphic-system-02', 'Look closer', '7101:79'], ['graphic-system-03', 'The dot', '7101:105'], ['graphic-system-04', 'Following the shape', '7101:151'], ['graphic-system-05', 'Built environments', '7101:244'], ['graphic-system-06', 'Color modes', '7101:332'], ['graphic-system-07', 'The magnifying glass', '7106:79'], ['graphic-system-08', 'Creating an illustration', '7103:211'], ['graphic-system-09', 'Imagery', '7110:1073']] },
-    { id: 'photography', t: 'Photography Style', s: [['photography-00', 'Cover', '6309:922'], ['photography-01', 'Portrait photography', '7110:1095'], ['photography-02', 'Lifestyle photography', '7111:4576']] },
+    { id: 'photography', t: 'Photography Style', nav: 'Photography', s: [['photography-00', 'Cover', '6309:922'], ['photography-01', 'Portrait photography', '7110:1095'], ['photography-02', 'Lifestyle photography', '7111:4576']] },
     { id: 'layouts', t: 'Layouts', s: [['layouts-00', 'Cover', '6309:1123'], ['layouts-01', 'Horizontal grid 8×8', '7111:4624'], ['layouts-02', 'Vertical grid 5×8', '7111:4701'], ['layouts-03', 'Social media grids', '7111:4836'], ['layouts-04', 'Social media posts', '7111:4918']] },
     { id: 'iconography', t: 'Iconography', s: [['iconography-00', 'Cover', '6309:1143'], ['iconography-01', 'Icon set: Remix Icons', '7115:5515'], ['iconography-02', 'Usage guidelines', '7115:5834'], ['iconography-03', 'Application', '7115:5608'], ['iconography-04', 'Instructions', '7115:5654']] },
     { id: 'ui-design', t: 'UI Design', s: [['ui-design-00', 'Cover', '6309:1167']] },
     { id: 'visual-system', t: 'Visual System', s: [['visual-system-00', 'Cover', '6309:1187']] },
   ];
   const pad = n => String(n).padStart(2, '0');
-  const chev = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>';
+  const chev = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 10.4333 4 6.4333l.9333-.9333L8 8.5667l3.0667-3.0667.9333.9333-4 4Z"/></svg>';
   const $ = s => document.querySelector(s), body = document.body, root = document.documentElement;
 
   $('#deck').innerHTML = CHAPTERS.map((c, ci) => `<section class="part" id="${c.id}"><h2><span>${pad(ci)}</span>${c.t}</h2>${c.s.map(([f, t, , live], si) =>
     `<figure class="slide" id="${f}"><div class="img${live ? ' live' : ''}"${live ? ` data-live="${live}"` : ''}><img src="slides/${f}.webp" alt="${c.t}: ${t}" width="1920" height="1080"${ci + si ? ' loading="lazy"' : ''} decoding="async">${live ? '<div class="stage"></div>' : ''}</div><figcaption><b>${pad(ci)}.${pad(si)}</b>${t}${live ? '<i>Interactive</i>' : ''}</figcaption></figure>`).join('')}</section>`).join('');
-  $('#toc').innerHTML = CHAPTERS.map((c, ci) => `<div class="ch" data-ch="${c.id}"><button type="button" aria-expanded="false"><span class="n">${pad(ci)}</span><span class="t">${c.t}${c.s.length > 1 ? `<em>${c.s.length}</em>` : ''}</span>${chev}</button><ul><div>${c.s.map(([f, t]) => `<li><a href="#${f}" data-s="${f}">${t}</a></li>`).join('')}</div></ul></div>`).join('');
+  $('#toc').innerHTML = CHAPTERS.map((c, ci) => `<div class="ch" data-ch="${c.id}"><button type="button" aria-expanded="false"><span class="th" style="background-image:url(slides/thumbs/${c.id}.webp)"></span><span class="t">${c.nav || c.t}</span>${chev}</button><ul><div>${c.s.map(([f, t]) => `<li><a href="#${f}" data-s="${f}">${t}</a></li>`).join('')}</div></ul></div>`).join('');
 
   // a chapter's title jumps to it and opens its list; the arrow (or a second click) folds it
   const chs = [...document.querySelectorAll('.ch')];
@@ -412,6 +415,69 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   }), { threshold: .3 });
   if (!calm) STAGGER.forEach(id => document.getElementById(id)?.classList.add('stg'));
   [...new Set([...STAGGER, ...Object.keys(GRIDS)])].forEach(id => { const f = document.getElementById(id); if (f) comeIn.observe(f); });
+
+
+  // ── Wordmark (1.2): the name comes in set in a plain serif, in #D322FF, letter by letter; then each letter's outline
+  // turns into the wordmark's (and the spacing tightens, as the letters move to their places) until it lies exactly on
+  // the wordmark behind it, which it gives way to. Both outlines are Figma's (the slide 6309:1336: the magenta "Percepta"
+  // over the Final Logo, Type=Wordmark), in the panel's coordinates; each letter's contours (outline and counter) are
+  // resampled to as many points, matched in direction and start, and drawn in between. It plays as the slide comes into
+  // view, again on each return and on a click.
+  const WM = { x: 662, y: 175, ink: 'M763.77 413.13C786.23 413.13 802.94 432.03 802.94 459.86C802.94 491.09 782.46 511.97 757.20 511.97C751.35 511.97 745.94 510.86 741.16 508.71C741.04 508.65 740.93 508.60 740.92 508.59C739.54 508.10 736.54 506.57 732.98 503.07C732.97 503.06 732.94 503.03 732.94 503.03V529.07C732.94 540.80 733.94 546.17 742.89 547.56V549.35H705.90V547.56C713.46 546.17 714.45 541.00 714.45 529.07V436.00C714.45 426.26 712.06 425.27 704.51 424.47V419.30L731.75 414.52H732.94V430.03C735.10 426.81 740.5 419.75 750.19 415.81L750.38 415.74C753.71 414.31 757.43 413.43 761.59 413.20C762.07 413.17 762.52 413.14 762.95 413.13L762.91 413.16C763.19 413.16 763.48 413.13 763.77 413.13ZM404.91 413.13C425.80 413.13 441.71 425.85 441.71 450.52V456.48H379.27C379.12 463.98 379.97 471.57 383.03 478.51C387.78 489.65 397.84 496.67 409.77 498.16C421.5 499.82 433.62 496.77 443.03 489.54C443.13 489.47 443.23 489.39 443.33 489.32L445.88 491.88C435.35 505.00 423.81 511.97 407.91 511.97C381.85 511.97 360.97 492.87 360.97 462.45C360.97 434.41 379.87 413.13 404.91 413.13ZM571.95 413.13C581.09 413.13 590.23 415.12 597.59 418.90V440.78H592.22C589.84 430.63 582.08 423.27 571.75 423.27C553.65 423.27 542.32 438.98 542.32 459.06C542.15 465.76 543.03 472.56 545.65 478.78C555.54 501.93 585.61 503.77 603.90 489.53C603.97 489.46 604.07 489.37 604.21 489.26L606.94 491.88C596.80 504.61 584.87 511.97 569.95 511.97C542.51 511.97 523.42 492.48 523.42 463.64C523.42 434.81 543.71 413.13 571.95 413.13ZM655.19 413.13C656.18 413.13 657.17 413.17 658.14 413.22C670.56 413.96 680.95 419.41 686.82 429.40C690.13 435.02 691.99 442.06 691.99 450.52V456.48H629.55C629.55 469.75 633.26 479.88 639.59 486.64C639.61 486.66 639.64 486.69 639.66 486.72C652.36 502.14 677.20 501.93 693.13 489.53C693.20 489.46 693.30 489.37 693.43 489.26L696.17 491.88C692.84 496.05 686.40 503.27 678.02 507.46C675.76 508.59 673.62 509.37 673.40 509.45C668.86 511.09 663.96 511.93 658.54 511.97H658.18C632.13 511.97 611.25 492.87 611.25 462.45C611.25 434.41 630.14 413.13 655.19 413.13ZM844.75 415.51H872.19V426.65H844.75C844.49 435.37 845.40 478.60 845.19 486.39C845.12 490.79 845.77 495.61 849.24 498.94C855.58 504.44 866.05 502.79 873.18 499.26C873.70 500.05 874.23 500.83 874.77 501.62C867.42 508.38 859.66 511.97 850.52 511.97C836.99 511.97 826.45 504.40 826.45 486.31V426.65H807.36V418.10C826.86 417.31 830.83 413.53 832.03 391.26H844.75V415.51ZM918.94 413.13C937.03 413.13 951.34 423.87 951.36 447.93C951.10 453.75 951.47 482.55 951.24 487.76C951.18 490.31 951.24 493.27 951.50 496.05C952.53 504.07 959.97 505.07 966.19 502.43C966.62 503.08 967.03 503.74 967.45 504.40C961.49 509.38 955.13 511.56 948.57 511.56C940.42 511.56 933.25 506.20 933.25 496.65V491.57C933.23 492.19 933.14 493.03 932.86 493.96C932.81 494.14 932.54 494.99 931.93 496.05C931.33 497.09 930.70 497.76 930.45 498.08C924.05 506.61 915.36 509.96 915.36 509.96C911.84 511.30 908.08 511.97 904.03 511.97C890.90 511.97 880.17 502.62 880.17 489.10C880.17 473.98 893.28 467.02 912.38 461.65L932.86 455.89V447.73C932.86 433.02 924.50 426.66 912.77 426.66C903.03 426.66 893.69 430.44 885.34 435.80L881.16 430.44C891.29 420.49 904.63 413.13 918.94 413.13ZM512.28 413.14C515.07 413.14 517.06 413.35 519.25 414.14V433.03C517.06 432.23 514.47 431.84 511.49 431.84C498.36 431.84 489.62 441.38 484.05 458.08V489.30C484.05 501.04 485.05 506.41 494.00 507.80V509.59H457.01V507.80C464.57 506.40 465.56 501.23 465.56 489.30V436.01C465.56 426.27 463.17 425.27 455.62 424.48V419.31L482.66 414.53H484.05V441.77C484.61 438.92 488.42 420.93 502.95 414.97C502.97 414.96 503.00 414.94 503.03 414.94C505.26 413.96 507.68 413.39 510.27 413.20H510.36L510.35 413.21C510.98 413.17 511.63 413.14 512.28 413.14ZM306.43 371.37C337.05 371.37 358.14 386.28 358.14 411.34C358.14 436.40 337.05 451.91 306.43 451.91H288.54V488.71C288.54 503.42 291.13 506.01 303.06 507.79V509.58H255.93V507.79C266.27 506.01 268.65 503.42 268.65 488.91V395.04C268.65 380.72 266.07 377.74 255.93 376.54V371.37H306.43ZM757.61 427.05C745.68 427.05 737.52 435.61 732.94 444.75V472.19C732.94 492.87 742.69 502.22 756.02 502.22C772.71 502.21 783.85 486.11 783.85 463.84C783.85 441.57 773.91 427.05 757.61 427.05ZM918.34 469.81C907.40 473.78 899.25 477.36 899.25 486.11C899.25 494.07 905.02 498.64 912.18 498.64C921.52 498.64 928.49 490.88 932.86 483.52V464.64L918.34 469.81ZM653.80 423.08C641.08 423.08 632.53 432.03 630.14 447.13H673.69C673.51 434.25 667.54 425.29 657.72 423.44C656.48 423.20 655.17 423.08 653.80 423.08ZM403.53 423.08C390.80 423.08 382.25 432.03 379.87 447.13H423.41C423.21 432.62 415.66 423.08 403.53 423.08ZM288.54 441.57H302.06C323.14 441.57 336.26 431.61 336.27 411.34C336.27 391.07 323.14 381.91 302.06 381.91H288.54V441.57Z',
+    mag: ['M268.73 485.15V394.15C268.73 379.75 266.13 376.75 255.93 375.55V370.35H306.73C337.53 370.35 358.73 385.35 358.73 410.55C358.73 435.75 337.53 451.35 306.73 451.35H288.73V484.95C288.73 499.75 291.33 502.35 303.33 504.15V509.35H255.93V504.15C266.33 502.35 268.73 499.75 268.73 485.15ZM288.73 380.95V440.95H302.33C323.53 440.95 336.73 430.75 336.73 410.55C336.73 390.15 323.53 380.95 302.33 380.95H288.73Z', 'M414.78 511.75C388.58 511.75 367.58 492.55 367.58 461.95C367.58 433.75 386.58 412.35 411.78 412.35C432.78 412.35 448.78 425.15 448.78 449.95V455.95H385.98C385.98 482.35 400.58 496.35 421.18 496.35C432.78 496.35 440.58 492.95 448.38 486.95L452.98 491.55C442.38 504.75 430.78 511.75 414.78 511.75ZM386.58 446.55H430.38C430.18 431.95 422.58 422.35 410.38 422.35C397.58 422.35 388.98 431.35 386.58 446.55Z', 'M478.78 435.35C478.78 425.55 476.38 424.55 468.78 423.75V418.55L495.98 413.75H497.38V441.15H498.58C504.18 420.95 512.78 412.35 525.78 412.35C528.58 412.35 530.58 412.55 532.78 413.35V432.35C530.58 431.55 527.98 431.15 524.98 431.15C511.78 431.15 502.98 440.75 497.38 457.55V488.95C497.38 500.75 498.38 502.75 507.38 504.15V509.35H470.18V504.15C477.78 502.75 478.78 500.95 478.78 488.95V435.35Z', 'M589.78 511.75C562.18 511.75 542.97 491.15 542.97 463.15C542.97 434.15 563.38 412.35 591.78 412.35C600.98 412.35 610.17 414.35 617.57 418.15V440.15H612.18C609.78 429.95 601.97 422.55 591.57 422.55C573.37 422.55 561.97 438.35 561.97 458.55C561.97 482.75 576.37 496.35 595.57 496.35C606.78 496.35 614.78 492.75 622.18 486.95L626.97 491.55C616.77 504.35 604.78 511.75 589.78 511.75Z', 'M684.51 511.75C658.31 511.75 637.31 492.55 637.31 461.95C637.31 433.75 656.31 412.35 681.51 412.35C702.51 412.35 718.51 425.15 718.51 449.95V455.95H655.71C655.71 482.35 670.31 496.35 690.91 496.35C702.51 496.35 710.31 492.95 718.11 486.95L722.71 491.55C712.11 504.75 700.51 511.75 684.51 511.75ZM656.31 446.55H700.11C699.91 431.95 692.31 422.35 680.11 422.35C667.31 422.35 658.71 431.35 656.31 446.55Z', 'M747.11 435.35C747.11 425.55 744.71 424.55 737.11 423.75V418.55L764.51 413.75H765.71V429.35H766.91C773.91 419.15 782.91 412.35 796.71 412.35C819.31 412.35 836.11 431.35 836.11 459.35C836.11 490.75 815.51 511.75 790.11 511.75C781.11 511.75 773.11 509.15 766.91 504.15H765.71V528.95C765.71 540.75 766.71 542.75 775.71 544.15V549.35H738.51V544.15C746.11 542.75 747.11 540.95 747.11 528.95V435.35ZM788.91 501.95C805.71 501.95 816.91 485.75 816.91 463.35C816.91 440.95 806.91 426.35 790.51 426.35C778.51 426.35 770.31 434.95 765.71 444.15V471.75C765.71 492.55 775.51 501.95 788.91 501.95Z', 'M889.95 511.75C876.35 511.75 865.75 504.15 865.75 485.95V425.95H846.55V417.35C866.15 416.55 870.15 412.75 871.35 390.35H884.15V414.75H911.75V425.95H884.15V485.55C884.15 495.75 888.35 499.75 896.55 499.75C900.95 499.75 905.55 498.75 910.55 495.75L914.35 501.35C906.95 508.15 899.15 511.75 889.95 511.75Z', 'M949.77 511.75C936.57 511.75 925.77 502.35 925.77 488.75C925.77 473.55 938.97 466.55 958.17 461.15L978.77 455.35V447.15C978.77 432.35 970.37 425.95 958.57 425.95C948.77 425.95 939.37 429.75 930.97 435.15L926.77 429.75C936.97 419.75 950.37 412.35 964.77 412.35C982.97 412.35 997.37 423.15 997.37 447.35V491.95C997.37 498.35 999.77 500.95 1003.78 500.95C1006.18 500.95 1008.58 500.15 1010.38 499.15L1013.58 504.15C1007.58 509.15 1001.18 511.35 994.57 511.35C986.37 511.35 979.17 505.95 979.17 496.35V495.55H977.97C970.37 506.55 961.17 511.75 949.77 511.75ZM957.97 498.35C967.37 498.35 974.37 490.55 978.77 483.15V464.15L964.17 469.35C953.17 473.35 944.97 476.95 944.97 485.75C944.97 493.75 950.77 498.35 957.97 498.35Z'] };
+  const wmFig = document.getElementById('logotype-03');
+  if (wmFig) {
+    const NS = 'http://www.w3.org/2000/svg', img = wmFig.querySelector('.img');
+    img.querySelector('img').insertAdjacentHTML('afterend', `<svg class="wm" viewBox="0 0 1920 1080" aria-hidden="true"><path fill="#111111" transform="translate(${WM.x} ${WM.y})" d="${WM.ink}"/><g class="mg" fill="#D322FF" fill-rule="evenodd" transform="translate(${WM.x} ${WM.y})">${WM.mag.map(() => '<path/>').join('')}</g></svg>`);
+    const mg = img.querySelector('.mg'), paths = [...mg.children];
+    let L = null;
+    const build = () => {
+      const tmp = document.createElementNS(NS, 'svg'); tmp.setAttribute('style', 'position:absolute;width:0;height:0;visibility:hidden'); document.body.appendChild(tmp);
+      const contours = d => d.match(/M[^M]*/g).map(s => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', s); tmp.appendChild(p); const b = p.getBBox(); return { p, b }; });
+      const inside = (a, b) => a !== b && a.b.x >= b.b.x - .5 && a.b.y >= b.b.y - .5 && a.b.x + a.b.width <= b.b.x + b.b.width + .5 && a.b.y + a.b.height <= b.b.y + b.b.height + .5;
+      // a letter: its outline and its counters, the counters left to right
+      const letters = cs => cs.filter(c => !cs.some(o => inside(c, o))).sort((a, b) => a.b.x - b.b.x).map(o => ({ o, h: cs.filter(c => inside(c, o)).sort((a, b) => a.b.x - b.b.x || a.b.y - b.b.y) }));
+      const ink = letters(contours(WM.ink)), mag = WM.mag.map(d => letters(contours(d))[0]);
+      const pts = (c, n) => { const len = c.p.getTotalLength(), a = new Float64Array(n * 2); for (let i = 0; i < n; i++) { const q = c.p.getPointAtLength(len * i / n); a[2 * i] = q.x; a[2 * i + 1] = q.y; } return a; };
+      const area = a => { let s = 0; const n = a.length / 2; for (let i = 0; i < n; i++) { const j = (i + 1) % n; s += a[2 * i] * a[2 * j + 1] - a[2 * j] * a[2 * i + 1]; } return s; };
+      const mid = a => { let x = 0, y = 0; const n = a.length / 2; for (let i = 0; i < n; i++) { x += a[2 * i]; y += a[2 * i + 1]; } return [x / n, y / n]; };
+      const dot = (c, n) => { const a = new Float64Array(n * 2); for (let i = 0; i < n; i++) { a[2 * i] = c[0]; a[2 * i + 1] = c[1]; } return a; };
+      // b, turned the way a runs and started where it best lines up with a (both taken about their own centres)
+      const match = (a, b) => {
+        const n = a.length / 2;
+        if (Math.sign(area(a)) !== Math.sign(area(b))) { const r = new Float64Array(n * 2); for (let i = 0; i < n; i++) { r[2 * i] = b[2 * (n - 1 - i)]; r[2 * i + 1] = b[2 * (n - 1 - i) + 1]; } b = r; }
+        const [ax, ay] = mid(a), [bx, by] = mid(b); let best = 0, bd = Infinity;
+        for (let k = 0; k < n; k++) { let s = 0; for (let i = 0; i < n && s < bd; i++) { const j = (i + k) % n, dx = a[2 * i] - ax - b[2 * j] + bx, dy = a[2 * i + 1] - ay - b[2 * j + 1] + by; s += dx * dx + dy * dy; } if (s < bd) { bd = s; best = k; } }
+        const r = new Float64Array(n * 2); for (let i = 0; i < n; i++) { const j = (i + best) % n; r[2 * i] = b[2 * j]; r[2 * i + 1] = b[2 * j + 1]; } return r;
+      };
+      L = mag.map((m, i) => {
+        const t = ink[i], pairs = [[m.o, t.o, 200]];
+        for (let k = 0; k < Math.max(m.h.length, t.h.length); k++) pairs.push([m.h[k], t.h[k], 100]);
+        return pairs.map(([a, b, n]) => {
+          const pa = a ? pts(a, n) : dot(mid(pts(b, n)), n), pb = b ? pts(b, n) : dot(mid(pa), n);
+          return [pa, match(pa, pb)];
+        });
+      });
+      tmp.remove();
+    };
+    const ease = u => u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2, cl = u => u < 0 ? 0 : u > 1 ? 1 : u;
+    const STEP = 90, APPEAR = 700, M0 = 1650, MSTEP = 45, MDUR = 1500, F0 = M0 + 7 * MSTEP + MDUR + 120, FDUR = 600;
+    const draw = T => {
+      L.forEach((cs, i) => {
+        const a = ease(cl((T - i * STEP) / APPEAR)), m = ease(cl((T - M0 - i * MSTEP) / MDUR)), p = paths[i];
+        let d = '';
+        for (const [pa, pb] of cs) { const n = pa.length / 2; for (let k = 0; k < n; k++) d += (k ? 'L' : 'M') + (pa[2 * k] + (pb[2 * k] - pa[2 * k]) * m).toFixed(2) + ' ' + (pa[2 * k + 1] + (pb[2 * k + 1] - pa[2 * k + 1]) * m).toFixed(2); d += 'Z'; }
+        p.setAttribute('d', d); p.style.opacity = a; p.style.transform = `translateY(${(1 - a) * 12}px)`;
+      });
+      mg.style.opacity = 1 - ease(cl((T - F0) / FDUR));
+    };
+    let t0 = 0, raf = 0;
+    const tick = now => { const T = now - t0; draw(T); raf = T < F0 + FDUR ? requestAnimationFrame(tick) : 0; };
+    const play = () => { if (calm) return; if (!L) build(); cancelAnimationFrame(raf); t0 = performance.now(); draw(0); raf = requestAnimationFrame(tick); };
+    mg.style.opacity = 0;
+    new IntersectionObserver(es => es.forEach(e => { if (e.intersectionRatio >= .3) { if (!wmFig.dataset.seen) { wmFig.dataset.seen = 1; play(); } } else if (!e.isIntersecting) delete wmFig.dataset.seen; }), { threshold: [0, .3] }).observe(wmFig);
+    img.addEventListener('click', play);
+  }
 
   // A wrapped text that comes out a line taller than in Figma is a hair wider here (font builds differ, and texts drawn in
   // Geist, Arial or FK Grotesk are set in ABC Areal, which runs wider): it gets up to 6 % more width and, if that is not

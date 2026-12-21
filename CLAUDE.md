@@ -181,6 +181,20 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   verticales de arriba abajo, las horizontales de izquierda a derecha, una tras otra, 2 s cada una (21/12, a pedido: "al menos 2 segundos"; antes 1,2 s) con curva Smooth. En el fondo,
   las líneas se borraron (en Logomark grid, todo el recuadro a #FAFAFA salvo los puntos). Para rehacerlas: leer la captura
   de Figma a 1920 y las coordenadas de las líneas (`get_metadata`) y volver a sacar las capas.
+  **Sidebar** (21/12, a pedido: "usá este sidebar", Figma 7144:929): 303 px, blanco con borde #EEEEEE; arriba el logo
+  (el SVG de Figma, `currentColor`), "Brand Guidelines · By Basement Studio" y el botón de plegar (el ícono de Figma); cada
+  capítulo es una fila de 24 px: miniatura de su portada (`slides/thumbs/<capítulo>.webp`, 48 px, la parte con más
+  dibujo; en Figma son cuadrados negros), nombre (12 px, #9D9D9D; el actual #1D1D1D) y la flecha de Figma, que gira al
+  abrir sus slides. Photography dice "Photography" (`nav`). El toggle claro / oscuro quedó abajo, solo el ícono.
+  **Logotype al día con Figma** (21/12): portada nueva, Brandmark, Clearspace y Correct use (el resto, retoques). Brandmark
+  tenía en Figma un borde amarillo de 20 px (marca de revisión): se sacó del fondo. Logomark grid no cambió (sus capas de
+  la grilla siguen). Los marcos "Logotype / 19" y "/ 20" (fuera de la fila) no entran.
+  **Wordmark animada** (21/12, `logotype-03`, `WM`): en Figma la slide tiene "Percepta" en #D322FF (una serif común, en
+  vectores) sobre la wordmark. Al verse la slide (30 %), cada letra magenta entra (sube 12 px, 0,7 s, 90 ms entre una y
+  otra); después cada contorno pasa al de la wordmark (los dos vectores de Figma, remuestreados a 200 puntos el contorno y
+  100 cada hueco, misma dirección y mejor punto de inicio) y se corre a su lugar (el tracking se cierra), 1,5 s con curva
+  suave, 45 ms entre letras; al calzar, lo magenta se desvanece y queda la wordmark negra de atrás. Vuelve a correr al
+  volver a la slide o con un clic. Sin animación si el sistema pide menos movimiento.
   **Slides con la herramienta adentro** (18/12, a pedido: "que no sea mp4, que la tool esté embebida"): donde la slide de
   Figma tiene un video de la herramienta, va la herramienta misma: Particles en **modo bare** (`pixel-model/?bare`: solo
   el cuadro, sin barras ni panel, llenando la ventana; la dirección da fuente, proporción y vista: `preset`, `aspect`,
