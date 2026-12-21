@@ -190,18 +190,15 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   tenía en Figma un borde amarillo de 20 px (marca de revisión): se sacó del fondo. Logomark grid no cambió (sus capas de
   la grilla siguen). Los marcos "Logotype / 19" y "/ 20" (fuera de la fila) no entran.
   **Wordmark animada** (21/12, `logotype-03`, `WM`): en Figma la slide tiene "Percepta" (una serif común, en vectores)
-  sobre la wordmark. Al verse la slide (30 %), cada letra entra en **neutral 400, #9D9D9D** (21/12, a pedido: "no entra en
-  magenta"; sube 12 px, 0,7 s, 90 ms entre una y otra); después **se ven sus vectores** (a pedido: "si se nota lo de los
-  nodos, mejor"): el contorno y los nodos en azul de editor (#0D99FF, cuadraditos blancos), y cada contorno pasa al de la
-  wordmark (los dos vectores de Figma, remuestreados a 200 puntos el contorno y 100 cada hueco, misma dirección y mejor
-  punto de inicio) mientras se corre a su lugar (el tracking se cierra) y se oscurece a #111111, 1,7 s con curva suave,
-  60 ms entre letras (2,2 s cada una). **Solo se ven los nodos que se están moviendo** (21/12, a pedido): cada punto del
-  contorno se mueve en su propio tramo (40 % de la morph de la letra), los tramos en barrido a lo largo del contorno, así
-  la forma cambia de a partes; un nodo (los puntos de anclaje de los dos vectores) aparece mientras se mueve, creciendo y
-  achicándose. La letra se corre a su lugar entera (el tracking, por el centro de su contorno) y solo la forma va de a
-  partes: si el corrimiento también iba por partes, las letras se deformaban en manchas. **La wordmark de atrás no se ve** durante la animación: el gris se convierte en ella; al
-  calzar, el contorno exacto toma el lugar del dibujado y los vectores se apagan. Vuelve a correr al volver a la slide o
-  con un clic. Sin animación si el sistema pide menos movimiento.
+  sobre la wordmark. Al verse la slide (30 %): (1) la serif entra letra por letra en **neutral 300, #B4B4B4** (sube 12 px,
+  0,7 s, 90 ms entre una y otra); (2) aparece un **stroke de neutral 600, #6E6E6E** (0,5 s); (3) **se redibuja todo a la
+  vez**: cada contorno pasa al de la wordmark (los dos vectores de Figma, remuestreados a 200 puntos el contorno y 100
+  cada hueco, misma dirección y mejor punto de inicio) mientras se corre a su lugar (el tracking se cierra), 1,4 s con
+  curva suave; (4) **se pone negro** (relleno y stroke a #111111, desde el 60 % del redibujo, 0,9 s). La wordmark de atrás
+  no se ve nunca: al terminar, el contorno exacto toma el lugar del dibujado. Vuelve a correr al volver a la slide o con
+  un clic; sin animación si el sistema pide menos movimiento. (Se probaron y se sacaron a pedido, 21/12: entrar en
+  magenta #D322FF con la wordmark visible atrás, y mostrar los nodos de los vectores en azul, todos o solo los que se
+  movían: "mejor que no se vean los puntos".)
   **Slides con la herramienta adentro** (18/12, a pedido: "que no sea mp4, que la tool esté embebida"): donde la slide de
   Figma tiene un video de la herramienta, va la herramienta misma: Particles en **modo bare** (`pixel-model/?bare`: solo
   el cuadro, sin barras ni panel, llenando la ventana; la dirección da fuente, proporción y vista: `preset`, `aspect`,
