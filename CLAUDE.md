@@ -265,6 +265,9 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   armado con `TOPB` ([x, y, w, h] del arte). Los textos que suben a la fila no se dibujan en el arte (`bkh`). El color del
   cuadro se lee de la imagen solo donde `PANEL` tiene un relleno; si no, #FAFAFA. Quedan como antes: Introduction, The
   Concept, portadas y fotos a página entera.
+  **Logomark Scale en la B** (22/12, a pedido; Figma 7248:1527): dibujada en HTML (`TYB['logotype-07']`, alto 1214): dos
+  cuadros, claro (#F4F4F4, borde #E3E3E3) y oscuro (#111, borde #282828), cada uno con el logomark a 100, 40 y 18 pt (máscara de
+  `logos/percepta-logomark.svg` recortada a su dibujo, `lmk`), su línea punteada y "Large / Height: 100pt"…
   **Stagger del índice** (22/12): al abrirse un capítulo, sus slides entran una tras otra (suben 12 px y aparecen, 0,7 s,
   hasta 40 ms entre una y otra; `openCh`).
   **Slides con la herramienta adentro** (18/12, a pedido: "que no sea mp4, que la tool esté embebida"): donde la slide de

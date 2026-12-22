@@ -106,6 +106,12 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 .bnew .fr { position: absolute; left: 32px; top: 194px; height: 818px; border-radius: 8px; box-shadow: inset 0 0 0 1px #e3e3e3, 0 0 16px rgba(0,0,0,.05); }
 .bnew .ru { position: absolute; left: 32px; width: 1856px; height: 0; border-top: 1px dashed rgba(17,17,17,.25); }
 .bnew .lab { font: 400 12px/15.6px var(--mono); letter-spacing: .12px; text-transform: uppercase; }
+/* Option B's Logomark Scale (Figma 7248:1527): a light box and a dark one, each with the symbol at three heights */
+.bnew .bxl { position: absolute; left: 32px; width: 1856px; border-radius: 8px; }
+.bnew .lm { position: absolute; background: currentColor; -webkit-mask: url(logos/percepta-logomark.svg) no-repeat; mask: url(logos/percepta-logomark.svg) no-repeat; }
+.bnew .dl { position: absolute; height: .5px; }
+.bnew .sz { position: absolute; margin: 0; font: 400 14px/15px var(--font); white-space: pre; }
+.bnew .sz b { font-weight: 500; }
 /* the palette (Figma 7137:918, 7137:1012): tabs, the table of the open one, the format toggle floating at the foot */
 .pb .ptabs { position: absolute; left: 32px; top: 218px; display: flex; gap: 36px; transition: left .6s cubic-bezier(.65,0,.35,1); }
 .pb[data-p="shd"] .ptabs, .pb[data-p="neu"] .ptabs { left: 111px; }
@@ -358,6 +364,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   <section class="log">
     <h2>Changelog</h2>
     <ul>
+      <li><time>2026-12-22</time>Option B: Logomark Scale follows its new Figma layout: two boxes, light and dark, each with the symbol at 100, 40 and 18 pt and its measure.</li>
       <li><time>2026-12-22</time>Option B: Typefaces (×2) and Type Hierarchy follow their Figma templates, with no box. The palette is one slide with three tabs (Primary Colors, Shades, Neutral Tones), each table across the width, and the format toggle floating at the foot. Logomark grid is hidden (the Logo Mark slide has it). The slides whose text had gone missing (Graphic System, Layouts) have it again, in one paragraph; Imagery, Portrait Photography and Iconography take the new layout too.</li>
       <li><time>2026-12-22</time>Option B: Logomark, Wordmark and Brandmark are one slide, Logo Mark, with four tabs as in Figma: Symbol (the logomark, and its grid drawing itself in), Wordmark (one wide panel where the wordmark draws itself), Brandmark (the lockup, and its grid drawing itself) and Dark Mode (both in white on black). Each panel copies or downloads what it shows; Replay plays the drawing again.</li>
       <li><time>2026-12-22</time>Option B, a second layout to try (light mode; the Option A / Option B pills at the foot of the index, or ?layout=b): each slide's title and text sit in a row on top (96 px above it and under the art) and its art takes the whole width under them, in a framed box, as in Figma's "Otro layout". Covers, full-page art and the palette keep their layout. A chapter that opens in the index brings its slides in one after another.</li>
@@ -622,6 +629,19 @@ body.folded main { margin-left: 0; padding-left: 72px; }
         .map(([ly, by, sy, f, fs, lh, ls, w, sample, lab]) => `<div class="ru" style="top:${ly}px"></div>` + tt('lab', `left:32px;top:${by}px;width:597px`, lab)
           + tt(`${f} c`, `left:661px;top:${sy}px;width:${w}px;font-size:${fs}px;line-height:${lh}px;letter-spacing:${ls}px`, sample)).join('')],
   };
+  // Logomark Scale (Figma 7248:1527): the symbol at 100, 40 and 18 pt, on light and on dark; the logo is the drawing of
+  // logos/percepta-logomark.svg (136 × 280 at 136, 136 of its 408 × 552), as a mask in the ink's colour
+  const lmk = (x, y, h, col) => { const k = h / 280; return `<div class="lm" style="left:${x}px;top:${y}px;width:${136 * k}px;height:${h}px;color:${col};-webkit-mask-size:${408 * k}px ${552 * k}px;mask-size:${408 * k}px ${552 * k}px;-webkit-mask-position:${-136 * k}px ${-136 * k}px;mask-position:${-136 * k}px ${-136 * k}px"></div>`; };
+  const scale = (dy, logos, ink, rule) => [['Large', 100, 479, 205.8], ['Medium', 40, 935.1, 154.3], ['Small', 18, 1339.1, 102.9]].map(([n, pt, x, w], i) =>
+    lmk(logos[i][0], logos[i][1] + dy, logos[i][2], ink)
+    + `<div class="dl" style="left:${i === 1 ? 934.8 : x}px;top:${457.8 + dy}px;width:${w}px;background:repeating-linear-gradient(90deg,${rule} 0 4px,transparent 4px 8px)"></div>`
+    + `<p class="sz" style="left:${x}px;top:${467.4 + dy}px;color:${ink}"><b>${n}</b>\nHeight: ${pt}pt</p>`).join('');
+  TYB['logotype-07'] = [1214, row('Logomark Scale', 'Measure the symbol by its height. Keep the proportions and spacing of the dots consistent at every size.')
+    + `<div class="bxl" style="top:194px;height:448px;background:#f4f4f4;box-shadow:inset 0 0 0 1px #e3e3e3,0 0 16px rgba(0,0,0,.05)"></div>`
+    + scale(0, [[500.2, 339.6, 99.8], [943.3, 399.5, 39.9], [1342.9, 421.5, 18]], '#111111', '#cbcbcb')
+    + `<div class="bxl" style="top:690px;height:428px;background:#111;box-shadow:inset 0 0 0 1px #282828,0 0 16px rgba(0,0,0,.05)"></div>`
+    + scale(483.9, [[504.8, 339.6, 99.8], [945.4, 399.5, 39.9], [1343.7, 421.5, 18]], '#f5f5f5', '#404040')];
+  NOB.add('logotype-07');
   Object.entries(TYB).forEach(([id, [h, html]]) => { const f = document.getElementById(id); if (!f) return;
     f.classList.add('bn'); f.style.setProperty('--bh', h); f.querySelector('.img').insertAdjacentHTML('beforeend', `<div class="bnew">${html}</div>`); });
   const T = window.SLIDE_TEXT || {};
