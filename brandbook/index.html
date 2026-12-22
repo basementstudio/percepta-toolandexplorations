@@ -77,6 +77,29 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 :root:not(.dark) .deck, :root:not(.dark) .part { gap: 0; }
 :root:not(.dark) .part h2, :root:not(.dark) .slide figcaption { display: none; }
 :root:not(.dark) .slide .img { border-radius: 0; box-shadow: none; background: #fafafa; }
+/* Option B (light mode only, the toggle at the foot of the index; Figma "Otro layout", 7137:917): the slide's title and
+   text go in a row on top (the title in Arizona, the text on the right half, both on the row's bottom line) and its art
+   takes the whole width under them, in a box with a 1 px #E3E3E3 border and 8 px corners. The art is the slide's own
+   right-hand panel, centered in the box on the panel's colour; the left column, the header and the footer go. */
+:root.optb:not(.dark) .slide.bk .img { aspect-ratio: 1920 / 1095; }
+:root.optb:not(.dark) .slide.bk .img > :not(.bh):not(.bx):not(.bb) { translate: calc(var(--k, .5) * var(--tx)) calc(var(--k, .5) * var(--ty)); }
+:root.optb:not(.dark) .slide.bk .img > img { height: auto; aspect-ratio: 16 / 9; clip-path: inset(calc(var(--k, .5) * var(--ct)) calc(var(--k, .5) * var(--cr)) calc(var(--k, .5) * var(--cb)) calc(var(--k, .5) * var(--cl))); }
+:root.optb:not(.dark) .slide.bk .img > :is(.tl, .gx, .ui, .stage, .ctl) { clip-path: inset(var(--ct) var(--cr) var(--cb) var(--cl)); }
+:root.optb:not(.dark) .slide.bk .wm { height: auto; aspect-ratio: 16 / 9; }
+.bh, .bx, .bb { display: none; }
+:root.optb:not(.dark) .slide.bk :is(.bh, .bx, .bb) { display: block; }
+.bh { position: absolute; left: 0; top: 0; width: 1920px; height: 1095px; transform: scale(var(--k, .5)); transform-origin: 0 0; pointer-events: none; }
+.bh > div { position: absolute; left: 32px; width: 1856px; bottom: 997px; display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; pointer-events: auto; }
+.bh h3 { margin: 0; font: 300 50px/50px var(--serif); letter-spacing: -1px; color: #111; white-space: nowrap; }
+.bh p { margin: 0; flex: none; width: 912px; font: 400 16px/20.8px var(--font); color: #9d9d9d; white-space: pre-line; }
+.bx, .bb { position: absolute; left: calc(var(--k, .5) * 32px); top: calc(var(--k, .5) * 146px); width: calc(var(--k, .5) * 1856px); height: calc(var(--k, .5) * 901px); border-radius: calc(var(--k, .5) * 8px); pointer-events: none; }
+.bx { background: var(--pbg, #fafafa); }
+.bb { box-shadow: inset 0 0 0 1px #e3e3e3; z-index: 3; }
+.optb-tg { height: 16px; padding: 0 2px; border: 0; background: none; cursor: pointer; font: 400 12px/16px var(--font); color: var(--s-off); transition: color .2s; }
+.optb-tg:hover, .optb-tg[aria-pressed="true"] { color: var(--s-on); }
+.optb-tg[aria-pressed="true"] { font-weight: 500; }
+:root.dark .optb-tg { display: none; }
+.side footer { align-items: center; gap: 12px; }
 .log { max-width: 1480px; margin: 72px auto 0; border-top: 1px solid var(--line); padding-top: 20px; }
 .log h2 { font: 400 28px/1.1 var(--serif); letter-spacing: -.01em; margin: 0 0 14px; }
 .log li { list-style: none; display: grid; grid-template-columns: 100px 1fr; gap: 12px; padding: 6px 0; color: var(--text-2); font-size: 13px; }
@@ -241,7 +264,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     <button class="icon" id="fold" type="button" aria-label="Hide index" title="Hide index"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3.8512 13.2155C3.52527 13.2155 3.24626 13.0994 3.01416 12.8673C2.78207 12.6352 2.66602 12.3562 2.66602 12.0303V3.73401C2.66602 3.40809 2.78207 3.12908 3.01416 2.89698C3.24626 2.66488 3.52527 2.54883 3.8512 2.54883H12.1475C12.4734 2.54883 12.7524 2.66488 12.9845 2.89698C13.2166 3.12908 13.3327 3.40809 13.3327 3.73401V12.0303C13.3327 12.3562 13.2166 12.6352 12.9845 12.8673C12.7524 13.0994 12.4734 13.2155 12.1475 13.2155H3.8512ZM3.8512 12.0303H8.59194V3.73401H3.8512V12.0303ZM12.1475 12.0303V3.73401H9.77713V12.0303H12.1475Z"/></svg></button>
   </header>
   <nav class="toc" id="toc" aria-label="Index"></nav>
-  <footer><button class="icon" id="mode" type="button" aria-label="Dark mode" title="Light / dark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11A5.5 5.5 0 0 0 8 2.5Z" fill="currentColor"/></svg></button></footer>
+  <footer><button class="icon" id="mode" type="button" aria-label="Dark mode" title="Light / dark"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5v11A5.5 5.5 0 0 0 8 2.5Z" fill="currentColor"/></svg></button><button class="optb-tg" id="optb" type="button" aria-pressed="false" title="Layout: option B (light mode)">Option B</button></footer>
 </aside>
 <button class="icon rail" id="unfold" type="button" aria-label="Show index" title="Show index"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3.8512 13.2155C3.52527 13.2155 3.24626 13.0994 3.01416 12.8673C2.78207 12.6352 2.66602 12.3562 2.66602 12.0303V3.73401C2.66602 3.40809 2.78207 3.12908 3.01416 2.89698C3.24626 2.66488 3.52527 2.54883 3.8512 2.54883H12.1475C12.4734 2.54883 12.7524 2.66488 12.9845 2.89698C13.2166 3.12908 13.3327 3.40809 13.3327 3.73401V12.0303C13.3327 12.3562 13.2166 12.6352 12.9845 12.8673C12.7524 13.0994 12.4734 13.2155 12.1475 13.2155H3.8512ZM3.8512 12.0303H8.59194V3.73401H3.8512V12.0303ZM12.1475 12.0303V3.73401H9.77713V12.0303H12.1475Z"/></svg></button>
 
@@ -250,6 +273,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   <section class="log">
     <h2>Changelog</h2>
     <ul>
+      <li><time>2026-12-22</time>Option B, a second layout to try (light mode; the switch at the foot of the index, or ?layout=b): each slide's title and text sit in a row on top and its art takes the whole width under them, in a framed box, as in Figma's "Otro layout". Covers, full-page art and the palette keep their layout. A chapter that opens in the index brings its slides in one after another.</li>
       <li><time>2026-12-21</time>Palette's three color slides are one: Primary colors, Color shades and Neutral tones, each a dropdown on the left that brings its colors in. Logomark, Wordmark and Brandmark have Figma's copy and download buttons under the logo: copy puts the logo's SVG on the clipboard (it pastes as vectors in Figma or Illustrator), download saves the SVG. Layouts updated from Figma (Horizontal grid, Vertical grid, Social media grids and posts), and in Typography, Type hierarchy and Layout examples. The Correct use slide about busy images is gone.</li>
       <li><time>2026-12-21</time>The index is Figma's new sidebar: the Percepta logo, "Brand Guidelines · By Basement Studio", and a row per chapter with a thumbnail of its cover that opens to its slides. Logotype updated from Figma (a new cover, Brandmark, Clearspace and Correct use). Wordmark comes alive: the name comes in letter by letter in light grey, an outline comes up, the spacing tightens, then every letter is redrawn at once into the wordmark's own, and it turns black. Clearspace's lines are drawn in, as the grids are, and Logomark grid, Wordmark and Clearspace have a Replay button to see it again.</li>
       <li><time>2026-12-21</time>Introduction comes in: each slide's texts one after another as it comes into view. The grid of the cover and of Logomark grid draws itself in, the vertical lines downwards and the horizontal ones across.</li>
@@ -300,7 +324,15 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 
   // a chapter's title jumps to it and opens its list; the arrow (or a second click) folds it
   const chs = [...document.querySelectorAll('.ch')];
-  const openCh = (el, v) => { el.classList.toggle('open', v); el.querySelector('button').setAttribute('aria-expanded', v); };
+  // A chapter that opens brings its slides in with the page's stagger (each rises 12 px as it fades in, one after another)
+  const openCh = (el, v) => {
+    const was = el.classList.contains('open');
+    el.classList.toggle('open', v); el.querySelector('button').setAttribute('aria-expanded', v);
+    if (v && !was && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const lis = [...el.querySelectorAll('li')], step = Math.min(40, 600 / Math.max(1, lis.length));
+      lis.forEach((li, i) => li.animate([{ opacity: 0, translate: '0 12px', offset: 0 }], { duration: 700, delay: 60 + i * step, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' }));
+    }
+  };
   chs.forEach(el => el.querySelector('button').addEventListener('click', e => {
     const was = el.classList.contains('open');
     if (e.target.closest('svg') || was) return openCh(el, !was);
@@ -317,6 +349,11 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 
   const setMode = d => { root.classList.toggle('dark', d); store('bb-dark', d ? '1' : ''); };
   $('#mode').onclick = () => setMode(!root.classList.contains('dark'));
+  // Option B, a second layout to try (light mode only): remembered, or asked for in the address (?layout=b / a)
+  const setB = v => { root.classList.toggle('optb', v); $('#optb').setAttribute('aria-pressed', v); store('bb-optb', v ? '1' : ''); };
+  $('#optb').onclick = () => setB(!root.classList.contains('optb'));
+  const qb = new URLSearchParams(location.search).get('layout');
+  setB(qb ? qb.toLowerCase() === 'b' : store('bb-optb') === '1');
   const saved = store('bb-dark'); setMode(saved ? saved === '1' : saved === '' ? false : root.dataset.theme === 'dark');
 
   // the index follows the slide in view: its chapter opens, the slide is marked
@@ -419,11 +456,39 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     const box = ar === 'N' || ar === 'T';
     return `<div class="${trim ? 'trim' : ''}${box ? ' box' : ''}" data-h="${ar === 'H' ? h : ''}" data-lh="${lh0 || fs0 * 1.2}" style="${st.join(';')}">${box ? `<span>${html}</span>` : html}</div>`;
   }).join('');
+  // Option B: the slide's title and text (its left column in Figma: the title at the top, the paragraphs under it) go in
+  // the row on top; the art is its right-hand panel (PANEL: where Figma has one, 1226 × 880 at x 662, with its fill;
+  // otherwise everything right of the column, below the header), centered in the full-width box. A slide without that
+  // column (covers, full-page art, the live palette) keeps its layout.
+  const PANEL = { 'logotype-01': [175, '#f5f5f5'], 'logotype-02': [176, '#f5f5f5'], 'logotype-03': [175, '#f5f5f5'], 'logotype-04': [175, '#f5f5f5'],
+    'logotype-05': [176, '#f5f5f5'], 'logotype-06': [175, '#f4f4f4'], 'logotype-08': [175, '#f4f4f4'], 'logotype-12': [175, '#f5f5f5'],
+    'typography-04': [175, '#f5f5f5'], 'typography-06': [176, '#f5f5f5'], 'graphic-system-08': [175, '#fafafa'] };
+  const NOB = new Set(['palette-05']); // its art runs under the left column too
+  const optB = (fig, list) => {
+    if (NOB.has(fig.id)) return;
+    const col = list.filter(([x, y]) => x < 40 && y > 120 && y < 1000).sort((a, b) => a[1] - b[1]), ti = col.find(e => e[1] < 230 && e[9][0][3] >= 20);
+    if (!ti) return;
+    // the paragraphs under the title, up to the next heading (Typefaces' "Glyphs" and its specimen stay out)
+    const after = col.filter(e => e[1] > ti[1]), stop = after.findIndex(e => e[9][0][3] >= 20);
+    const body = (stop < 0 ? after : after.slice(0, stop)).map(e => e[9].map(r => r[0]).join('')).join('\n\n');
+    const [rx, rw] = [662, 1226], [ry, bg] = PANEL[fig.id] || [155, '#fafafa'], rh = PANEL[fig.id] ? 880 : 901;
+    const tx = 32 + (1856 - rw) / 2 - rx, ty = 146 + (901 - rh) / 2 - ry;
+    Object.entries({ '--tx': tx, '--ty': ty, '--cl': rx, '--ct': ry, '--cr': 1920 - rx - rw, '--cb': 1080 - ry - rh }).forEach(([k, v]) => fig.style.setProperty(k, v + 'px'));
+    fig.style.setProperty('--pbg', bg); fig.classList.add('bk');
+    const img = fig.querySelector('.img'), pic = img.querySelector('img');
+    // the box takes the panel's colour as the picture has it, read at the panel's corner (Figma's fill can differ a little)
+    const tint = () => { try { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(pic, rx + 4, ry + 4, 1, 1, 0, 0, 1, 1); const [r, gg, b] = g.getImageData(0, 0, 1, 1).data; fig.style.setProperty('--pbg', `rgb(${r},${gg},${b})`); } catch {} };
+    pic.complete && pic.naturalWidth ? tint() : pic.addEventListener('load', tint, { once: true });
+    img.insertAdjacentHTML('afterbegin', '<div class="bx"></div>');
+    img.insertAdjacentHTML('beforeend', `<div class="bh"><div><h3>${esc(ti[9].map(r => r[0]).join(''))}</h3><p>${esc(body)}</p></div></div><div class="bb"></div>`);
+  };
   const T = window.SLIDE_TEXT || {};
   document.querySelectorAll('.slide').forEach(fig => {
     const list = T[fig.id]; if (!list) return;
     const img = fig.querySelector('.img'); img.classList.add('txt');
     img.insertAdjacentHTML('beforeend', `<div class="tl">${textLayer(list)}</div>`);
+    optB(fig, list);
   });
 
   // The cover's grid and the Logomark grid's: the lines are not in the slide's picture but a layer of their own (two

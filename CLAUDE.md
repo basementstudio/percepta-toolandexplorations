@@ -228,6 +228,19 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   Figma exportado (`brandbook/logos/`, con su margen). Al usarlos, el ícono pasa a un tilde y dice Copied / Downloaded.
   **Layouts** (21/12): al día con Figma (y en Typography, 4.4 Type hierarchy, sin las fotos, y 4.6 Layout examples). En sus slides los textos de los mockups (afiches, pantallas) quedan en la imagen
   (borrarlos de una foto dejaba manchas); solo los rótulos de abajo (01 / GRID OVERLAY…) son HTML (`ART` en el build).
+  **Opción B** (22/12, a pedido; solo en claro): un segundo armado para probar sin perder el de siempre. Botón
+  **Option B** abajo del índice, al lado del claro / oscuro (se recuerda; `?layout=b` / `?layout=a`). Sigue a la sección
+  "Otro layout" del Figma (7137:917): arriba, una fila con el título (Arizona 50 px, a la izquierda) y el texto (Areal 16 px,
+  #9D9D9D, la mitad derecha, 912 px), alineados abajo; debajo, a 48 px, el arte a todo el ancho (1856 px) en un cuadro con
+  borde de 1 px #E3E3E3 y esquinas de 8 px. Se arma solo desde cada slide (`optB`): el título y los párrafos de su columna
+  izquierda (hasta el próximo subtítulo, así "Glyphs" queda en el arte) suben a la fila; el panel derecho (1226 × 880 en
+  x 662; `PANEL` donde Figma tiene un panel con relleno, si no desde y 155) va centrado en el cuadro, con el color del panel
+  leído de la imagen a los costados; cabecera, pie y columna izquierda se recortan. Las slides sin esa columna (portadas,
+  arte a página entera, Introduction, la paleta viva, Photography 01) y `NOB` (Color combinations, cuyo arte pasa por
+  abajo de la columna) quedan como están. Para afinar una slide como la plantilla (la paleta a todo el ancho, etc.), hace
+  falta su plantilla en el Figma.
+  **Stagger del índice** (22/12): al abrirse un capítulo, sus slides entran una tras otra (suben 12 px y aparecen, 0,7 s,
+  hasta 40 ms entre una y otra; `openCh`).
   **Slides con la herramienta adentro** (18/12, a pedido: "que no sea mp4, que la tool esté embebida"): donde la slide de
   Figma tiene un video de la herramienta, va la herramienta misma: Particles en **modo bare** (`pixel-model/?bare`: solo
   el cuadro, sin barras ni panel, llenando la ventana; la dirección da fuente, proporción y vista: `preset`, `aspect`,
