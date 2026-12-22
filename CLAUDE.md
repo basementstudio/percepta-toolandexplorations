@@ -271,9 +271,14 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   **Clearspace en la B** (22/12, a pedido; Figma 7248:1488): dibujada en HTML (`TYB['logotype-05']`, SVG en coordenadas
   de la slide, `svg.cs`), dos paneles de 912: a la izquierda el clearspace del símbolo (grilla #CBCBCB de líneas de a
   pares, 8 px, cada 48; cruces en las esquinas de medio módulo, 40 px; línea punteada #1D1D1D 8/8 alrededor del logo; la
-  banda de 68 px #E3E3E3) y a la derecha el de la brandmark (marco y líneas #B4B4B4, esquinas #CBCBCB al 50 %, flechas y
-  "X" / "0.5X"). Se dibuja al llegar (30 %) y con el Replay de cada panel: la grilla, las cruces (3,1 s), la punteada
+  banda de 68 px #E3E3E3) y a la derecha el de la brandmark (marco y líneas #B4B4B4, esquinas #CBCBCB al 50 %,
+  corchetes "1X" sobre guías violetas punteadas, como la A). Se dibuja al llegar (30 %) y con el Replay de cada panel: la grilla, las cruces (3,1 s), la punteada
   (3,9 s, se traza con una máscara) y la banda (5,3 s); a la derecha, las líneas, las esquinas y las medidas.
+  **Logomark grid y Clearspace de la A al día** (22/12): en Logomark grid la grilla se corrió (empieza en 1151 / 420: 12
+  verticales y 18 horizontales) y las medidas son "1X" y "0.2X" con corchetes y guías violetas (`MARKS`, un PNG); en
+  Clearspace, dos corchetes "1X" (en la imagen) en vez de las flechas X / 0.5X. Fondos y capas sacados de copias
+  temporales de las slides en Figma con capas ocultas (sin textos, sin grilla; la grilla sola sobre blanco, tapada
+  donde van los puntos), que después se borran.
   **Stagger del índice** (22/12): al abrirse un capítulo, sus slides entran una tras otra (suben 12 px y aparecen, 0,7 s,
   hasta 40 ms entre una y otra; `openCh`).
   **Slides con la herramienta adentro** (18/12, a pedido: "que no sea mp4, que la tool esté embebida"): donde la slide de

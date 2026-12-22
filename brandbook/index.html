@@ -113,7 +113,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 .cs .fd { opacity: 0; transition: opacity var(--t, .8s) var(--ez) var(--d, 0s); }
 .cs.on .dr { stroke-dashoffset: 0; } .cs.on .fd { opacity: 1; }
 .cs.reset .dr, .cs.reset .fd { transition: none; }
-.bnew .cs-l { position: absolute; margin: 0; font: 500 12px/16.8px var(--font); letter-spacing: -.36px; color: #9d9d9d; white-space: pre; opacity: 0; transition: opacity .8s cubic-bezier(.65, 0, .35, 1) var(--d, 0s); }
+.bnew .cs-l { position: absolute; margin: 0; font: 400 12px/13.44px var(--mono); letter-spacing: .36px; text-transform: uppercase; color: #111; white-space: pre; opacity: 0; transition: opacity .8s cubic-bezier(.65, 0, .35, 1) var(--d, 0s); }
 .bnew.cso .cs-l { opacity: 1; } .bnew.csr .cs-l { transition: none; }
 /* Option B's Logomark Scale (Figma 7248:1527): a light box and a dark one, each with the symbol at three heights */
 .bnew .bxl { position: absolute; left: 32px; width: 1856px; border-radius: 8px; }
@@ -373,6 +373,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   <section class="log">
     <h2>Changelog</h2>
     <ul>
+      <li><time>2026-12-22</time>Logomark grid and Clearspace up to date with Figma: the grid moved and is drawn again from its new place, with new measures (1X, 0.2X); Clearspace measures the symbol and the gap with 1X brackets, in both options.</li>
       <li><time>2026-12-22</time>Option B: Clearspace follows its new Figma layout, two panels: the symbol's clearspace (its grid draws itself, then the crosses that mark half a module in the corners, the dashed line around the logo and the grey band of the safe space) and the lockup's (its lines, the corners and the measures). Each panel has its Replay.</li>
       <li><time>2026-12-22</time>Option B: Logomark Scale follows its new Figma layout: two boxes, light and dark, each with the symbol at 100, 40 and 18 pt and its measure.</li>
       <li><time>2026-12-22</time>Option B: Typefaces (×2) and Type Hierarchy follow their Figma templates, with no box. The palette is one slide with three tabs (Primary Colors, Shades, Neutral Tones), each table across the width, and the format toggle floating at the foot. Logomark grid is hidden (the Logo Mark slide has it). The slides whose text had gone missing (Graphic System, Layouts) have it again, in one paragraph; Imagery, Portrait Photography and Iconography take the new layout too.</li>
@@ -670,19 +671,18 @@ body.folded main { margin-left: 0; padding-left: 72px; }
       + `<rect x="344.3" y="428.3" width="288" height="432" fill="none" stroke="#1d1d1d" stroke-dasharray="8 8" mask="url(#cs-dash)"/>`
       + `<image href="logos/percepta-logomark.svg" x="284.3" y="368.3" width="408" height="552"/></svg>`;
     // the lockup's: Figma's frame (1 px inside 1071, 508.5, 721 × 272) and its lines, in #B4B4B4; the corners a module
-    // square in #CBCBCB at half; the measures (arrows with open heads) and their labels
-    const arrow = (x1, y1, x2, y2) => { const ux = Math.sign(x2 - x1), uy = Math.sign(y2 - y1), h = 4;
-      const head = (x, y, sx, sy) => `M${x + h * sx + h * sy} ${y + h * sy + h * sx}L${x} ${y}L${x + h * sx - h * sy} ${y + h * sy - h * sx}`;
-      return `M${x1} ${y1}L${x2} ${y2}` + head(x1, y1, ux, uy) + head(x2, y2, -ux, -uy); };
+    // square in #CBCBCB at half; the measures: two brackets (½ px #111 with their end ticks) over dashed violet guides
+    // down to the lines, each "1X"
+    const brk = (x1, x2, y) => `M${x1} ${y}H${x2}M${x1} ${y - 2}v4M${x2} ${y - 2}v4`;
     const right = `<svg class="cs" data-p="r" width="1920" height="1191" viewBox="0 0 1920 1191" aria-hidden="true">`
       + `<image href="logos/percepta-brandmark.svg" x="1071" y="507" width="${812 * .8889}" height="${311 * .8889}"/>`
       + [[1071, 508.5], [1724, 508.5], [1071, 714.5], [1724, 714.5]].map(([x, y], i) => `<rect class="fd" x="${x}" y="${y}" width="68" height="66" fill="#cbcbcb" fill-opacity=".5" style="--d:${(2.3 + i * .1).toFixed(2)}s"/>`).join('')
       + `<g stroke="#b4b4b4" stroke-width="1">${ln(1071, 509, 1792, 509, 0)}${ln(1791.5, 508.5, 1791.5, 780.5, .08)}${ln(1792, 780, 1071, 780, .16)}${ln(1071.5, 780.5, 1071.5, 508.5, .24)}`
       + [1139, 1207, 1250, 1724].map((x, i) => ln(x, 508.5, x, 780.5, .35 + i * .08)).join('') + [574.5, 714.5].map((y, i) => ln(1071, y, 1792, y, .7 + i * .1)).join('') + `</g>`
-      + `<path class="fd" d="${arrow(1129, 711.5, 1129, 577.5)}${arrow(1210, 566.5, 1246, 566.5)}" fill="none" stroke="#b4b4b4" style="--d:2.8s"/></svg>`;
+      + `<g class="fd" style="--d:2.8s" fill="none" stroke-width=".5"><path d="M1139 565v20M1183 565v20" stroke="#7b52d4" stroke-dasharray="2 2"/><path d="${brk(1139, 1183, 563)}${brk(1208, 1249, 563)}" stroke="#111"/></g></svg>`;
     TYB['logotype-05'] = [1191, row('Clearspace', 'This is the area that must remain free of typography, graphic elements, and other visual content, ensuring the logo retains its presence across all applications.')
       + `<div class="cpn" style="left:32px"></div><div class="cpn" style="left:976px"></div>` + left + right
-      + `<p class="cs-l" style="left:1100px;top:635.5px;--d:2.9s">X</p><p class="cs-l" style="left:1212px;top:541.5px;--d:3s">0.5X</p>`
+      + `<p class="cs-l" style="left:1153px;top:547px;--d:2.9s">1x</p><p class="cs-l" style="left:1221px;top:547px;--d:3s">1x</p>`
       + `<button class="replay" type="button" data-p="l" style="left:811px;top:226px">Replay</button><button class="replay" type="button" data-p="r" style="left:1755px;top:226px">Replay</button>`];
     NOB.add('logotype-05');
   }
@@ -702,8 +702,8 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   // from the top down, the horizontal ones from left to right, one after another, on the smooth curve (ease in-out).
   const GRIDS = {
     'intro-01': { v: [647, 960, 1273, 1586], h: [377, 723], step: .09 },
-    'logotype-02': { v: [0, 8, 48, 56, 96, 104, 144, 152, 192, 200, 240, 248, 288, 296, 336, 344, 384, 392, 432, 440].map(x => 898 + x),
-      h: [0, 8, 48, 56, 96, 104, 144, 152, 192, 200, 240, 248, 288, 296, 336, 344, 384, 392, 432, 440, 480, 488].map(y => 296 + y), step: .03 },
+    'logotype-02': { v: Array.from({ length: 12 }, (_, i) => 1151 + 48 * (i >> 1) + 8 * (i & 1)),
+      h: Array.from({ length: 18 }, (_, i) => 420 + 48 * (i >> 1) + 8 * (i & 1)), step: .03 },
     // Clearspace: the frame around the logo and its divisions, plain 1 px strokes of neutral 300 (Figma's #B4B4B4),
     // drawn here (taken out of the picture); the line at 1093 falls between two pixels, as in Figma.
     'logotype-05': { v: [914, 981, 1049, 1092.5, 1566, 1634], h: [480, 545, 685, 751], col: '#b4b4b4', x: [914, 1635], y: [480, 752], step: .09 },
@@ -723,13 +723,13 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   // (as the tools' pages do: each rising 12 px while it fades in over 1 s, at most 40 ms apart), top to bottom, left to
   // right; the chapter's title first.
   // Logomark grid: the grid comes in at half the speed (4 s a line), and only once it is all in do the measures (the
-  // two brackets, out of the picture, and their "1x" and "0.25x") come in, one after another, as the slide texts do.
-  const MARKS = [[874, 585, 'iVBORw0KGgoAAAANSUhEUgAAAAwAAAAuCAYAAAAcEfjaAAAAPklEQVR42mMUFBRkIAUwMZAIkDU0MDAw7IfSOAEzJycnjH2AgYFBkZAGipw0qmFUw6iGUQ2jGkY1jGoY4hoAI2UDy3yEJKoAAAAASUVORK5CYII='], [874, 631, 'iVBORw0KGgoAAAANSUhEUgAAAAwAAAALCAYAAABLcGxfAAAAQklEQVR42mMUFBRkgII6BgYGRwYGhv0MDAxNDDgAMycnJ4x9kIGBQZGBgaGRAQ9gYiARjGogVUMDGo0VMCLFNFEAALhwBPpiY1AGAAAAAElFTkSuQmCC']];
+  // brackets and their violet guides, out of the picture, and their "1x" and "0.2x") come in, one after another, as the slide texts do.
+  const MARKS = [[1000, 660, 130, 70, 'iVBORw0KGgoAAAANSUhEUgAAAQQAAACMCAYAAACanNcLAAAACXBIWXMAABYlAAAWJQFJUiTwAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAOdEVYdFNvZnR3YXJlAEZpZ21hnrGWYwAAAzJJREFUeAHt3EFuG2UYx+FvJq5AsIlPQGDZpNDcIOEEVjgAYYuQYIlEK4yIAxKb3KBhD65v0Eg9QCscATvSG3TBBiWZwRTm7zjUrQSbNn2ejfP6jSfOF+cneeNSAAAAAAAAAAAAAAAAAAAAXghVuQJWV1eHy3afvH//ye3e+MbC99wa/PppqU/73fx7c3ZwMNl83M23B8e7bd2udXNb3rwzGr/zaNn+j6aafDfZeDi//s+DUp/f7Oazphx9O7lxNN9Pt0pdtvKEmrOHe5PNSTcOBw9untW9QTdXpT35evzuYTd/Pniw1qt7u8v2s8evzh7/2fz5N49H4/cOysUz2JkOL87OaPkZXT6bq6pXroC6rtuLc9u2w6qqhn993cxeUU/T/P3IdsklS7OyMrtMk/0bz9m//lpv4VrnK7MXYDu//rVrl37W7OSbZn5fr7fS/vs5zvdV1f6vfT37b3jW/mmc0fPPiJdAv9/3R4T/oC4A/xAEIAQBCEEAQhCAEAQgBAEIQQBCEIAQBCAEAQhBAEIQgBAEIAQBCEEAQhCAEAQgBAEIQQBCEIAQBCAEAQhBAEIQgBAEIAQBCEEAQhCAEAQgBAEIQQBCEIAQBCAEAQhBAEIQgBAEIAQBCEEAQhCAEAQgBAEIQQBCEIAQBCAEAQhBAEIQgBAEIAQBCEEAQhCAEAQgBAEIQQBCEIAQBCAEAQhBAEIQgBAEIAQBCEEAQhCAEAQgBAEIQQBCEIAQBCAEAQhBAEIQgBAEIAQBCEEAQhCAEAQgBAEIQQBCEIAQBCAEAQhBAEIQgBAEIAQBCEEAQhCAEAQgBAEIQQBCEIAQBCAEAQhBAEIQgBAEIAQBCEEAQhCAEAQgBAEIQQBCEIAQBCAEAQhBAEIQgBAEIAQBCEEAQhCAEAQgBAEIQQBCEIAQBCAEAQhBAEIQgBAEIAQBCEEAQhCAEAQgBAEIQQBCEIDweQjh8xCckc9DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAX9Cf+G3ZAVrvSHAAAAAElFTkSuQmCC']];
   const lgFig = document.getElementById('logotype-02');
-  if (lgFig) lgFig.querySelector('.tl').insertAdjacentHTML('beforebegin', `<div class="ui mk">${MARKS.map(([x, y, b]) => `<img src="data:image/png;base64,${b}" alt="" style="position:absolute;left:${x}px;top:${y}px">`).join('')}</div>`);
+  if (lgFig) lgFig.querySelector('.tl').insertAdjacentHTML('beforebegin', `<div class="ui mk">${MARKS.map(([x, y, w, h, b]) => `<img src="data:image/png;base64,${b}" alt="" style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px">`).join('')}</div>`);
   const measures = () => {
     if (!lgFig || calm) return;
-    const els = [...lgFig.querySelectorAll('.mk img'), ...[...lgFig.querySelectorAll('.tl > div')].filter(d => /^(1x|0\.25x)$/i.test(d.textContent.trim()))]
+    const els = [...lgFig.querySelectorAll('.mk img'), ...[...lgFig.querySelectorAll('.tl > div')].filter(d => /^(1x|0\.2x)$/i.test(d.textContent.trim()))]
       .sort((a, b) => parseFloat(a.style.top) - parseFloat(b.style.top));
     els.forEach(el => el.getAnimations().forEach(x => x.cancel()));
     // (after the last line: 21 lines × 30 ms of stagger plus its 4 s)
