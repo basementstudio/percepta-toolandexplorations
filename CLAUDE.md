@@ -249,7 +249,7 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   dos paneles #111 con borde #404040: la brandmark y el logomark en #FAFAFA, a la altura de la brandmark). Las grillas
   están rehechas como líneas (`grid`, `G1`, `G2`: posiciones y degradé radial de Figma) para dibujarlas con
   `stroke-dashoffset`; se dibujan al elegir la pestaña, al llegar a la slide y con **Replay** (arriba a la derecha del
-  panel de la construcción; en Wordmark, del único panel). Copiar / descargar abajo al medio de cada panel, de lo que
+  panel de la construcción; en Wordmark, del único panel). Copiar / descargar abajo al medio de cada panel (48 px sobre el borde de abajo, como en Figma), de lo que
   muestra (en Dark Mode, cada panel lo suyo en blanco: `-white`). Los logos salen de `logos/` recortados a su dibujo
   (`put`, medidos en una caja oculta). Título fijo "Logo Mark"; el texto, el de cada marca, en un párrafo (Brandmark y
   Dark Mode, 944 px de ancho, como en Figma, para que no quede una palabra sola). En la Opción A, todo como antes.
