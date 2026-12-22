@@ -656,14 +656,14 @@
 .tour-veil.on { opacity: 1; }
 .tour-veil .tv-dim { fill: rgb(17 17 17 / .2); }
 .tour-veil .tv-ring { fill: none; stroke: #7B52D4; stroke-width: 1.5; }
-.tour-card { position: fixed; z-index: 71; width: 320px; padding: 18px 18px 12px; border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--line), 0 18px 50px rgb(0 0 0 / .16); font: 400 13px/1.45 var(--font); transition: left .45s cubic-bezier(.2, .7, .2, 1), top .45s cubic-bezier(.2, .7, .2, 1); }
-.tour-card h3 { margin: 0 0 6px; font: 500 16px/1.3 var(--font); color: var(--text); }
-.tour-card p { margin: 0; font: 400 16px/1.4 var(--font); color: var(--text-2); }
-.tour-card .tc-task { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 7px 10px; border-radius: 8px; background: var(--fill); color: var(--text); font-size: 12px; }
+.tour-card { position: fixed; z-index: 71; width: 280px; padding: 22px 22px 16px; border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--line), 0 18px 50px rgb(0 0 0 / .16); font: 400 13px/1.45 var(--font); transition: left .45s cubic-bezier(.2, .7, .2, 1), top .45s cubic-bezier(.2, .7, .2, 1); }
+.tour-card h3 { margin: 0 0 6px; font: 500 12px/1.4 var(--font); color: var(--text); }
+.tour-card p { margin: 0; font: 400 12px/1.5 var(--font); color: var(--text-2); }
+.tour-card .tc-task { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 7px 10px; border-radius: 8px; background: var(--fill); color: var(--text); font-size: 12px; }
 .tour-card .tc-task i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #7B52D4; animation: tc-pulse 1.4s ease-in-out infinite; }
 .tour-card .tc-task.ok i { animation: none; background: #6BCDAE; }
 @keyframes tc-pulse { 50% { transform: scale(1.5); opacity: .5; } }
-.tour-card .tc-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.tour-card .tc-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px; }
 .tour-card button { border: 0; border-radius: 8px; font: 500 12px var(--font); cursor: pointer; padding: 7px 12px; }
 .tour-card .tc-skip { background: none; color: var(--text-3); padding-left: 0; }
 .tour-card .tc-skip:hover { color: var(--text); }

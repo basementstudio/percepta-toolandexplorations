@@ -139,7 +139,7 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
 - `stipple3d.js` (render 3D a puntos), `prism-sprite.js`, `video-source.js`, `gif-media.js`, `vendor/` (DialKit,
   mp4-muxer, omggif), `presets.json` + `scripts/dev.mjs` (presets compartidos).
 - **Versión en los scripts compartidos** (19/12): cada página carga `toolbar.js`, `stipple3d.js`, `prism-sprite.js`,
-  `video-source.js` y `gif-media.js` con `?v=AAAAMMDD` (y `index.html` sus dos iframes también; el de `pixel-model/` va en `?v=20261223`, `toolbar.js` también). **Al cambiar uno, subí la
+  `video-source.js` y `gif-media.js` con `?v=AAAAMMDD` (y `index.html` sus dos iframes también; el de `pixel-model/` va en `?v=20261224`, `toolbar.js` también). **Al cambiar uno, subí la
   versión en todas las páginas.** Así una página guardada en el caché del navegador sigue pidiendo los scripts de su
   época y nunca se mezcla con los nuevos: tras la limpieza del 18/12, la página vieja de Particles con el `toolbar.js`
   nuevo rompía la timeline entera (no abría, los desplegables no andaban).
@@ -200,7 +200,7 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   hacerla. Next siempre avanza; Skip o Esc lo cierran; queda recordado en el navegador (`percepta-tour-particles`) y
   vuelve desde **Info → Repeat the tour** (un botón abajo de todo del popup) o con `?tour` en la dirección. No se abre en la copia oculta de Transiciones ni
   en las pruebas. Compartido: `PerceptaTour({ id, steps })` en `toolbar.js` (cada paso: `at`, `title`, `text`, `task`,
-  `start`, `done`); la tarjeta, en ABC Areal: título Medium 16 px en #111111, texto Regular 16 px en gris (`--text-2`), sin el contador "1 / 6" (quedan los puntitos); los pasos, en `pixel-model` (`tour`, `dk` busca un control de DialKit por su rótulo).
+  `start`, `done`); la tarjeta, en ABC Areal: título Medium 12 px en #111111, texto Regular 12 px en gris (16 px se probó: "gigantesco"), 22 px de padding (`--text-2`), sin el contador "1 / 6" (quedan los puntitos); los pasos, en `pixel-model` (`tour`, `dk` busca un control de DialKit por su rótulo).
 - **Mover el modelo en el cuadro** (Shift + arrastrar, o la pista Posición) **no lo corta**: lo que se dibuja es el cuadro
   donde está el modelo (`viewBoxNow` incluye `panX` / `panY`; Estable captura sus vistas ahí, `stb.pan`). Mientras se
   arrastra, son los mismos puntos corridos; al soltar se dibuja de nuevo (`panSet` en la clave). Antes se dibujaba el
