@@ -240,15 +240,19 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   arte a página entera, Introduction, la paleta viva, Photography 01) y `NOB` (Color combinations, cuyo arte pasa por
   abajo de la columna) quedan como están. Para afinar una slide como la plantilla (la paleta a todo el ancho, etc.), hace
   falta su plantilla en el Figma.
-  **Logo en la Opción B** (22/12, a pedido; Figma 7144:997 "Logo Mark" y 7233:2314): Logomark y Wordmark son una sola
-  slide (`logotype-01`; `logotype-03` y su enlace del índice se esconden). Dos paneles de 912 × 901: a la izquierda el
-  logo, con las pestañas **Logo / Wordmark / Dark Mode** (píldora negra que viaja) y copiar / descargar de lo que muestra
-  (en Dark Mode, el logomark en #FAFAFA: `percepta-logomark-white.svg`); a la derecha su construcción sobre la grilla
-  (`logos/logomark-grid.svg`, `logos/wordmark-grid.svg`: los dibujos de Figma, sin el marco ni su sombra). **Wordmark**:
-  a la izquierda la animación del wordmark (la misma de su slide: `wmSvg` / `wmMake`, que ahora sirven a los dos), que
-  corre al elegir la pestaña; a la derecha la brandmark sobre su grilla. **Dark Mode** (no estaba en Figma, a criterio):
-  los dos paneles en #111, el logomark blanco y la grilla invertida. La fila de arriba cambia al texto de cada logo
-  (`lgb`, `TXT`). En la Opción A, todo como antes.
+  **Logo en la Opción B** (22/12, a pedido; solo en la B: "ACORDATE: ESTO SOLO EN EL B"; Figma 7144:997, 7237:2885,
+  7237:2972, 7237:3333): Logomark, Wordmark y Brandmark son una sola slide, **Logo Mark** (`logotype-01`; `logotype-03` y
+  `-04` y sus enlaces del índice se esconden), con 4 píldoras: **Symbol** (el logomark; a la derecha su construcción: la
+  grilla se dibuja con trazos, las verticales y después las horizontales, sobre los puntos en #CBCBCB), **Wordmark** (un
+  solo panel a todo el ancho, el izquierdo se estira; la animación del wordmark, `wmSvg` / `wmMake`, compartida con su
+  slide), **Brandmark** (la brandmark; a la derecha su grilla dibujándose, la brandmark en #9D9D9D) y **Dark Mode** (los
+  dos paneles #111 con borde #404040: la brandmark y el logomark en #FAFAFA, a la altura de la brandmark). Las grillas
+  están rehechas como líneas (`grid`, `G1`, `G2`: posiciones y degradé radial de Figma) para dibujarlas con
+  `stroke-dashoffset`; se dibujan al elegir la pestaña, al llegar a la slide y con **Replay** (arriba a la derecha del
+  panel de la construcción; en Wordmark, del único panel). Copiar / descargar abajo al medio de cada panel, de lo que
+  muestra (en Dark Mode, cada panel lo suyo en blanco: `-white`). Los logos salen de `logos/` recortados a su dibujo
+  (`put`, medidos en una caja oculta). Título fijo "Logo Mark"; el texto, el de cada marca, en un párrafo (Brandmark y
+  Dark Mode, 944 px de ancho, como en Figma, para que no quede una palabra sola). En la Opción A, todo como antes.
   **Stagger del índice** (22/12): al abrirse un capítulo, sus slides entran una tras otra (suben 12 px y aparecen, 0,7 s,
   hasta 40 ms entre una y otra; `openCh`).
   **Slides con la herramienta adentro** (18/12, a pedido: "que no sea mp4, que la tool esté embebida"): donde la slide de

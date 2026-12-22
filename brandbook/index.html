@@ -87,33 +87,42 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 :root.optb:not(.dark) .slide.bk .img > :is(.tl, .gx, .ui, .stage, .ctl) { clip-path: inset(var(--ct) var(--cr) var(--cb) var(--cl)); }
 :root.optb:not(.dark) .slide.bk .wm { height: auto; aspect-ratio: 16 / 9; }
 .bh, .bx, .bb { display: none; }
-:root.optb:not(.dark) #logotype-03, :root.optb:not(.dark) .toc li:has(a[data-s="logotype-03"]) { display: none; }
+:root.optb:not(.dark) :is(#logotype-03, #logotype-04), :root.optb:not(.dark) .toc li:has(a[data-s="logotype-03"], a[data-s="logotype-04"]) { display: none; }
 :root.optb:not(.dark) #logotype-01.bk .img > :not(.bh):not(.lgb) { display: none; }
-/* Option B's logo slide (Figma 7144:997): two panels, the logo on the left with its tabs and the copy / download icons,
-   its construction on the right */
-.lgb { display: none; position: absolute; left: 0; top: 0; width: 1920px; height: 1191px; transform: scale(var(--k, .5)); transform-origin: 0 0; pointer-events: none; }
+/* Option B's logo slide (Figma 7144:997, 7237:2885, 7237:2972, 7237:3333): the tabs Symbol / Wordmark / Brandmark / Dark
+   Mode. Two panels (the mark, its construction), or one across the width for the wordmark; every mark is centred. */
+.lgb { display: none; position: absolute; left: 0; top: 0; width: 1920px; height: 1191px; transform: scale(var(--k, .5)); transform-origin: 0 0; pointer-events: none; --ez: cubic-bezier(.65, 0, .35, 1); }
 :root.optb:not(.dark) .lgb { display: block; }
-.lgb .pn { position: absolute; top: 194px; width: 912px; height: 901px; border-radius: 8px; box-shadow: inset 0 0 0 1px #e3e3e3; background: #fafafa; overflow: hidden; pointer-events: auto; transition: background .5s, box-shadow .5s; }
-.lgb .pn.l { left: 32px; } .lgb .pn.r { left: 976px; }
-.lgb[data-tab="dark"] .pn { background: #111; box-shadow: inset 0 0 0 1px #282828; }
-.lgb .v { position: absolute; opacity: 0; transition: opacity .5s; pointer-events: none; }
-.lgb[data-tab="logo"] .v.logo, .lgb[data-tab="wordmark"] .v.wordmark, .lgb[data-tab="dark"] .v.dark { opacity: 1; }
-.lgb .v.mk { left: 388px; top: 310px; width: 136px; height: 280px; }
-.lgb .v.full { left: 0; top: 0; width: 912px; height: 901px; }
-.lgb .v.grid { left: 236px; top: 206px; width: 440px; height: 488px; }
-.lgb .v.dark.grid { filter: invert(1); }
-.lgb .tabs { position: absolute; left: 24px; top: 24px; display: flex; gap: 32px; z-index: 1; }
-.lgb .tabs i { position: absolute; left: 0; top: 0; height: 41px; border-radius: 999px; background: #111; transition: left .45s cubic-bezier(.3,.7,.2,1), width .45s cubic-bezier(.3,.7,.2,1), background .5s; }
-.lgb .tabs button { position: relative; height: 41px; padding: 0 16px; border: 0; background: none; cursor: pointer; font: 400 12px/16px var(--font); color: #9d9d9d; white-space: nowrap; transition: color .3s; }
+.lgb .pn { position: absolute; top: 194px; width: 912px; height: 901px; border-radius: 8px; box-shadow: inset 0 0 0 1px #e3e3e3; background: #fafafa; overflow: hidden; pointer-events: auto; transition: background .5s, box-shadow .5s, width .7s var(--ez), opacity .5s; }
+.lgb .pn.l { left: 32px; z-index: 1; } .lgb .pn.r { left: 976px; }
+.lgb[data-tab="wordmark"] .pn.l { width: 1856px; }
+.lgb[data-tab="wordmark"] .pn.r { opacity: 0; pointer-events: none; }
+.lgb[data-tab="dark"] .pn { background: #111; box-shadow: inset 0 0 0 1px #404040; }
+.lgb .v { position: absolute; left: 50%; top: 450px; translate: -50% -50%; opacity: 0; transition: opacity .5s; pointer-events: none; }
+.lgb .v svg { display: block; width: 100%; height: 100%; }
+.lgb .v.full { left: 0; top: 0; translate: none; width: 100%; height: 100%; }
+.lgb[data-tab="symbol"] .v.symbol, .lgb[data-tab="wordmark"] .v.wordmark, .lgb[data-tab="brandmark"] .v.brandmark, .lgb[data-tab="dark"] .v.dark { opacity: 1; }
+.lgb .grid line { fill: none; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s var(--ez) var(--d, 0s); }
+.lgb .grid.on line { stroke-dashoffset: 0; }
+.lgb .grid.reset line { transition: none; }
+.lgb .tabs { position: absolute; left: 24px; top: 24px; display: flex; gap: 24px; z-index: 1; }
+.lgb .tabs i { position: absolute; left: 0; top: 0; height: 41px; border-radius: 999px; background: #111; box-shadow: inset 0 0 0 1.8px #282828; transition: left .45s cubic-bezier(.3,.7,.2,1), width .45s cubic-bezier(.3,.7,.2,1), background .5s, box-shadow .5s; }
+.lgb .tabs button { position: relative; height: 41px; padding: 0 14px; border: 0; background: none; cursor: pointer; font: 400 12px/16px var(--font); color: #9d9d9d; white-space: nowrap; transition: color .3s; }
 .lgb .tabs button:hover { color: #111; }
 .lgb .tabs button.on { color: #fafafa; }
-.lgb[data-tab="dark"] .tabs i { background: #fafafa; }
-.lgb[data-tab="dark"] .tabs button { color: #7a7a7a; }
+.lgb[data-tab="dark"] .tabs i { background: #fafafa; box-shadow: none; }
 .lgb[data-tab="dark"] .tabs button:hover { color: #fafafa; }
 .lgb[data-tab="dark"] .tabs button.on { color: #111; }
+.lgb .acts { position: absolute; left: 50%; top: 853px; width: 72px; height: 24px; margin-left: -36px; transition: opacity .4s; }
+.lgb .acts .get { top: 0; z-index: 1; }
+.lgb .pn.r .acts { opacity: 0; pointer-events: none; }
+.lgb[data-tab="dark"] .pn.r .acts { opacity: 1; pointer-events: auto; }
 .lgb[data-tab="dark"] .get { color: #7a7a7a; }
 .lgb[data-tab="dark"] .get:hover, .lgb[data-tab="dark"] .get:focus-visible { color: #fafafa; }
-.lgb .get { z-index: 1; }
+.lgb .replay { position: absolute; top: 32px; right: 32px; left: auto; transition: opacity .4s; }
+.lgb .pn.l .replay { opacity: 0; pointer-events: none; }
+.lgb[data-tab="wordmark"] .pn.l .replay { opacity: 1; pointer-events: auto; }
+.lgb[data-tab="dark"] .pn.r .replay { opacity: 0; pointer-events: none; }
 .bh h3, .bh p { transition: opacity .25s; }
 
 :root.optb:not(.dark) .slide.bk :is(.bh, .bx, .bb) { display: block; }
@@ -303,7 +312,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   <section class="log">
     <h2>Changelog</h2>
     <ul>
-      <li><time>2026-12-22</time>Option B: Logomark and Wordmark are one slide, as in Figma's Logo Mark: the logo on the left with the tabs Logo, Wordmark and Dark Mode (and copy / download of what it shows), its construction on its grid on the right. Wordmark draws itself on the left next to the brandmark on its grid.</li>
+      <li><time>2026-12-22</time>Option B: Logomark, Wordmark and Brandmark are one slide, Logo Mark, with four tabs as in Figma: Symbol (the logomark, and its grid drawing itself in), Wordmark (one wide panel where the wordmark draws itself), Brandmark (the lockup, and its grid drawing itself) and Dark Mode (both in white on black). Each panel copies or downloads what it shows; Replay plays the drawing again.</li>
       <li><time>2026-12-22</time>Option B, a second layout to try (light mode; the Option A / Option B pills at the foot of the index, or ?layout=b): each slide's title and text sit in a row on top (96 px above it and under the art) and its art takes the whole width under them, in a framed box, as in Figma's "Otro layout". Covers, full-page art and the palette keep their layout. A chapter that opens in the index brings its slides in one after another.</li>
       <li><time>2026-12-21</time>Palette's three color slides are one: Primary colors, Color shades and Neutral tones, each a dropdown on the left that brings its colors in. Logomark, Wordmark and Brandmark have Figma's copy and download buttons under the logo: copy puts the logo's SVG on the clipboard (it pastes as vectors in Figma or Illustrator), download saves the SVG. Layouts updated from Figma (Horizontal grid, Vertical grid, Social media grids and posts), and in Typography, Type hierarchy and Layout examples. The Correct use slide about busy images is gone.</li>
       <li><time>2026-12-21</time>The index is Figma's new sidebar: the Percepta logo, "Brand Guidelines · By Basement Studio", and a row per chapter with a thumbnail of its cover that opens to its slides. Logotype updated from Figma (a new cover, Brandmark, Clearspace and Correct use). Wordmark comes alive: the name comes in letter by letter in light grey, an outline comes up, the spacing tightens, then every letter is redrawn at once into the wordmark's own, and it turns black. Clearspace's lines are drawn in, as the grids are, and Logomark grid, Wordmark and Clearspace have a Replay button to see it again.</li>
@@ -724,49 +733,96 @@ body.folded main { margin-left: 0; padding-left: 72px; }
       } catch (e) { flash(b, 'Try again', false); }
     }));
   }
-  // Option B: Logomark and Wordmark are one slide (Figma 7144:997, "Logo Mark"): on the left the logo, with the tabs Logo /
-  // Wordmark / Dark Mode and the copy / download icons; on the right its construction (the dots on their grid, Figma's
-  // drawings, logos/*-grid.svg). Wordmark draws itself on the left (the same drawing as its own slide) next to the
-  // brandmark on its grid (7233:2314); Dark Mode is the logomark in #FAFAFA on #111. Option A keeps the two slides.
+  // Option B: the logos are one slide (Figma 7144:997, 7237:2885, 7237:2972, 7237:3333, "Logo Mark"), with four tabs.
+  // Symbol: the logomark, and on the right its construction, the grid drawn in with strokes over the dots in grey.
+  // Wordmark: one panel across the width, where the wordmark draws itself (the same drawing as its own slide).
+  // Brandmark: the lockup, and its construction (the grid drawn in again). Dark Mode: the brandmark and the logomark in
+  // #FAFAFA on #111. Each panel copies / downloads what it shows; Replay plays the drawing again. Option A keeps the
+  // three slides.
   const lgB = document.getElementById('logotype-01');
   if (lgB && lgB.classList.contains('bk')) {
-    const TABS = [['logo', 'Logo'], ['wordmark', 'Wordmark'], ['dark', 'Dark Mode']];
-    lgB.querySelector('.img').insertAdjacentHTML('beforeend', `<div class="lgb" data-tab="logo"><div class="pn l"><div class="tabs" role="tablist"><i></i>${TABS.map(([k, t]) => `<button type="button" role="tab" data-t="${k}">${t}</button>`).join('')}</div>`
-      + `<button class="get" type="button" data-do="copy" data-tip="Copy SVG" data-tip0="Copy SVG" aria-label="Copy the logo as SVG" style="left:816px;top:24px">${CICON}${OK}</button>`
-      + `<button class="get" type="button" data-do="save" data-tip="Download SVG" data-tip0="Download SVG" aria-label="Download the logo as SVG" style="left:864px;top:24px">${DICON}${OK}</button>`
-      + `<div class="v mk logo" data-c="#111111"></div><div class="v mk dark" data-c="#FAFAFA"></div>${wmSvg('v full wordmark', '-74 -217.5 1371 1355', 0, 0)}</div>`
-      + `<div class="pn r"><img class="v grid logo" src="logos/logomark-grid.svg" alt=""><img class="v full wordmark" src="logos/wordmark-grid.svg" alt=""><img class="v grid dark" src="logos/logomark-grid.svg" alt=""></div></div>`);
+    const NS = 'http://www.w3.org/2000/svg';
+    // the grids, as Figma draws them: 1 px lines (½ px for the lockup's) in #111 fading out from the middle (a radial
+    // gradient at 25 % to nothing at 90 %), and the mark in grey on top
+    const grid = (id, w, h, xs, ys, x0, y0, x1, y1, sw, cx, cy, rx, ry) => {
+      const vs = xs.map((x, i) => `<line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" pathLength="1" style="--d:${(i * .05).toFixed(2)}s"/>`);
+      const hs = ys.map((y, i) => `<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" pathLength="1" style="--d:${(.3 + i * .07).toFixed(2)}s"/>`);
+      return `<svg class="grid" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true"><defs><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="1" gradientTransform="translate(${cx} ${cy}) scale(${rx} ${ry}) translate(${-cx} ${-cy})"><stop stop-color="#111" stop-opacity=".25"/><stop offset=".9" stop-color="#111" stop-opacity="0"/></radialGradient></defs><g stroke="url(#${id})" stroke-width="${sw}">${vs.join('')}${hs.join('')}</g><g class="mk"></g></svg>`;
+    };
+    const run = (n, k) => Array.from({ length: n }, (_, i) => k(i));
+    // logomark: 440 × 488, pairs of lines 8 apart every 48 (Figma 7144:1254)
+    const G1 = grid('lgb-g1', 440, 488, run(12, i => 96 + 48 * (i >> 1) + 8 * (i & 1)), run(18, i => 48 + 48 * (i >> 1) + 8 * (i & 1)), 0, 0, 440, 488, 1, 220, 244, 220, 244);
+    // lockup: the panel's own 912 × 901, pairs 4 apart every 24 (Figma 7237:3054)
+    const G2 = grid('lgb-g2', 912, 901, run(64, i => 95 + 24 * (i >> 1) + 4 * (i & 1)), run(14, i => 376 + 24 * (i >> 1) + 4 * (i & 1)), 93, 356, 843, 545, .5, 468.125, 450.5, 375.125, 94.5);
+    const acts = side => `<div class="acts" data-side="${side}"><button class="get" type="button" data-do="copy" data-tip="Copy SVG" data-tip0="Copy SVG" aria-label="Copy the logo as SVG" style="left:0">${CICON}${OK}</button><button class="get" type="button" data-do="save" data-tip="Download SVG" data-tip0="Download SVG" aria-label="Download the logo as SVG" style="left:48px">${DICON}${OK}</button></div>`;
+    const rep = `<button class="replay" type="button">Replay${RICON}</button>`;
+    const TABS = [['symbol', 'Symbol'], ['wordmark', 'Wordmark'], ['brandmark', 'Brandmark'], ['dark', 'Dark Mode']];
+    lgB.querySelector('.img').insertAdjacentHTML('beforeend', `<div class="lgb" data-tab="symbol">`
+      + `<div class="pn l"><div class="tabs" role="tablist"><i></i>${TABS.map(([k, t]) => `<button type="button" role="tab" data-t="${k}">${t}</button>`).join('')}</div>`
+      + `<div class="v symbol" data-m="logomark" data-c="#111111" style="width:136px;height:280px"></div>`
+      + `<div class="v brandmark" data-m="brandmark" data-c="#111111" style="width:573px;height:140px"></div>`
+      + `<div class="v dark" data-m="brandmark" data-c="#FAFAFA" style="width:573px;height:140px"></div>`
+      + wmSvg('v full wordmark', '-780 -229.5 2783 1351', 0, 0) + rep + acts('l') + `</div>`
+      + `<div class="pn r"><div class="v symbol" style="width:440px;height:488px">${G1}</div><div class="v brandmark full">${G2}</div>`
+      + `<div class="v dark" data-m="logomark" data-c="#FAFAFA" style="width:68px;height:140px"></div>` + rep + acts('r') + `</div></div>`);
     const box = lgB.querySelector('.lgb'), pill = box.querySelector('.tabs i'), tabs = [...box.querySelectorAll('.tabs button')];
-    // the logomark drawn from its SVG, in black and in white
-    svgOf('logomark').then(t => box.querySelectorAll('.v.mk').forEach(d => d.innerHTML = t.replace(/<svg[^>]*>/, '<svg viewBox="136 136 136 280" width="136" height="280">').replace(/#111111/gi, d.dataset.c))).catch(() => {});
+    const g1 = box.querySelector('.v.symbol .grid'), g2 = box.querySelector('.v.brandmark .grid');
+    // a logo from its SVG (logos/), in a colour, cropped to its drawing: the files carry Figma's margin around the mark
+    // (measured in a hidden scratch box: in Option A the slide's own boxes are not displayed, and have no size to measure)
+    const scratch = document.createElement('div'); scratch.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;pointer-events:none'; document.body.append(scratch);
+    const put = (el, name, col) => svgOf(name).then(t => {
+      const tmp = document.createElement('div'); tmp.innerHTML = t.replace(/#111111/gi, col); scratch.append(tmp);
+      const sv = tmp.querySelector('svg'), b = sv.getBBox();
+      sv.removeAttribute('width'); sv.removeAttribute('height'); sv.setAttribute('viewBox', `${b.x} ${b.y} ${b.width} ${b.height}`);
+      if (el.tagName === 'g') { const [x, y, w] = el.dataset.at.split(' ').map(Number); el.innerHTML = sv.innerHTML; el.setAttribute('transform', `translate(${x} ${y}) scale(${w / b.width}) translate(${-b.x} ${-b.y})`); }
+      else el.append(sv);
+      tmp.remove();
+    }).catch(() => {});
+    box.querySelectorAll('[data-m]').forEach(el => put(el, el.dataset.m, el.dataset.c));
+    // the grey marks over the grids, where Figma has them
+    const m1 = g1.querySelector('.mk'), m2 = g2.querySelector('.mk');
+    m1.dataset.at = '152 104 136'; m2.dataset.at = '170 380 573';
+    put(m1, 'logomark', '#CBCBCB'); put(m2, 'brandmark', '#9D9D9D');
     const play = wmMake(box.querySelector('svg.wordmark'));
-    // the row on top says what the tab shows: the logomark's text, or the wordmark's
-    const h3 = lgB.querySelector('.bh h3'), p = lgB.querySelector('.bh p'), w3 = document.querySelector('#logotype-03 .bh');
-    const TXT = { logo: [h3.textContent, p.textContent], wordmark: w3 ? [w3.querySelector('h3').textContent, w3.querySelector('p').textContent] : [h3.textContent, p.textContent] };
-    TXT.dark = TXT.logo;
-    const asset = () => ({ logo: ['logomark', 'percepta-logomark'], wordmark: ['wordmark', 'percepta-wordmark'], dark: ['logomark', 'percepta-logomark-white'] })[box.dataset.tab];
-    const svgNow = () => { const [n] = asset(); return svgOf(n).then(t => box.dataset.tab === 'dark' ? t.replace(/#111111/gi, '#FAFAFA') : t); };
+    // the grid draws itself: every line from nothing, the vertical ones downwards and then the horizontal ones across
+    const draw = g => { if (calm) return g.classList.add('on'); g.classList.add('reset'); g.classList.remove('on'); g.getBoundingClientRect(); g.classList.remove('reset'); g.classList.add('on'); };
+    const animate = () => { const k = box.dataset.tab; if (k === 'symbol') draw(g1); else if (k === 'brandmark') draw(g2); else if (k === 'wordmark') play(); };
+    // the row on top: the slide is "Logo Mark"; the text is each mark's own
+    const h3 = lgB.querySelector('.bh h3'), p = lgB.querySelector('.bh p');
+    // (one paragraph, as in Figma: the slides' own texts come in two)
+    const one = t => t.replace(/\s*\n+\s*/g, ' ');
+    const said = id => { const b = document.querySelector(`#${id} .bh p`); return one(b ? b.textContent : p.textContent); };
+    const TXT = { symbol: one(p.textContent), wordmark: said('logotype-03'), brandmark: said('logotype-04') }; TXT.dark = TXT.brandmark;
+    h3.textContent = 'Logo Mark';
+    // (the lockup's text runs a little wider in Figma, 944 px, so its last line has more than one word)
+    const setText = k => { p.textContent = TXT[k]; p.style.width = k === 'brandmark' || k === 'dark' ? '944px' : ''; };
+    const asset = side => ({ symbol: ['logomark', ''], wordmark: ['wordmark', ''], brandmark: ['brandmark', ''], dark: side === 'r' ? ['logomark', '-white'] : ['brandmark', '-white'] })[box.dataset.tab];
+    const svgNow = side => { const [n, w] = asset(side); return svgOf(n).then(t => w ? t.replace(/#111111/gi, '#FAFAFA') : t); };
     const go = (k, first) => {
       const was = box.dataset.tab; box.dataset.tab = k;
       tabs.forEach(b => { b.classList.toggle('on', b.dataset.t === k); b.setAttribute('aria-selected', b.dataset.t === k); });
       const b = tabs.find(b => b.dataset.t === k); pill.style.left = b.offsetLeft + 'px'; pill.style.width = b.offsetWidth + 'px';
       if (first) return;
-      if (k === 'wordmark') play();
-      if (TXT[k][0] !== TXT[was][0]) { [h3, p].forEach(e => e.style.opacity = 0); setTimeout(() => { [h3.textContent, p.textContent] = TXT[k]; [h3, p].forEach(e => e.style.opacity = 1); }, 250); }
+      if (k !== was) animate();
+      if (TXT[k] !== TXT[was]) { p.style.opacity = 0; setTimeout(() => { setText(k); p.style.opacity = 1; }, 250); } else setText(k);
     };
-    tabs.forEach(b => b.addEventListener('click', () => go(b.dataset.t)));
+    tabs.forEach(b => b.addEventListener('click', () => b.dataset.t === box.dataset.tab ? animate() : go(b.dataset.t)));
+    box.querySelectorAll('.replay').forEach(b => b.addEventListener('click', animate));
     // (the pill is placed again when the slide shows up: in Option A the tabs have no size)
-    new ResizeObserver(() => go(box.dataset.tab, true)).observe(box); go('logo', true);
+    new ResizeObserver(() => go(box.dataset.tab, true)).observe(box); go('symbol', true); setText('symbol');
+    // drawn when the slide comes into view, like the grids of the other slides
+    new IntersectionObserver(es => es.forEach(e => { if (e.intersectionRatio >= .3) { if (!box.dataset.seen) { box.dataset.seen = 1; animate(); } } else if (!e.isIntersecting) delete box.dataset.seen; }), { threshold: [0, .3] }).observe(lgB);
     box.querySelectorAll('.get').forEach(b => b.addEventListener('click', async () => {
+      const side = b.closest('.acts').dataset.side;
       try {
         if (b.dataset.do === 'copy') {
-          const text = svgNow();
+          const text = svgNow(side);
           if (window.ClipboardItem && navigator.clipboard?.write) await navigator.clipboard.write([new ClipboardItem({ 'text/plain': text.then(t => new Blob([t], { type: 'text/plain' })) })]);
           else await navigator.clipboard.writeText(await text);
           flash(b, 'Copied');
         } else {
-          const url = URL.createObjectURL(new Blob([await svgNow()], { type: 'image/svg+xml' }));
-          const a = Object.assign(document.createElement('a'), { href: url, download: asset()[1] + '.svg' });
+          const [n, w] = asset(side), url = URL.createObjectURL(new Blob([await svgNow(side)], { type: 'image/svg+xml' }));
+          const a = Object.assign(document.createElement('a'), { href: url, download: `percepta-${n}${w}.svg` });
           document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
           flash(b, 'Downloaded');
         }
