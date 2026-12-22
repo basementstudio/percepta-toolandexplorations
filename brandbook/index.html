@@ -216,6 +216,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 .tl > div { position: absolute; pointer-events: auto; overflow-wrap: break-word; font-kerning: normal; }
 .tl > div.trim { text-box: trim-both cap alphabetic; }
 .tl > div.box { display: flex; flex-direction: column; }
+.optb .tl > div.b16, .optb .tl > div.b16 span { font-size: 16px !important; line-height: 20.8px !important; letter-spacing: 0 !important; }
 .tl ::selection { background: rgba(123,82,212,.25); }
 .gx { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform: scale(var(--k, .5)); transform-origin: 0 0; pointer-events: none; }
 .gx i { position: absolute; background-size: 1920px 1080px; transition: clip-path 2s cubic-bezier(.65, 0, .35, 1) var(--d, 0s); }
@@ -373,6 +374,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   <section class="log">
     <h2>Changelog</h2>
     <ul>
+      <li><time>2026-12-22</time>Option B: Introduction's body text is set at 16 px (22 in Figma).</li>
       <li><time>2026-12-22</time>Up to date with the whole Figma brandbook. New slides: Safespace (Logotype); in Graphic System, Particles, a second magnifying glass (Halftone), The particle tool, Using the tool, Linework (Grids, Grids &amp; dashed lines, Linework in use) and Dotfont (PerceptaDots, Expressive use, posters); Iconography is now Material Symbols (four slides); UI Design is now Web Design, with eight slides; Visual System has six (X, LinkedIn, square and landscape posts, profile images, events). Creating an illustration, Imagery and the old Iconography slides are gone. The covers, the index, Mission, Logomark and other Logotype slides, Layouts and the texts of Graphic System follow Figma; the slides with the tool inside keep it.</li>
       <li><time>2026-12-22</time>Logomark grid and Clearspace up to date with Figma: the grid moved and is drawn again from its new place, with new measures (1X, 0.2X); Clearspace measures the symbol and the gap with 1X brackets, in both options.</li>
       <li><time>2026-12-22</time>Option B: Clearspace follows its new Figma layout, two panels: the symbol's clearspace (its grid draws itself, then the crosses that mark half a module in the corners, the dashed line around the logo and the grey band of the safe space) and the lockup's (its lines, the corners and the measures). Each panel has its Replay.</li>
@@ -694,6 +696,8 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     const list = T[fig.id]; if (!list) return;
     const img = fig.querySelector('.img'); img.classList.add('txt');
     img.insertAdjacentHTML('beforeend', `<div class="tl">${textLayer(list)}</div>`);
+    // Option B: Introduction's body text (22 px in Figma) is set at 16 (.b16, only under .optb)
+    if (fig.id.startsWith('intro-')) img.querySelectorAll('.tl > div').forEach((d, i) => list[i][9][0][3] === 22 && d.classList.add('b16'));
     optB(fig, list);
   });
 

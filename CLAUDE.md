@@ -289,6 +289,8 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   temporales de cada slide con los textos ocultos (las que pasan a HTML), que después se borran; los textos dentro del
   arte (maquetas, afiches, la interfaz de la herramienta) quedan en la imagen. Las páginas web enteras (`ui-design-03`,
   `-08`) y los afiches (`graphic-system-18`) son imagen sola.
+  **Introduction en la B** (22/12, a pedido): el texto de cuerpo (22 px / 24,2 en Figma: About, Target audience, Brand
+  personality, The brand concept) va a 16 px / 20,8 (`.b16`, solo bajo `.optb`); cada párrafo queda en su lugar de Figma.
   **Stagger del índice** (22/12): al abrirse un capítulo, sus slides entran una tras otra (suben 12 px y aparecen, 0,7 s,
   hasta 40 ms entre una y otra; `openCh`).
   **Slides con la herramienta adentro** (18/12, a pedido: "que no sea mp4, que la tool esté embebida"): donde la slide de
