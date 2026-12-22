@@ -656,10 +656,9 @@
 .tour-veil.on { opacity: 1; }
 .tour-veil .tv-dim { fill: rgb(17 17 17 / .2); }
 .tour-veil .tv-ring { fill: none; stroke: #7B52D4; stroke-width: 1.5; }
-.tour-card { position: fixed; z-index: 71; width: 288px; padding: 16px 16px 12px; border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--line), 0 18px 50px rgb(0 0 0 / .16); font: 400 13px/1.45 var(--font); transition: left .45s cubic-bezier(.2, .7, .2, 1), top .45s cubic-bezier(.2, .7, .2, 1); }
-.tour-card .tc-n { font: 500 11px var(--mono); color: var(--text-3); letter-spacing: .02em; }
-.tour-card h3 { margin: 6px 0 4px; font: 500 15px var(--font); }
-.tour-card p { margin: 0; color: var(--text-2); }
+.tour-card { position: fixed; z-index: 71; width: 320px; padding: 18px 18px 12px; border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--line), 0 18px 50px rgb(0 0 0 / .16); font: 400 13px/1.45 var(--font); transition: left .45s cubic-bezier(.2, .7, .2, 1), top .45s cubic-bezier(.2, .7, .2, 1); }
+.tour-card h3 { margin: 0 0 6px; font: 500 16px/1.3 var(--font); color: var(--text); }
+.tour-card p { margin: 0; font: 400 16px/1.4 var(--font); color: var(--text-2); }
 .tour-card .tc-task { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 7px 10px; border-radius: 8px; background: var(--fill); color: var(--text); font-size: 12px; }
 .tour-card .tc-task i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #7B52D4; animation: tc-pulse 1.4s ease-in-out infinite; }
 .tour-card .tc-task.ok i { animation: none; background: #6BCDAE; }
@@ -673,7 +672,7 @@
 .tour-card .tc-dots b { width: 5px; height: 5px; border-radius: 50%; background: var(--line); }
 .tour-card .tc-dots b.on { background: var(--text); }
 .tour-card b { font-weight: 500; }
-.info-card .info-tour { position: absolute; top: 18px; right: 50px; border: 0; border-radius: 8px; padding: 6px 10px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); color: var(--text); font: 500 12px var(--font); cursor: pointer; }
+.info-card .info-tour { display: block; width: 100%; margin-top: 16px; border: 0; border-radius: 8px; padding: 9px 12px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); color: var(--text); font: 500 12px var(--font); cursor: pointer; }
 .info-card .info-tour:hover { background: var(--line); }`; document.head.appendChild(st); }
     let veil = null, card = null, twin = null, k = -1, snap = null, okAt = 0, raf = 0, cur = [];
     const NS = 'http://www.w3.org/2000/svg', PAD = 6;
@@ -719,7 +718,7 @@
     };
     const show = () => {
       const s = steps[k], text = typeof s.text === 'function' ? s.text() : s.text, last = k === steps.length - 1;
-      card.innerHTML = `<div class="tc-n">${k + 1} / ${steps.length}</div><h3>${s.title}</h3><p>${text}</p>`
+      card.innerHTML = `<h3>${s.title}</h3><p>${text}</p>`
         + (s.task ? `<div class="tc-task"><i></i><span>${s.task}</span></div>` : '')
         + `<div class="tc-row">${last ? '<span></span>' : '<button class="tc-skip">Skip tour</button>'}<div class="tc-dots">${steps.map((_, i) => `<b class="${i === k ? 'on' : ''}"></b>`).join('')}</div><button class="tc-next">${last ? 'Done' : 'Next'}</button></div>`;
       card.querySelector('.tc-skip')?.addEventListener('click', stop);

@@ -226,7 +226,7 @@ main.kf-open { padding-bottom: calc(16px + var(--kfh)); }
 </style>
 </head>
 <body>
-<script src="../toolbar.js?v=20261222"></script>
+<script src="../toolbar.js?v=20261223"></script>
 <script src="../stipple3d.js?v=20261219"></script>
 <script src="../prism-sprite.js?v=20261219"></script>
 <script src="../video-source.js?v=20261219"></script>
@@ -2468,7 +2468,6 @@ $('#video').addEventListener('click', async () => {
   const row = (a, b) => `<div class="ir"><div>${a}</div><div>${b}</div></div>`;
   const infoHTML = () => '<div class="info-card" role="dialog" aria-modal="true" aria-label="Basic controls"><button class="info-x" aria-label="Close"><svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg></button>'
     + '<h3>Basic controls</h3>'
-    + '<button class="info-tour">Take the tour</button>'
     + '<h4>Canvas</h4>'
     + row('Drag', 'Turns the model (an image, only with Rotation on).')
     + row(K('Shift') + ' + drag', 'Moves it in the frame; double-click centers it again.')
@@ -2486,6 +2485,7 @@ $('#video').addEventListener('click', async () => {
     + '<h4>Panel</h4>'
     + row('Double-click a slider', 'Back to its default value.')
     + row('Light / dark', 'The toggle at the bottom right of the canvas.')
+    + '<button class="info-tour">Repeat the tour</button>'
     + '</div>';
   const info = window.PerceptaInfo(bar.querySelector('#tool-info'), infoHTML);
   // The onboarding tour (toolbar.js's PerceptaTour): six steps over the tool itself, most asking for the action and
