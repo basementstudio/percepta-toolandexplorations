@@ -253,6 +253,17 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   muestra (en Dark Mode, cada panel lo suyo en blanco: `-white`). Los logos salen de `logos/` recortados a su dibujo
   (`put`, medidos en una caja oculta). Título fijo "Logo Mark"; el texto, el de cada marca, en un párrafo (Brandmark y
   Dark Mode, 944 px de ancho, como en Figma, para que no quede una palabra sola). En la Opción A, todo como antes.
+  **Más Opción B** (22/12, a pedido): Logomark grid (`logotype-02`) se esconde (la tiene Logo Mark). **Typefaces** ×2 y
+  **Type Hierarchy** (`typography-01` a `-03`; Figma 7140:413, 7137:853, 7137:878) se dibujan en HTML como en Figma, sin
+  cuadro (`TYB`, clase `bn`, `.bnew` de alto `--bh`). **La paleta** (`palette-01`; 7137:918, 7137:1012): pestañas Primary
+  Colors / Shades / Neutral Tones, cada tabla a todo el ancho (Shades como Neutral Tones: los niveles a la izquierda, una
+  columna por color), el toggle de formato flotando abajo al medio; los códigos aparecen al pasar el mouse, como en la A
+  (`.pb`). El texto de la fila va **en un solo párrafo, alineado a la derecha** (varios se subían por arriba de la slide);
+  un subtítulo es lo que mide al menos 0,9 del título (en las slides en Geist el texto es de 21 px: antes se cortaba ahí y
+  quedaban sin descripción). Las slides con el título grande arriba (Imagery, Portrait Photography, Iconography) toman el
+  armado con `TOPB` ([x, y, w, h] del arte). Los textos que suben a la fila no se dibujan en el arte (`bkh`). El color del
+  cuadro se lee de la imagen solo donde `PANEL` tiene un relleno; si no, #FAFAFA. Quedan como antes: Introduction, The
+  Concept, portadas y fotos a página entera.
   **Stagger del índice** (22/12): al abrirse un capítulo, sus slides entran una tras otra (suben 12 px y aparecen, 0,7 s,
   hasta 40 ms entre una y otra; `openCh`).
   **Slides con la herramienta adentro** (18/12, a pedido: "que no sea mp4, que la tool esté embebida"): donde la slide de

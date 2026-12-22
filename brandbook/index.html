@@ -87,7 +87,52 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 :root.optb:not(.dark) .slide.bk .img > :is(.tl, .gx, .ui, .stage, .ctl) { clip-path: inset(var(--ct) var(--cr) var(--cb) var(--cl)); }
 :root.optb:not(.dark) .slide.bk .wm { height: auto; aspect-ratio: 16 / 9; }
 .bh, .bx, .bb { display: none; }
-:root.optb:not(.dark) :is(#logotype-03, #logotype-04), :root.optb:not(.dark) .toc li:has(a[data-s="logotype-03"], a[data-s="logotype-04"]) { display: none; }
+:root.optb:not(.dark) :is(#logotype-02, #logotype-03, #logotype-04), :root.optb:not(.dark) .toc li:has(a[data-s="logotype-02"], a[data-s="logotype-03"], a[data-s="logotype-04"]) { display: none; }
+/* the texts taken up into the row are not drawn again inside the art */
+:root.optb:not(.dark) .slide.bk .tl > .bkh { visibility: hidden; }
+/* Option B slides drawn anew from their Figma templates (Typefaces ×2, Type Hierarchy, the palette): a page of their own,
+   of its own height (--bh), in place of the picture */
+.bnew { display: none; position: absolute; left: 0; top: 0; width: 1920px; height: calc(var(--bh) * 1px); transform: scale(var(--k, .5)); transform-origin: 0 0; background: #fafafa; color: #111; overflow: hidden; }
+:root.optb:not(.dark) .slide.bn .img { aspect-ratio: 1920 / var(--bh); }
+:root.optb:not(.dark) .slide.bn .img > :not(.bnew) { display: none; }
+:root.optb:not(.dark) .slide.bn .bnew, :root.optb:not(.dark) .bnew .bh { display: block; }
+.bnew .bh { transform: none; }
+.bnew .t { position: absolute; margin: 0; white-space: pre-line; }
+.bnew .t.c { text-box: trim-both cap alphabetic; }
+.bnew .t.w { overflow-wrap: anywhere; }
+.bnew .ar { font-family: var(--serif); font-weight: 300; }
+.bnew .ae { font-family: var(--font); font-weight: 400; }
+.bnew .mo { font-family: var(--mono); font-weight: 400; }
+.bnew .ru { position: absolute; left: 32px; width: 1856px; height: 0; border-top: 1px dashed rgba(17,17,17,.25); }
+.bnew .lab { font: 400 12px/15.6px var(--mono); letter-spacing: .12px; text-transform: uppercase; }
+/* the palette (Figma 7137:918, 7137:1012): tabs, the table of the open one, the format toggle floating at the foot */
+.pb .ptabs { position: absolute; left: 32px; top: 218px; display: flex; gap: 36px; transition: left .6s cubic-bezier(.65,0,.35,1); }
+.pb[data-p="shd"] .ptabs, .pb[data-p="neu"] .ptabs { left: 111px; }
+.pb .ptabs i { position: absolute; left: 0; top: 0; height: 41px; border-radius: 999px; background: #111; box-shadow: inset 0 0 0 1.8px #282828; transition: left .45s cubic-bezier(.3,.7,.2,1), width .45s cubic-bezier(.3,.7,.2,1); }
+.pb .ptabs button { position: relative; height: 41px; padding: 0 14px; border: 0; background: none; cursor: pointer; font: 400 12px/16px var(--font); color: #9d9d9d; white-space: nowrap; transition: color .3s; }
+.pb .ptabs button:hover { color: #111; }
+.pb .ptabs button.on { color: #fafafa; }
+.pb .tb { position: absolute; left: 32px; top: 283px; width: 1856px; height: 778px; opacity: 0; visibility: hidden; transition: opacity .45s, visibility 0s .45s; }
+.pb .tb.on { opacity: 1; visibility: visible; transition: opacity .45s .1s; }
+.pb .tb > div { position: absolute; display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; font: 400 12px/16px var(--font); }
+.pb .ppri > div { left: 0; width: 1856px; padding: 0 16px; font-size: 14px; }
+.pb .ppri .vv { display: flex; align-items: center; gap: 8px; font: 400 12px/16px var(--mono); }
+.pb .ppri .vv .fmt { font-weight: 500; }
+.pb .lv { position: absolute; left: 0; width: 63px; justify-content: flex-end !important; font: 400 12px/16px var(--mono) !important; color: #9d9d9d; }
+.pb .cell { padding: 0 8px; }
+.pb .ppri .cell { padding: 0 16px; }
+.pb .ppri .cell .fmt { opacity: 0; transform: translateY(6px); filter: blur(3px); transition: opacity .35s cubic-bezier(.2,.8,.2,1), transform .45s cubic-bezier(.2,.8,.2,1), filter .35s; }
+.pb .ppri .cell:is(:hover, :focus-within) .fmt { opacity: 1; transform: none; filter: none; }
+@media (hover: none) { .pb .ppri .cell .fmt { opacity: 1; transform: none; filter: none; } }
+.pb .cell b { font-weight: 500; margin-right: 8px; }
+.pb .cp { flex: none; width: 20px; height: 20px; padding: 3px; border: 0; background: none; color: inherit; cursor: pointer; opacity: .8; }
+.pb .cell .cp { width: 16px; height: 16px; padding: 1px; }
+.pb .cp svg { width: 100%; height: 100%; display: block; }
+.pb .cp .ok, .pb .cp.done .cpy { display: none; } .pb .cp.done .ok { display: block; }
+.pb .fmtgl { left: 960px; top: 996px; translate: -50% 0; height: 65px; padding: 12px; gap: 36px; background: rgba(250,250,250,.05); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 0 0 1px rgba(250,250,250,.12), 0 8px 24px rgba(17,17,17,.06); }
+.pb .fmtgl button { height: 41px; padding: 0 14px; font-size: 12px; }
+.pb .fmtgl .pill { top: 12px; height: 41px; box-shadow: inset 0 0 0 1.8px #282828; }
+
 :root.optb:not(.dark) #logotype-01.bk .img > :not(.bh):not(.lgb) { display: none; }
 /* Option B's logo slide (Figma 7144:997, 7237:2885, 7237:2972, 7237:3333): the tabs Symbol / Wordmark / Brandmark / Dark
    Mode. Two panels (the mark, its construction), or one across the width for the wordmark; every mark is centred. */
@@ -129,7 +174,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 .bh { position: absolute; left: 0; top: 0; width: 1920px; height: 1191px; transform: scale(var(--k, .5)); transform-origin: 0 0; pointer-events: none; }
 .bh > div { position: absolute; left: 32px; width: 1856px; bottom: 1045px; display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; pointer-events: auto; }
 .bh h3 { margin: 0; font: 300 50px/50px var(--serif); letter-spacing: -1px; color: #111; white-space: nowrap; }
-.bh p { margin: 0; flex: none; width: 912px; font: 400 16px/20.8px var(--font); color: #9d9d9d; white-space: pre-line; }
+.bh p { margin: 0; flex: none; width: 912px; font: 400 16px/20.8px var(--font); color: #9d9d9d; white-space: pre-line; text-align: right; }
 .bx, .bb { position: absolute; left: calc(var(--k, .5) * 32px); top: calc(var(--k, .5) * 194px); width: calc(var(--k, .5) * 1856px); height: calc(var(--k, .5) * 901px); border-radius: calc(var(--k, .5) * 8px); pointer-events: none; }
 .bx { background: var(--pbg, #fafafa); }
 .bb { box-shadow: inset 0 0 0 1px #e3e3e3; z-index: 3; }
@@ -312,6 +357,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   <section class="log">
     <h2>Changelog</h2>
     <ul>
+      <li><time>2026-12-22</time>Option B: Typefaces (×2) and Type Hierarchy follow their Figma templates, with no box. The palette is one slide with three tabs (Primary Colors, Shades, Neutral Tones), each table across the width, and the format toggle floating at the foot. Logomark grid is hidden (the Logo Mark slide has it). The slides whose text had gone missing (Graphic System, Layouts) have it again, in one paragraph; Imagery, Portrait Photography and Iconography take the new layout too.</li>
       <li><time>2026-12-22</time>Option B: Logomark, Wordmark and Brandmark are one slide, Logo Mark, with four tabs as in Figma: Symbol (the logomark, and its grid drawing itself in), Wordmark (one wide panel where the wordmark draws itself), Brandmark (the lockup, and its grid drawing itself) and Dark Mode (both in white on black). Each panel copies or downloads what it shows; Replay plays the drawing again.</li>
       <li><time>2026-12-22</time>Option B, a second layout to try (light mode; the Option A / Option B pills at the foot of the index, or ?layout=b): each slide's title and text sit in a row on top (96 px above it and under the art) and its art takes the whole width under them, in a framed box, as in Figma's "Otro layout". Covers, full-page art and the palette keep their layout. A chapter that opens in the index brings its slides in one after another.</li>
       <li><time>2026-12-21</time>Palette's three color slides are one: Primary colors, Color shades and Neutral tones, each a dropdown on the left that brings its colors in. Logomark, Wordmark and Brandmark have Figma's copy and download buttons under the logo: copy puts the logo's SVG on the clipboard (it pastes as vectors in Figma or Illustrator), download saves the SVG. Layouts updated from Figma (Horizontal grid, Vertical grid, Social media grids and posts), and in Typography, Type hierarchy and Layout examples. The Correct use slide about busy images is gone.</li>
@@ -503,27 +549,77 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   // column (covers, full-page art, the live palette) keeps its layout.
   const PANEL = { 'logotype-01': [175, '#f5f5f5'], 'logotype-02': [176, '#f5f5f5'], 'logotype-03': [175, '#f5f5f5'], 'logotype-04': [175, '#f5f5f5'],
     'logotype-05': [176, '#f5f5f5'], 'logotype-06': [175, '#f4f4f4'], 'logotype-08': [175, '#f4f4f4'], 'logotype-12': [175, '#f5f5f5'],
-    'typography-04': [175, '#f5f5f5'], 'typography-06': [176, '#f5f5f5'], 'graphic-system-08': [175, '#fafafa'] };
-  const NOB = new Set(['palette-05']); // its art runs under the left column too
+    'typography-04': [175, '#f5f5f5'], 'typography-06': [176, '#f5f5f5'], 'graphic-system-08': [175, '#fafafa'],
+    // (the Layouts' art reaches the top of the panel: taken from a little higher, so it has some air in the box)
+    'layouts-01': [120, '#fafafa'], 'layouts-02': [120, '#fafafa'], 'layouts-03': [120, '#fafafa'], 'layouts-04': [120, '#fafafa'] };
+  const NOB = new Set(['palette-05', 'typography-01', 'typography-02', 'typography-03']); // (the first: its art runs under the left column too; the rest are drawn anew, TYB)
+  // Slides whose title is the big one at the top (Iconography, Portrait Photography, Imagery): the text is the left
+  // column's, and the art the part of the slide given here ([x, y, w, h]), under the title's rule.
+  const TOPB = { 'graphic-system-09': [32, 250, 1856, 790], 'photography-01': [32, 390, 1856, 650],
+    'iconography-01': [662, 250, 1226, 790], 'iconography-02': [662, 250, 1226, 790], 'iconography-03': [662, 250, 1226, 790], 'iconography-04': [662, 250, 1226, 790] };
+  const txt = e => e[9].map(r => r[0]).join('');
   const optB = (fig, list) => {
     if (NOB.has(fig.id)) return;
-    const col = list.filter(([x, y]) => x < 40 && y > 120 && y < 1000).sort((a, b) => a[1] - b[1]), ti = col.find(e => e[1] < 230 && e[9][0][3] >= 20);
+    let ti, body, rect;
+    const col = list.filter(([x, y]) => x < 40 && y > 120 && y < 1000).sort((a, b) => a[1] - b[1]);
+    ti = col.find(e => e[1] < 230 && e[9][0][3] >= 20);
+    if (ti && !TOPB[fig.id]) {
+      // the paragraphs under the title, up to the next heading (Typefaces' "Glyphs" and its specimen stay out); a
+      // heading is about as big as the title (on the Geist slides the text runs at 21 px, under a 30 px title)
+      const after = col.filter(e => e[1] > ti[1]), stop = after.findIndex(e => e[9][0][3] >= ti[9][0][3] * .9);
+      body = stop < 0 ? after : after.slice(0, stop);
+      const [ry] = PANEL[fig.id] || [155];
+      rect = [662, ry, 1226, PANEL[fig.id] ? 880 : 901];
+    } else if (TOPB[fig.id]) {
+      rect = TOPB[fig.id];
+      ti = list.find(e => e[1] < 130 && e[9][0][3] >= 80);
+      const [rx, ry, rw, rh] = rect, inArt = e => e[0] >= rx - 1 && e[0] < rx + rw && e[1] >= ry - 1 && e[1] < ry + rh;
+      body = list.filter(e => e[0] < 40 && e[1] > 200 && e[1] < 1040 && e[9][0][3] < 30 && !inArt(e)).sort((a, b) => a[1] - b[1]);
+    }
     if (!ti) return;
-    // the paragraphs under the title, up to the next heading (Typefaces' "Glyphs" and its specimen stay out)
-    const after = col.filter(e => e[1] > ti[1]), stop = after.findIndex(e => e[9][0][3] >= 20);
-    const body = (stop < 0 ? after : after.slice(0, stop)).map(e => e[9].map(r => r[0]).join('')).join('\n\n');
-    const [rx, rw] = [662, 1226], [ry, bg] = PANEL[fig.id] || [155, '#fafafa'], rh = PANEL[fig.id] ? 880 : 901;
+    const [rx, ry, rw, rh] = rect, bg = (PANEL[fig.id] || [0, '#fafafa'])[1];
     const tx = 32 + (1856 - rw) / 2 - rx, ty = 194 + (901 - rh) / 2 - ry;
     Object.entries({ '--tx': tx, '--ty': ty, '--cl': rx, '--ct': ry, '--cr': 1920 - rx - rw, '--cb': 1080 - ry - rh }).forEach(([k, v]) => fig.style.setProperty(k, v + 'px'));
     fig.style.setProperty('--pbg', bg); fig.classList.add('bk');
     const img = fig.querySelector('.img'), pic = img.querySelector('img');
-    // the box takes the panel's colour as the picture has it, read at the panel's corner (Figma's fill can differ a little)
+    // the box takes the panel's colour as the picture has it, read at the panel's corner (Figma's fill can differ a little);
+    // without a panel it is the page's (the corner there can be art: Horizontal Grid, Social Media Grids) (Figma's fill can differ a little)
     const tint = () => { try { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d', { willReadFrequently: true });
       g.drawImage(pic, rx + 4, ry + 4, 1, 1, 0, 0, 1, 1); const [r, gg, b] = g.getImageData(0, 0, 1, 1).data; fig.style.setProperty('--pbg', `rgb(${r},${gg},${b})`); } catch {} };
-    pic.complete && pic.naturalWidth ? tint() : pic.addEventListener('load', tint, { once: true });
+    if (bg !== '#fafafa') pic.complete && pic.naturalWidth ? tint() : pic.addEventListener('load', tint, { once: true });
+    const divs = img.querySelectorAll('.tl > div');
+    [ti, ...body].forEach(e => divs[list.indexOf(e)]?.classList.add('bkh'));
     img.insertAdjacentHTML('afterbegin', '<div class="bx"></div>');
-    img.insertAdjacentHTML('beforeend', `<div class="bh"><div><h3>${esc(ti[9].map(r => r[0]).join(''))}</h3><p>${esc(body)}</p></div></div><div class="bb"></div>`);
+    // (one paragraph, as in Figma's templates: several would climb past the top of the slide)
+    img.insertAdjacentHTML('beforeend', `<div class="bh"><div><h3>${esc(txt(ti))}</h3><p>${esc(body.map(txt).join(' ').replace(/\s*\n+\s*/g, ' '))}</p></div></div><div class="bb"></div>`);
   };
+  // Option B's Typefaces (Figma 7140:413, 7137:853) and Type Hierarchy (7137:878): drawn here as in Figma, no box.
+  const GLY = 'AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz 0123456789 !@#$%^&amp;*()_+-=[]{}|;:\'"&lt;&gt;,.?/~`';
+  const row = (h, t) => `<div class="bh"><div><h3>${h}</h3><p>${t}</p></div></div>`;
+  const tt = (cls, st, html) => `<div class="t ${cls}" style="${st}">${html}</div>`;
+  const TYB = {
+    'typography-01': [1108, row('Typefaces', 'Our identity uses three complementary typefaces, balancing expression, clarity and precision. Arizona is our primary display typeface. Its expressive serif forms bring a human and editorial quality to headlines and key statements.')
+      + tt('ar c', 'left:32px;top:373px;font-size:84px;line-height:92.4px;letter-spacing:-1.68px', 'ABC Arizona Mix,\nLight &amp; Regular')
+      + tt('ae c', 'left:32px;top:853px;font-size:24px;line-height:31.2px;letter-spacing:-.48px', 'Glyphs')
+      + tt('ar c w', 'left:32px;top:902px;width:282px;font-size:24px;line-height:31.2px;letter-spacing:-.96px', GLY)
+      + tt('ar c', 'left:764px;top:671px;width:1125px;text-align:right;white-space:nowrap;font-size:490.28px;line-height:1.1;letter-spacing:-9.8px', 'AaBb')],
+    'typography-02': [1108, row('Typefaces', 'ABC Areal Mono brings technical precision to labels, data and functional details. ABC Areal supports everyday communication, body copy and interfaces.')
+      + tt('ae c', 'left:32px;top:373px;font-size:84px;line-height:92.4px;letter-spacing:-1.68px', 'ABC Areal\nABC Areal Mono')
+      + tt('ae c', 'left:32px;top:804px;font-size:24px;line-height:31.2px;letter-spacing:-.48px', 'Glyphs')
+      + tt('ae c w', 'left:32px;top:853px;width:283px;font-size:16px;line-height:20.8px;letter-spacing:-.32px', GLY)
+      + tt('mo c w', 'left:32px;top:938px;width:283px;font-size:16px;line-height:20.8px;letter-spacing:-.32px', GLY)
+      + tt('ae c', 'left:662px;top:840px;white-space:nowrap;font-size:240px;line-height:1.1;letter-spacing:-9.6px', 'AaBb')
+      + tt('mo c', 'left:1291px;top:840px;white-space:nowrap;font-size:240px;line-height:1.1;letter-spacing:-9.6px', 'AaBb')],
+    'typography-03': [1191, row('Type Hierarchy', 'These parameters establish a foundation for clear and consistent communication across Percepta applications.')
+      + [[304, 390, 324, 'ar', 86, 86, -1.72, 912, 'Making AI transformation real.', 'Calvino\nStyle: Light, \nSize:86 px, \nline height:100%, \ntracking:-2%'],
+         [542, 562, 584, 'ae', 32, 35.2, -.64, 888, 'We help enterprises in critical industries actualize AI transformation.', 'ABC Areal\nStyle: Regular, \nSize:32 px, \nline height:100%, \ntracking:-2%'],
+         [714, 734, 771, 'ae', 24, 26.4, 0, 797, 'We work alongside teams to turn complex challenges into practical AI systems that improve how institutions operate and make decisions.', 'ABC Areal\nStyle: Regular, \nSize:24 px, \nline height:110%, \ntracking:0%'],
+         [886, 906, 906, 'mo', 14, 15.4, 0, 647, 'SHAPE THE UNSEEN', 'ABC Areal Mono\nStyle: Regular, \nSize:14 px, \nline height:110%, \ntracking:0%']]
+        .map(([ly, by, sy, f, fs, lh, ls, w, sample, lab]) => `<div class="ru" style="top:${ly}px"></div>` + tt('lab', `left:32px;top:${by}px;width:597px`, lab)
+          + tt(`${f} c`, `left:661px;top:${sy}px;width:${w}px;font-size:${fs}px;line-height:${lh}px;letter-spacing:${ls}px`, sample)).join('')],
+  };
+  Object.entries(TYB).forEach(([id, [h, html]]) => { const f = document.getElementById(id); if (!f) return;
+    f.classList.add('bn'); f.style.setProperty('--bh', h); f.querySelector('.img').insertAdjacentHTML('beforeend', `<div class="bnew">${html}</div>`); });
   const T = window.SLIDE_TEXT || {};
   document.querySelectorAll('.slide').forEach(fig => {
     const list = T[fig.id]; if (!list) return;
@@ -1199,6 +1295,39 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     const bs = [...b.parentNode.querySelectorAll('button')], n = bs[(bs.indexOf(b) + (e.key === 'ArrowRight' ? 1 : bs.length - 1)) % bs.length];
     n.focus(); setFmt(n.dataset.f, n);
   });
+  // Option B's palette (Figma 7137:918 Primary colors, 7137:1012 Neutral tones): the three tables are one slide with
+  // tabs, each across the whole width, and the format toggle floating at the foot; Shades follows Neutral tones' layout
+  // (the levels down the left, a column per colour). Its values change with the same toggle as everywhere.
+  const palF = document.getElementById('palette-01');
+  if (palF) {
+    const H = 778, PT = { pri: ['Primary colors', PAL_TEXT.pri.match(/<p>(.*?)<\/p>/)[1]], shd: ['Palette', PAL_TEXT.shd.match(/<p>(.*?)<\/p>/)[1]] }; PT.neu = PT.shd;
+    const vv = h => `<span class="vv"><span class="fmt roll" data-lab>${FMTS.find(f => f[0] === fmt)[2]}</span>${val(h)}</span>`;
+    const rh = H / PRIMARY.length, sh = H / LEVELS.length, nh = H / NEUTRALS.length, cw = 1778 / SHADES.length;
+    const pri = PRIMARY.map(([n, h], i) => `<div class="cell" data-i="${i}" style="top:${i * rh}px;height:${rh + .5}px;background:${h};color:${inkOn(h)}"><span>${n}</span><span class="vv">${vv(h)}${cp(h)}</span></div>`).join('');
+    const shd = LEVELS.map((l, ri) => `<div class="lv" style="top:${ri * sh}px;height:${sh}px">${l === 'Main' ? 'Main' : l}</div>`
+      + SHADES.map(([n, hs], ci) => `<div class="cell" data-i="${ri + ci}" style="left:${79 + ci * cw}px;width:${cw + .5}px;top:${ri * sh}px;height:${sh + .5}px;background:${hs[ri]};color:${inkOn(hs[ri])}"><span>${l === 'Main' ? `<b>${n}</b>` : ''}${val(hs[ri])}</span>${cp(hs[ri])}</div>`).join('')).join('');
+    const neu = NEUTRALS.map(([l, h], ri) => `<div class="lv" style="top:${ri * nh}px;height:${nh}px">${l}</div><div class="cell" data-i="${ri}" style="left:79px;width:1778px;top:${ri * nh}px;height:${nh + .5}px;background:${h};color:${inkOn(h)}">${val(h)}${cp(h)}</div>`).join('');
+    const live = palF.querySelector('.img');
+    palF.classList.add('bn'); palF.style.setProperty('--bh', 1157);
+    live.insertAdjacentHTML('beforeend', `<div class="bnew pb" data-p="pri">${row(PT.pri[0], PT.pri[1])}`
+      + `<div class="ptabs" role="tablist"><i></i>${[['pri', 'Primary Colors'], ['shd', 'Shades'], ['neu', 'Neutral Tones']].map(([k, t]) => `<button type="button" role="tab" data-p="${k}">${t}</button>`).join('')}</div>`
+      + `<div class="tb ppri on" data-p="pri">${pri}</div><div class="tb pshd" data-p="shd">${shd}</div><div class="tb pneu" data-p="neu">${neu}</div>`
+      + `<div class="fmtgl" role="group" aria-label="Color format"><span class="pill"></span>${FMTS.map(([k, t]) => `<button type="button" data-f="${k}" aria-pressed="${k === fmt}">${t}</button>`).join('')}</div></div>`);
+    const pb = live.querySelector('.pb'), pi = pb.querySelector('.ptabs i'), pts = [...pb.querySelectorAll('.ptabs button')];
+    const h3 = pb.querySelector('.bh h3'), pp = pb.querySelector('.bh p');
+    const pgo = (k, first) => {
+      const was = pb.dataset.p; pb.dataset.p = k;
+      pts.forEach(b => { b.classList.toggle('on', b.dataset.p === k); b.setAttribute('aria-selected', b.dataset.p === k); });
+      const b = pts.find(b => b.dataset.p === k); pi.style.left = b.offsetLeft + 'px'; pi.style.width = b.offsetWidth + 'px';
+      pb.querySelectorAll('.tb').forEach(t => t.classList.toggle('on', t.dataset.p === k));
+      if (first || PT[k] === PT[was]) return;
+      [h3, pp].forEach(x => x.style.opacity = 0);
+      setTimeout(() => { h3.textContent = PT[k][0]; pp.textContent = PT[k][1]; [h3, pp].forEach(x => x.style.opacity = 1); }, 250);
+    };
+    pts.forEach(b => b.addEventListener('click', () => pgo(b.dataset.p)));
+    // (placed again when it shows: hidden in Option A, the tabs and the toggle have no size)
+    new ResizeObserver(() => { pgo(pb.dataset.p, true); const tg = pb.querySelector('.fmtgl'); tg.querySelector('.pill')._at = null; pillTo(tg, false); }).observe(pb);
+  }
   const savedFmt = store('bb-fmt'); if (savedFmt && FMTS.some(f => f[0] === savedFmt)) { fmt = 'hex'; const f = savedFmt; fmt = f; document.querySelectorAll('.val').forEach(x => x._text = x.textContent = fmtVal(x.dataset.hex, f)); document.querySelectorAll('[data-lab]').forEach(x => x._text = x.textContent = FMTS.find(y => y[0] === f)[2]); }
   requestAnimationFrame(() => document.querySelectorAll('.fmtgl').forEach(tg => pillTo(tg, false)));
   document.fonts?.ready.then(() => document.querySelectorAll('.fmtgl').forEach(tg => { tg.querySelector('.pill')._at = null; pillTo(tg, false); }));
