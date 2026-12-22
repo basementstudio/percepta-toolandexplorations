@@ -293,7 +293,8 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   (`palette-06`, escondida en la B) son una slide, dibujada en HTML (`TYB['palette-04']`): a la izquierda las combinaciones
   (claro / oscuro); a la derecha la mano en partículas (`slides/palette-hand-light|dark.webp`, de Figma, con alfa) con la
   paleta arriba y el toggle **Light Mode / Dark Mode** (`.pm`, `.tg`, la píldora con `pillGo`; arranca en claro): todo el
-  panel pasa a #111 y el amarillo se enciende. **Type hierarchy** (`typography-03`) se borró de la B, a pedido.
+  panel pasa a #111 y el amarillo se enciende. En la B se esconden también, a pedido: Type hierarchy in use
+  (`typography-04`, "Shape the unseen"), Color modes (`palette-05`) y Safespace (`logotype-24`: lo cubre Clearspace, las dos cards).
   **Introduction en la B** (22/12, a pedido): el texto de cuerpo (22 px / 24,2 en Figma: About, Target audience, Brand
   personality, The brand concept) va a 16 px / 20,8 (`.b16`, solo bajo `.optb`); cada párrafo queda en su lugar de Figma.
   **Stagger del índice** (22/12): al abrirse un capítulo, sus slides entran una tras otra (suben 12 px y aparecen, 0,7 s,
