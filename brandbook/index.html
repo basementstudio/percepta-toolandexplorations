@@ -400,6 +400,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   <section class="log">
     <h2>Changelog</h2>
     <ul>
+      <li><time>2026-12-22</time>The index no longer lists the chapters' covers (the chapter's name leads to it).</li>
       <li><time>2026-12-22</time>Option B: Color combinations and Particle color are one slide, the combinations on one side and the colour particles on the other, with a Light / Dark Mode toggle (light first). In Option B, Safespace, Type hierarchy in use and Color modes are gone too (Clearspace and the merged palette slide cover them).</li>
       <li><time>2026-12-22</time>Option B: Introduction's body text is set at 16 px (22 in Figma).</li>
       <li><time>2026-12-22</time>Up to date with the whole Figma brandbook. New slides: Safespace (Logotype); in Graphic System, Particles, a second magnifying glass (Halftone), The particle tool, Using the tool, Linework (Grids, Grids &amp; dashed lines, Linework in use) and Dotfont (PerceptaDots, Expressive use, posters); Iconography is now Material Symbols (four slides); UI Design is now Web Design, with eight slides; Visual System has six (X, LinkedIn, square and landscape posts, profile images, events). Creating an illustration, Imagery and the old Iconography slides are gone. The covers, the index, Mission, Logomark and other Logotype slides, Layouts and the texts of Graphic System follow Figma; the slides with the tool inside keep it.</li>
@@ -455,7 +456,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 
   $('#deck').innerHTML = CHAPTERS.map((c, ci) => `<section class="part" id="${c.id}"><h2><span>${pad(ci)}</span>${c.t}</h2>${c.s.map(([f, t, , live], si) =>
     `<figure class="slide" id="${f}"><div class="img${live ? ' live' : ''}"${live ? ` data-live="${live}"` : ''}><img src="slides/${f}.webp" alt="${c.t}: ${t}" width="1920" height="1080"${ci + si > 2 ? ' fetchpriority="low"' : ''}>${live ? '<div class="stage"></div>' : ''}</div><figcaption><b>${pad(ci)}.${pad(si)}</b>${t}${live ? '<i>Interactive</i>' : ''}</figcaption></figure>`).join('')}</section>`).join('');
-  $('#toc').innerHTML = CHAPTERS.map((c, ci) => `<div class="ch" data-ch="${c.id}"><button type="button" aria-expanded="false"><span class="th" style="background-image:url(slides/thumbs/${c.id}.webp)"></span><span class="t">${c.nav || c.t}</span>${chev}</button><ul><div>${c.s.map(([f, t]) => `<li><a href="#${f}" data-s="${f}">${t}</a></li>`).join('')}</div></ul></div>`).join('');
+  $('#toc').innerHTML = CHAPTERS.map((c, ci) => `<div class="ch" data-ch="${c.id}"><button type="button" aria-expanded="false"><span class="th" style="background-image:url(slides/thumbs/${c.id}.webp)"></span><span class="t">${c.nav || c.t}</span>${chev}</button><ul><div>${c.s.filter(([, t]) => t !== 'Cover').map(([f, t]) => `<li><a href="#${f}" data-s="${f}">${t}</a></li>`).join('')}</div></ul></div>`).join('');
 
   // a chapter's title jumps to it and opens its list; the arrow (or a second click) folds it
   const chs = [...document.querySelectorAll('.ch')];
@@ -497,9 +498,10 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   let cur = '';
   const spy = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting || e.target.id === cur) return;
-    cur = e.target.id; links.forEach(a => a.classList.remove('on')); const a = links.get(cur); a.classList.add('on');
-    const ch = a.closest('.ch'); chs.forEach(c => { c.classList.toggle('on', c === ch); if (c !== ch && c.classList.contains('on-was')) openCh(c, false); c.classList.toggle('on-was', c === ch); }); openCh(ch, true);
-    a.scrollIntoView({ block: 'nearest' });
+    cur = e.target.id; links.forEach(a => a.classList.remove('on')); const a = links.get(cur); a?.classList.add('on');
+    // (a cover has no entry in the index: its chapter opens, nothing is marked)
+    const ch = a ? a.closest('.ch') : document.querySelector(`.ch[data-ch="${CHAPTERS.find(c => c.s.some(([f]) => f === cur))?.id}"]`); if (!ch) return; chs.forEach(c => { c.classList.toggle('on', c === ch); if (c !== ch && c.classList.contains('on-was')) openCh(c, false); c.classList.toggle('on-was', c === ch); }); openCh(ch, true);
+    (a || ch).scrollIntoView({ block: 'nearest' });
   }), { rootMargin: '-45% 0px -50% 0px' });
   document.querySelectorAll('.slide').forEach(s => spy.observe(s));
 
