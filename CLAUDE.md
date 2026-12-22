@@ -139,7 +139,7 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
 - `stipple3d.js` (render 3D a puntos), `prism-sprite.js`, `video-source.js`, `gif-media.js`, `vendor/` (DialKit,
   mp4-muxer, omggif), `presets.json` + `scripts/dev.mjs` (presets compartidos).
 - **Versión en los scripts compartidos** (19/12): cada página carga `toolbar.js`, `stipple3d.js`, `prism-sprite.js`,
-  `video-source.js` y `gif-media.js` con `?v=AAAAMMDD` (y `index.html` sus dos iframes también; el de `pixel-model/` va en `?v=20261220`). **Al cambiar uno, subí la
+  `video-source.js` y `gif-media.js` con `?v=AAAAMMDD` (y `index.html` sus dos iframes también; el de `pixel-model/` va en `?v=20261222`, `toolbar.js` también). **Al cambiar uno, subí la
   versión en todas las páginas.** Así una página guardada en el caché del navegador sigue pidiendo los scripts de su
   época y nunca se mezcla con los nuevos: tras la limpieza del 18/12, la página vieja de Particles con el `toolbar.js`
   nuevo rompía la timeline entera (no abría, los desplegables no andaban).
@@ -191,6 +191,16 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   sobre el fondo al 20 % de #111111 con un desenfoque de 20 px, que se van por opacidad al cerrar (Esc, la cruz o un
   clic afuera). Pixel corre en un iframe: un velo gemelo en la página de afuera tapa la barra de arriba. El popup es
   compartido: `PerceptaInfo(botón, html)` en `toolbar.js` (estilos, velo, stagger, cierre); cada herramienta pone sus filas.
+- **Tour de bienvenida** (22/12, Particles; Halftone todavía no): la primera vez que se abre Particles (cuando el modelo
+  ya está), seis pasos sobre la herramienta misma: **Pick a source**, **Turn and move** (con una imagen, avisa que hace
+  falta Rotation), **Zoom into the particle** (avanza al aparecer las partículas, `prismSeen`), **Dots make the
+  shading** (Particle size, Line spacing, Follow shape), **Color** (el modo y el toggle claro / oscuro) y **Export** (con
+  la Timeline e Info). Un velo al 20 % de #111111 con huecos y un anillo violeta sobre lo que se explica (no bloquea: la
+  página se sigue usando), y una tarjeta al lado; casi todos piden la acción ("Drag the model") y **avanzan solos** al
+  hacerla. Next siempre avanza; Skip o Esc lo cierran; queda recordado en el navegador (`percepta-tour-particles`) y
+  vuelve desde **Info → Take the tour** o con `?tour` en la dirección. No se abre en la copia oculta de Transiciones ni
+  en las pruebas. Compartido: `PerceptaTour({ id, steps })` en `toolbar.js` (cada paso: `at`, `title`, `text`, `task`,
+  `start`, `done`); los pasos, en `pixel-model` (`tour`, `dk` busca un control de DialKit por su rótulo).
 - **Mover el modelo en el cuadro** (Shift + arrastrar, o la pista Posición) **no lo corta**: lo que se dibuja es el cuadro
   donde está el modelo (`viewBoxNow` incluye `panX` / `panY`; Estable captura sus vistas ahí, `stb.pan`). Mientras se
   arrastra, son los mismos puntos corridos; al soltar se dibuja de nuevo (`panSet` en la clave). Antes se dibujaba el

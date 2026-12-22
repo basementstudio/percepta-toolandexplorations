@@ -226,7 +226,7 @@ main.kf-open { padding-bottom: calc(16px + var(--kfh)); }
 </style>
 </head>
 <body>
-<script src="../toolbar.js?v=20261219"></script>
+<script src="../toolbar.js?v=20261222"></script>
 <script src="../stipple3d.js?v=20261219"></script>
 <script src="../prism-sprite.js?v=20261219"></script>
 <script src="../video-source.js?v=20261219"></script>
@@ -2468,6 +2468,7 @@ $('#video').addEventListener('click', async () => {
   const row = (a, b) => `<div class="ir"><div>${a}</div><div>${b}</div></div>`;
   const infoHTML = () => '<div class="info-card" role="dialog" aria-modal="true" aria-label="Basic controls"><button class="info-x" aria-label="Close"><svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg></button>'
     + '<h3>Basic controls</h3>'
+    + '<button class="info-tour">Take the tour</button>'
     + '<h4>Canvas</h4>'
     + row('Drag', 'Turns the model (an image, only with Rotation on).')
     + row(K('Shift') + ' + drag', 'Moves it in the frame; double-click centers it again.')
@@ -2486,7 +2487,34 @@ $('#video').addEventListener('click', async () => {
     + row('Double-click a slider', 'Back to its default value.')
     + row('Light / dark', 'The toggle at the bottom right of the canvas.')
     + '</div>';
-  window.PerceptaInfo(bar.querySelector('#tool-info'), infoHTML);
+  const info = window.PerceptaInfo(bar.querySelector('#tool-info'), infoHTML);
+  // The onboarding tour (toolbar.js's PerceptaTour): six steps over the tool itself, most asking for the action and
+  // moving on once it is done. It opens by itself the first time, once the model is there; then from Info.
+  const dk = label => [...document.querySelectorAll('.dialkit-select-row, .dialkit-slider-wrapper, .dialkit-button, .dialkit-labeled-control')].find(el => el.textContent.trim().startsWith(label));
+  const dkFolder = label => [...document.querySelectorAll('.dialkit-folder')].find(el => el.querySelector(':scope > .dialkit-folder-header')?.textContent.trim() === label);
+  const tour = window.PerceptaTour({ id: 'particles', steps: [
+    { title: 'Pick a source', at: () => [dk('Source'), dk('Upload')], text: 'Start from an image, a 3D model or the Percepta logo, or upload your own: image, video, GIF or 3D file.',
+      task: 'Choose another source.', start: () => ({ m: modelName }), done: o => modelName !== o.m },
+    { title: 'Turn and move', at: () => rotLocked() ? [frame, $('#tool-rot')] : frame,
+      text: () => rotLocked() ? 'An image faces front: turn on Rotation, on the left, to turn it. <b>Shift</b> + drag moves it in the frame; double-click centers it.' : 'Drag to turn the model. <b>Shift</b> + drag moves it in the frame; double-click centers it.',
+      task: 'Drag the model.', start: () => [S.yaw, S.pitch, S.panX, S.panY].join(), done: o => [S.yaw, S.pitch, S.panX, S.panY].join() !== o },
+    { title: 'Zoom into the particle', at: () => frame, text: 'Scroll to zoom in. Keep going: up close, each dot opens into the Percepta particle.',
+      task: 'Zoom in until the particles open.', start: () => ({}), done: () => prismSeen },
+    { title: 'Dots make the shading', at: () => [dk('Particle size'), dk('Line spacing'), dk('Follow shape')],
+      text: 'Bigger dots make the shadows, smaller ones the light, and they always run in lines that follow the form. These set how big they get, how far apart the lines are and how much they bend with it.',
+      task: 'Move one of these sliders.', start: () => [S.sizeMax, S.lineGap, S.lineFollow].join(), done: o => [S.sizeMax, S.lineGap, S.lineFollow].join() !== o },
+    { title: 'Color', at: () => [dk('Color'), document.querySelector('.pth-tg')], text: 'Palette, Monochrome or Gradients: always the brand colors. The toggle switches between light and dark.',
+      task: 'Change the colors or the mode.', start: () => [S.colorSrc, S.bg, S.palette.join(), S.monoPalette, S.grad].join(), done: o => [S.colorSrc, S.bg, S.palette.join(), S.monoPalette, S.grad].join() !== o },
+    { title: 'Export', at: () => [dkFolder('Export'), $('#kf-tab'), $('#tool-info')],
+      text: 'PNG, JPG or SVG, cropped to the particles. The Timeline makes videos. Info, on the left, has every shortcut, and this tour again.' },
+  ] });
+  document.addEventListener('click', e => { if (e.target.closest('.info-tour')) { info.close(); setTimeout(tour.start, 350); } });
+  {
+    // (only in Particles itself: not in Transiciones' hidden copy of it, nor in the tests' frames)
+    const own = !window.frameElement || window.frameElement.id === 'half-model';
+    let ask = /[?&]tour\b/.test(location.search); try { ask = ask || /[?&]tour\b/.test(window.parent.location.search); } catch (e) {}
+    if (own && (ask || !tour.seen())) { const t0 = performance.now(); const wait = () => model && pts && performance.now() - t0 > 1800 ? tour.start() : setTimeout(wait, 200); setTimeout(wait, 200); }
+  }
   loupeCv = document.createElement('canvas'); loupeCv.className = 'loupe'; loupeCv.style.display = 'none'; loupeCv.setAttribute('aria-hidden', 'true'); frame.appendChild(loupeCv);
   loupeUI = document.createElement('div'); loupeUI.className = 'loupe-ui'; loupeUI.hidden = true;
   loupeUI.innerHTML = '<button class="loupe-x" title="Exit the loupe" aria-label="Exit the loupe"><svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7"/></svg></button>'

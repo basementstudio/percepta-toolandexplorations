@@ -643,6 +643,122 @@
     addEventListener('keydown', e => { if (veil && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); close(); } }, true);
     return { open, close };
   };
+  // PerceptaTour({ id, steps }): the onboarding tour, on the tool itself. Each step points at one or more parts of the page
+  // (holes in a dim veil, with a violet ring) and a small card beside them says what they do; most ask for the action
+  // itself ("drag the model") and move on by themselves once it is done, so the tour is learnt by doing. The veil lets
+  // every click through (the page stays usable: the action happens on it). Next always moves on, Skip or Esc ends it;
+  // once ended it is remembered (localStorage, per id) and comes back only from Info or with ?tour in the address.
+  // A step: { at: () => element(s), title, text: string or () => string, task, start: () => snapshot, done: snap => bool }
+  // (task: the action asked; done is checked every frame against what start() saw when the step began).
+  window.PerceptaTour = ({ id, steps }) => {
+    const KEY = 'percepta-tour-' + id;
+    if (!document.getElementById('p-tour-css')) { const st = document.createElement('style'); st.id = 'p-tour-css'; st.textContent = `.tour-veil { position: fixed; inset: 0; z-index: 70; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .45s cubic-bezier(.2, .7, .2, 1); }
+.tour-veil.on { opacity: 1; }
+.tour-veil .tv-dim { fill: rgb(17 17 17 / .2); }
+.tour-veil .tv-ring { fill: none; stroke: #7B52D4; stroke-width: 1.5; }
+.tour-card { position: fixed; z-index: 71; width: 288px; padding: 16px 16px 12px; border-radius: 14px; background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--line), 0 18px 50px rgb(0 0 0 / .16); font: 400 13px/1.45 var(--font); transition: left .45s cubic-bezier(.2, .7, .2, 1), top .45s cubic-bezier(.2, .7, .2, 1); }
+.tour-card .tc-n { font: 500 11px var(--mono); color: var(--text-3); letter-spacing: .02em; }
+.tour-card h3 { margin: 6px 0 4px; font: 500 15px var(--font); }
+.tour-card p { margin: 0; color: var(--text-2); }
+.tour-card .tc-task { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 7px 10px; border-radius: 8px; background: var(--fill); color: var(--text); font-size: 12px; }
+.tour-card .tc-task i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #7B52D4; animation: tc-pulse 1.4s ease-in-out infinite; }
+.tour-card .tc-task.ok i { animation: none; background: #6BCDAE; }
+@keyframes tc-pulse { 50% { transform: scale(1.5); opacity: .5; } }
+.tour-card .tc-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+.tour-card button { border: 0; border-radius: 8px; font: 500 12px var(--font); cursor: pointer; padding: 7px 12px; }
+.tour-card .tc-skip { background: none; color: var(--text-3); padding-left: 0; }
+.tour-card .tc-skip:hover { color: var(--text); }
+.tour-card .tc-next { background: var(--text); color: var(--surface); }
+.tour-card .tc-dots { display: flex; gap: 4px; margin-right: auto; margin-left: 4px; }
+.tour-card .tc-dots b { width: 5px; height: 5px; border-radius: 50%; background: var(--line); }
+.tour-card .tc-dots b.on { background: var(--text); }
+.tour-card b { font-weight: 500; }
+.info-card .info-tour { position: absolute; top: 18px; right: 50px; border: 0; border-radius: 8px; padding: 6px 10px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); color: var(--text); font: 500 12px var(--font); cursor: pointer; }
+.info-card .info-tour:hover { background: var(--line); }`; document.head.appendChild(st); }
+    let veil = null, card = null, twin = null, k = -1, snap = null, okAt = 0, raf = 0, cur = [];
+    const NS = 'http://www.w3.org/2000/svg', PAD = 6;
+    const targets = () => { const s = steps[k]; let t = s.at ? s.at() : []; t = (Array.isArray(t) ? t : [t]).filter(el => el && el.getClientRects().length); return t; };
+    const holes = () => targets().map(el => { const r = el.getBoundingClientRect(); return [r.left - PAD, r.top - PAD, r.width + 2 * PAD, r.height + 2 * PAD]; });
+    // the dim over the top bar of the shell (Particles runs in its iframe): the veil only covers the frame's page
+    const twinMake = () => { try { const fe = window.frameElement, d = fe && window.parent.document; if (!d) return null;
+      const top = fe.getBoundingClientRect().top; if (top <= 0) return null;
+      const t = d.createElement('div'); t.style.cssText = `position:fixed;left:0;right:0;top:0;height:${top}px;z-index:1000;pointer-events:none;background:rgb(17 17 17 / .2);opacity:0;transition:opacity .45s cubic-bezier(.2,.7,.2,1)`;
+      d.body.appendChild(t); t.getBoundingClientRect(); t.style.opacity = 1; return t; } catch (e) { return null; } };
+    // the card beside the holes: to their left (the panel), above or below (the canvas), or wherever it fits
+    const place = (H) => {
+      const W = card.offsetWidth, Hc = card.offsetHeight, M = 16, vw = innerWidth, vh = innerHeight;
+      if (!H.length) return [(vw - W) / 2, (vh - Hc) / 2];
+      const x0 = Math.min(...H.map(h => h[0])), y0 = Math.min(...H.map(h => h[1])), x1 = Math.max(...H.map(h => h[0] + h[2])), y1 = Math.max(...H.map(h => h[1] + h[3]));
+      const cy = Math.min(vh - Hc - M, Math.max(M, (y0 + y1) / 2 - Hc / 2)), cx = Math.min(vw - W - M, Math.max(M, (x0 + x1) / 2 - W / 2));
+      const big = (x1 - x0) * (y1 - y0) > vw * vh * .25; // (the canvas: inside it, in its bottom-left corner, clear of the model)
+      if (big) return [Math.max(M, x0 + 16), Math.min(vh - Hc - M, y1 - Hc - 16)];
+      if (x0 - W - 14 >= M) return [x0 - W - 14, cy];
+      if (x1 + W + 14 <= vw - M) return [x1 + 14, cy];
+      if (y1 + Hc + 14 <= vh - M) return [cx, y1 + 14];
+      return [cx, Math.max(M, y0 - Hc - 14)];
+    };
+    // every frame: the holes follow their parts (a panel that scrolls, a window resized), eased from where they were;
+    // and the step's action is watched
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      if (!veil) return;
+      const H = holes();
+      while (cur.length < H.length) cur.push(cur[0] ? cur[0].slice() : H[cur.length].slice());
+      cur.length = H.length;
+      cur = cur.map((c, i) => c.map((v, j) => v + (H[i][j] - v) * .25));
+      const svg = veil, m = svg.querySelector('mask'), rings = svg.querySelector('.tv-rings');
+      m.querySelectorAll('rect.h').forEach(r => r.remove()); rings.replaceChildren();
+      for (const [x, y, w, h] of cur) {
+        const a = document.createElementNS(NS, 'rect'); a.setAttribute('class', 'h'); Object.entries({ x, y, width: Math.max(0, w), height: Math.max(0, h), rx: 10, fill: 'black' }).forEach(([n, v]) => a.setAttribute(n, v)); m.appendChild(a);
+        const b = a.cloneNode(); b.setAttribute('class', 'tv-ring'); b.removeAttribute('fill'); rings.appendChild(b);
+      }
+      const [px, py] = place(H); card.style.left = px + 'px'; card.style.top = py + 'px';
+      const s = steps[k];
+      if (s.done && !okAt && snap !== null) { let ok = false; try { ok = s.done(snap); } catch (e) {} if (ok) { okAt = performance.now(); const t = card.querySelector('.tc-task'); if (t) { t.classList.add('ok'); t.lastChild.textContent = 'Nice.'; } } }
+      if (okAt && performance.now() - okAt > 900) go(k + 1); // (a moment to see the tick, then on)
+    };
+    const show = () => {
+      const s = steps[k], text = typeof s.text === 'function' ? s.text() : s.text, last = k === steps.length - 1;
+      card.innerHTML = `<div class="tc-n">${k + 1} / ${steps.length}</div><h3>${s.title}</h3><p>${text}</p>`
+        + (s.task ? `<div class="tc-task"><i></i><span>${s.task}</span></div>` : '')
+        + `<div class="tc-row">${last ? '<span></span>' : '<button class="tc-skip">Skip tour</button>'}<div class="tc-dots">${steps.map((_, i) => `<b class="${i === k ? 'on' : ''}"></b>`).join('')}</div><button class="tc-next">${last ? 'Done' : 'Next'}</button></div>`;
+      card.querySelector('.tc-skip')?.addEventListener('click', stop);
+      card.querySelector('.tc-next').addEventListener('click', () => go(k + 1));
+      window.PerceptaStagger?.([...card.children]);
+      // the parts in a scrolling panel come into view, all of them together (centred on them as a group)
+      const T = targets(), sc = (() => { for (let el = T[0]?.parentElement; el && el !== document.body; el = el.parentElement) { const o = getComputedStyle(el).overflowY; if ((o === 'auto' || o === 'scroll') && el.scrollHeight > el.clientHeight) return el; } return null; })();
+      if (sc) {
+        const R = sc.getBoundingClientRect(), inS = T.filter(el => sc.contains(el)).map(el => el.getBoundingClientRect());
+        const y0 = Math.min(...inS.map(r => r.top)), y1 = Math.max(...inS.map(r => r.bottom));
+        if (y0 < R.top + 8 || y1 > R.bottom - 8) sc.scrollTo({ top: sc.scrollTop + (y0 + y1) / 2 - (R.top + R.bottom) / 2, behavior: 'smooth' });
+      }
+    };
+    const go = i => {
+      if (i >= steps.length) return stop();
+      k = i; okAt = 0; snap = null; show();
+      try { snap = steps[k].start ? steps[k].start() : {}; } catch (e) { snap = {}; }
+    };
+    const stop = () => {
+      if (!veil) return;
+      try { localStorage.setItem(KEY, 'done'); } catch (e) {}
+      cancelAnimationFrame(raf);
+      const v = veil, c = card; veil = card = null; v.classList.remove('on'); c.style.transition = 'opacity .3s'; c.style.opacity = 0;
+      if (twin) { const t = twin; twin = null; t.style.opacity = 0; setTimeout(() => t.remove(), 600); }
+      setTimeout(() => { v.remove(); c.remove(); }, 500);
+    };
+    const start = () => {
+      if (veil) return;
+      veil = document.createElementNS(NS, 'svg'); veil.setAttribute('class', 'tour-veil'); veil.setAttribute('aria-hidden', 'true');
+      veil.innerHTML = `<defs><mask id="tv-mask-${id}" maskUnits="userSpaceOnUse"><rect x="0" y="0" width="100%" height="100%" fill="white"/></mask></defs><rect class="tv-dim" width="100%" height="100%" mask="url(#tv-mask-${id})"/><g class="tv-rings"></g>`;
+      card = document.createElement('div'); card.className = 'tour-card'; card.setAttribute('role', 'dialog'); card.setAttribute('aria-label', 'Tour');
+      document.body.append(veil, card); cur = [];
+      veil.getBoundingClientRect(); veil.classList.add('on'); twin = twinMake();
+      go(0); cancelAnimationFrame(raf); tick();
+    };
+    addEventListener('keydown', e => { if (veil && e.key === 'Escape') { e.preventDefault(); stop(); } });
+    const seen = () => { try { return localStorage.getItem(KEY) === 'done'; } catch (e) { return true; } };
+    return { start, stop, seen, get on() { return !!veil; } };
+  };
   (() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !document.documentElement.animate) return;
     const ORDER = [
