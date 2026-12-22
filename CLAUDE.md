@@ -240,6 +240,15 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   arte a página entera, Introduction, la paleta viva, Photography 01) y `NOB` (Color combinations, cuyo arte pasa por
   abajo de la columna) quedan como están. Para afinar una slide como la plantilla (la paleta a todo el ancho, etc.), hace
   falta su plantilla en el Figma.
+  **Logo en la Opción B** (22/12, a pedido; Figma 7144:997 "Logo Mark" y 7233:2314): Logomark y Wordmark son una sola
+  slide (`logotype-01`; `logotype-03` y su enlace del índice se esconden). Dos paneles de 912 × 901: a la izquierda el
+  logo, con las pestañas **Logo / Wordmark / Dark Mode** (píldora negra que viaja) y copiar / descargar de lo que muestra
+  (en Dark Mode, el logomark en #FAFAFA: `percepta-logomark-white.svg`); a la derecha su construcción sobre la grilla
+  (`logos/logomark-grid.svg`, `logos/wordmark-grid.svg`: los dibujos de Figma, sin el marco ni su sombra). **Wordmark**:
+  a la izquierda la animación del wordmark (la misma de su slide: `wmSvg` / `wmMake`, que ahora sirven a los dos), que
+  corre al elegir la pestaña; a la derecha la brandmark sobre su grilla. **Dark Mode** (no estaba en Figma, a criterio):
+  los dos paneles en #111, el logomark blanco y la grilla invertida. La fila de arriba cambia al texto de cada logo
+  (`lgb`, `TXT`). En la Opción A, todo como antes.
   **Stagger del índice** (22/12): al abrirse un capítulo, sus slides entran una tras otra (suben 12 px y aparecen, 0,7 s,
   hasta 40 ms entre una y otra; `openCh`).
   **Slides con la herramienta adentro** (18/12, a pedido: "que no sea mp4, que la tool esté embebida"): donde la slide de
