@@ -785,7 +785,7 @@ function sync() {
 }
 
 // ---------- input: an SVG, a PNG / JPG (pick, drop or paste) ----------
-async function openFile(file) {
+async function openFile(file, fill) {
   if (!file) return;
   const isSvg = /svg/.test(file.type) || /\.svg$/i.test(file.name);
   let url;
@@ -794,7 +794,16 @@ async function openFile(file) {
     let t = await file.text(); const doc = new DOMParser().parseFromString(t, 'image/svg+xml'), svg = doc.documentElement;
     if (!svg || svg.nodeName.toLowerCase() !== 'svg') return toast('Could not read the SVG.');
     const vb = (svg.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number), w = parseFloat(svg.getAttribute('width')) || vb[2] || 1000, h = parseFloat(svg.getAttribute('height')) || vb[3] || 1000;
-    svg.setAttribute('width', w * 4); svg.setAttribute('height', h * 4); if (!svg.getAttribute('viewBox')) svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    if (!svg.getAttribute('viewBox')) svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    // fill: the picture the tool opens with gets the whole view, the SVG as it is in its middle with paper around it
+    // (more paper above and below, or to the sides, until it has the view's own shape), so the text stays its size
+    let W = w, H = h;
+    if (fill) {
+      const r = view.getBoundingClientRect(), A = Math.max(.2, (r.width - 48) / Math.max(1, r.height - 48)), v = svg.getAttribute('viewBox').split(/[\s,]+/).map(Number), sx = v[2] / w, sy = v[3] / h;
+      if (A < w / h) H = w / A; else W = h * A;
+      svg.setAttribute('viewBox', `${v[0] - (W - w) / 2 * sx} ${v[1] - (H - h) / 2 * sy} ${W * sx} ${H * sy}`);
+    }
+    svg.setAttribute('width', W * 4); svg.setAttribute('height', H * 4);
     url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' }));
   } else url = URL.createObjectURL(file);
   const el = new Image();
@@ -1218,7 +1227,7 @@ document.fonts && document.fonts.ready.then(() => { fields.clear(); srcKey = '';
 // the picture it starts with
 // (an SVG, opened as any uploaded one: drawn at 4× and, having transparency, put on the paper its colour asks for:
 // dark letters on the white; until 16/12 it was a picture of a magnifier)
-fetch('default.svg').then(r => r.blob()).then(b => openFile(new File([b], 'out-of-the-lab.svg', { type: 'image/svg+xml' }))).catch(() => toast('Could not load the default image.'));
+fetch('default.svg').then(r => r.blob()).then(b => openFile(new File([b], 'out-of-the-lab.svg', { type: 'image/svg+xml' }), true)).catch(() => toast('Could not load the default image.'));
 sync();
 </script>
 </body>

@@ -908,7 +908,7 @@ async function reliefImage() {
   try { const r = await (await imageSvc()).relief({ flat: S.rlFlat }); if (r) return r; } catch (e) { console.warn(e); }
   // alone (or no picture there yet): the picture Pixel opens with, and its depth
   const load = src => new Promise((ok, no) => { const el = new Image(); el.onload = () => ok(el); el.onerror = no; el.src = src; });
-  const [pic, dep] = await Promise.all([load('../pixel-image/default.jpg'), load('../pixel-image/default-depth.png')]);
+  const [pic, dep] = await Promise.all([load('../pixel-image/default.jpg?v=20261224'), load('../pixel-image/default-depth.png?v=20261224')]);
   const gw = dep.naturalWidth, gh = dep.naturalHeight, c = document.createElement('canvas'); c.width = gw; c.height = gh;
   const x = c.getContext('2d', { willReadFrequently: true }), n = gw * gh, lum = new Float32Array(n), rgb = new Uint32Array(n), depth = new Float32Array(n);
   x.drawImage(pic, 0, 0, gw, gh); let d = x.getImageData(0, 0, gw, gh).data;

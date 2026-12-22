@@ -108,8 +108,8 @@ window.PixelImage = {
   },
   load: file => new Promise((ok, no) => { const el = new Image(), url = URL.createObjectURL(file); el.onload = () => { URL.revokeObjectURL(url); loadImage(el); ok(); }; el.onerror = () => { URL.revokeObjectURL(url); no(new Error('Could not read the image.')); }; el.src = url; }),
 };
-// The picture Particles opens with (a building, from below), with its depth already worked out, until another is given.
-{ const el = new Image(); el.onload = () => { if (img) return; loadImage(el); img.preDepth = 'default-depth.png'; }; el.src = 'default.jpg'; }
+// The picture Particles opens with (a magnifying glass), with its depth already worked out, until another is given.
+{ const el = new Image(); el.onload = () => { if (img) return; loadImage(el); img.preDepth = 'default-depth.png?v=20261224'; }; el.src = 'default.jpg?v=20261224'; }
 </script>
 </body>
 </html>

@@ -45,7 +45,7 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   con su sombra) salía rara: la IA veía una esfera sobre un fondo lejano, cortaba la sombra como "fondo" y curvaba las
   líneas alrededor del círculo (`flat` en `reliefMesh`, `flatPic` en `linePick`, `relief({ flat })` en `pixel-image`).
 - `pixel-image/index.html` — oculto: lee las fotos y calcula su profundidad (Depth Anything V2 en el navegador, WebGPU
-  si hay; la profundidad se guarda en IndexedDB; la de la imagen por defecto viene en `default-depth.png`). **Solo eso**
+  si hay; la profundidad se guarda en IndexedDB; la de la imagen por defecto viene en `default-depth.png`). **La imagen por defecto es una lupa** (22/12, la foto que mandó la persona, `pixel-image/default.jpg`; antes, un edificio visto desde abajo); su profundidad se calculó una vez con la misma IA y va en `default-depth.png` (el fondo blanco queda lejos y se descarta). Las dos se piden con `?v=` para que el caché no mezcle la foto vieja con la profundidad nueva. **Solo eso**
   (`window.PixelImage`: `hasImage`, `relief`, `load`; ~115 líneas, sin `toolbar.js`): la herramienta de imagen vieja que
   vivía ahí (con las flores / bonsáis procedurales, `flora3d.js` y `tools.js`) se borró el 18/12, con lo que compartían
   las dos mitades (`PerceptaShared`, `PerceptaHandoff`).
@@ -81,7 +81,9 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
 - `halftone/` — **Halftone**: una **imagen** (SVG, PNG o JPG: subir, arrastrar o pegar; **nunca texto**, se sacó a pedido)
   en trama de semitono, **vectorial** (cada punto es una figura). **Arranca con el texto "Out of the lab, into the Real
   World."** (`halftone/default.svg`, el SVG que mandó la persona, 16/12; se abre como cualquier SVG subido: letras oscuras
-  sobre papel blanco, en claro). Antes arrancaba con la lupa (`default.png`, borrada el 18/12).
+  sobre papel blanco, en claro). **Abre ocupando todo el viewport** (22/12): al SVG por defecto se le suma papel arriba y
+  abajo (o a los costados) hasta la forma del viewport, con el texto en el medio y de su mismo tamaño (`openFile(file,
+  true)`, `fill`); solo al abrir y solo ese SVG (lo que se sube queda con su forma). Antes arrancaba con la lupa (`default.png`, borrada el 18/12).
   **Info** (barra izquierda, abajo de la Lupa): el mismo popup que en Particles, con los controles de Halftone (imagen,
   rueda, lupa, timeline, panel).
   Una imagen **con transparencia** (SVG, PNG recortado) se ve por su forma: si lo que se ve es **claro** (un logo
