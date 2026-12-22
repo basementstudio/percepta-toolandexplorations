@@ -87,7 +87,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 :root.optb:not(.dark) .slide.bk .img > :is(.tl, .gx, .ui, .stage, .ctl) { clip-path: inset(var(--ct) var(--cr) var(--cb) var(--cl)); }
 :root.optb:not(.dark) .slide.bk .wm { height: auto; aspect-ratio: 16 / 9; }
 .bh, .bx, .bb { display: none; }
-:root.optb:not(.dark) :is(#logotype-02, #logotype-03, #logotype-04), :root.optb:not(.dark) .toc li:has(a[data-s="logotype-02"], a[data-s="logotype-03"], a[data-s="logotype-04"]) { display: none; }
+:root.optb:not(.dark) :is(#logotype-02, #logotype-03, #logotype-04, #typography-03, #palette-06), :root.optb:not(.dark) .toc li:has(a[data-s="logotype-02"], a[data-s="logotype-03"], a[data-s="logotype-04"], a[data-s="typography-03"], a[data-s="palette-06"]) { display: none; }
 /* the texts taken up into the row are not drawn again inside the art */
 :root.optb:not(.dark) .slide.bk .tl > .bkh { visibility: hidden; }
 /* Option B slides drawn anew from their Figma templates (Typefaces ×2, Type Hierarchy, the palette): a page of their own,
@@ -121,6 +121,32 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 .bnew .dl { position: absolute; height: .5px; }
 .bnew .sz { position: absolute; margin: 0; font: 400 14px/15px var(--font); white-space: pre; }
 .bnew .sz b { font-weight: 500; }
+/* Option B's Color Combinations (Figma 7348:14530 / 7348:14584): the combinations on the left; on the right the hand in
+   particles, the palette over it and a Light / Dark Mode toggle (light first) that turns the whole panel */
+.bnew .cc { position: absolute; width: 250px; height: 250px; border-radius: 4px; box-sizing: border-box; }
+.bnew .cc.l { box-shadow: inset 0 0 0 1px #eee; } .bnew .cc.d { background: #111; box-shadow: inset 0 0 0 1px #404040; }
+.bnew .cc i { position: absolute; width: 36px; height: 36px; border-radius: 50%; }
+.bnew .cc .q { position: absolute; left: 16px; top: 16px; width: 218px; margin: 0; font: 300 28px/28px var(--serif); letter-spacing: -1.4px; }
+.bnew .cc .m { position: absolute; left: 16px; top: 223px; margin: 0; font: 400 12px/10.8px var(--mono); text-transform: uppercase; color: #9d9d9d; }
+.bnew .cc.d .q { color: #fafafa; } .bnew .cc.d .m { color: #6e6e6e; }
+.bnew .pm { position: absolute; left: 976px; top: 194px; width: 912px; height: 901px; border-radius: 8px; overflow: hidden; background: #fafafa;
+  box-shadow: inset 0 0 0 1px #e3e3e3, 0 0 16px rgba(0,0,0,.05); transition: background-color .6s cubic-bezier(.65, 0, .35, 1), box-shadow .6s cubic-bezier(.65, 0, .35, 1); }
+.bnew .pm.dk { background: #111; box-shadow: inset 0 0 0 1px #404040, 0 0 16px rgba(0,0,0,.05); }
+.bnew .pm .hand { position: absolute; left: 223px; top: 183px; width: 455px; height: 718px; transition: opacity .6s cubic-bezier(.65, 0, .35, 1); }
+.bnew .pm .hand.d, .bnew .pm.dk .hand.l { opacity: 0; } .bnew .pm.dk .hand.d { opacity: 1; }
+.bnew .pm .dots { position: absolute; left: 0; right: 0; top: 98px; display: flex; justify-content: center; }
+.bnew .pm .dots i { width: 34px; height: 34px; margin-left: 14px; border-radius: 50%; flex: none; }
+.bnew .pm .dots i:first-child { margin-left: 0; }
+.bnew .pm .dots i.y { width: 0; margin-left: 0; scale: 0; transition: width .6s cubic-bezier(.65, 0, .35, 1), margin .6s cubic-bezier(.65, 0, .35, 1), scale .5s cubic-bezier(.65, 0, .35, 1); }
+.bnew .pm.dk .dots i.y { width: 34px; margin-left: 14px; scale: 1; transition-delay: 0s, 0s, .15s; }
+.bnew .pm .tg { position: absolute; left: 24px; top: 24px; display: flex; gap: 22px; user-select: none; -webkit-user-select: none; }
+.bnew .pm .tg .pill { position: absolute; top: 0; height: 40.6px; border-radius: 40px; background: #111; box-shadow: inset 0 0 0 1.8px #282828, 0 3.6px 28.9px rgba(0,0,0,.04); transition: background-color .6s, box-shadow .6s; }
+.bnew .pm.dk .tg .pill { background: #fafafa; box-shadow: inset 0 0 0 1.8px #eee, 0 3.6px 28.9px rgba(0,0,0,.04); }
+.bnew .pm .tg button { all: unset; position: relative; height: 40.6px; padding: 0 13.8px; border-radius: 40px; font: 400 12px/40.6px var(--font); color: #111; cursor: pointer; white-space: nowrap; transition: color .4s; }
+.bnew .pm .tg button[aria-pressed="true"] { color: #fafafa; }
+.bnew .pm.dk .tg button { color: #6e6e6e; } .bnew .pm.dk .tg button[aria-pressed="true"] { color: #111; }
+.bnew .pm .tg button:focus-visible { outline: 2px solid rgba(123,82,212,.5); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .bnew .pm, .bnew .pm * { transition: none !important; } }
 /* the palette (Figma 7137:918, 7137:1012): tabs, the table of the open one, the format toggle floating at the foot */
 .pb .ptabs { position: absolute; left: 32px; top: 218px; display: flex; gap: 36px; transition: left .6s cubic-bezier(.65,0,.35,1); }
 .pb[data-p="shd"] .ptabs, .pb[data-p="neu"] .ptabs { left: 111px; }
@@ -374,6 +400,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   <section class="log">
     <h2>Changelog</h2>
     <ul>
+      <li><time>2026-12-22</time>Option B: Color combinations and Particle color are one slide, the combinations on one side and the colour particles on the other, with a Light / Dark Mode toggle (light first). Type hierarchy is gone from Option B.</li>
       <li><time>2026-12-22</time>Option B: Introduction's body text is set at 16 px (22 in Figma).</li>
       <li><time>2026-12-22</time>Up to date with the whole Figma brandbook. New slides: Safespace (Logotype); in Graphic System, Particles, a second magnifying glass (Halftone), The particle tool, Using the tool, Linework (Grids, Grids &amp; dashed lines, Linework in use) and Dotfont (PerceptaDots, Expressive use, posters); Iconography is now Material Symbols (four slides); UI Design is now Web Design, with eight slides; Visual System has six (X, LinkedIn, square and landscape posts, profile images, events). Creating an illustration, Imagery and the old Iconography slides are gone. The covers, the index, Mission, Logomark and other Logotype slides, Layouts and the texts of Graphic System follow Figma; the slides with the tool inside keep it.</li>
       <li><time>2026-12-22</time>Logomark grid and Clearspace up to date with Figma: the grid moved and is drawn again from its new place, with new measures (1X, 0.2X); Clearspace measures the symbol and the gap with 1X brackets, in both options.</li>
@@ -688,6 +715,22 @@ body.folded main { margin-left: 0; padding-left: 72px; }
       + `<p class="cs-l" style="left:1153px;top:547px;--d:2.9s">1x</p><p class="cs-l" style="left:1221px;top:547px;--d:3s">1x</p>`
       + `<button class="replay" type="button" data-p="l" style="left:811px;top:226px">Replay</button><button class="replay" type="button" data-p="r" style="left:1755px;top:226px">Replay</button>`];
     NOB.add('logotype-05');
+  }
+  // Color Combinations (Figma 7348:14530, its light mode 7348:14584): the light and dark pairs on the left; on the
+  // right the colour particles, with the Light / Dark Mode toggle (light first; the yellow only lights up in dark)
+  {
+    const dot = (c, x, y) => `<i style="left:${x}px;top:${y}px;background:${c}"></i>`;
+    const sw = (cls, x, y, row3) => `<div class="cc ${cls}" style="left:${x}px;top:${y}px">`
+      + [['#7b52d4', 63, 69], ['#b386ff', 107, 69], ['#e3dcfd', 151, 69], ['#84bfff', 63, 107], ['#6bcdae', 107, 107]].map(a => dot(...a)).join('')
+      + (cls === 'd' ? dot('#f5b921', 151, 107) : '') + row3.map((c, i) => dot(c, 63 + 44 * i, 145)).join('') + '</div>';
+    const say = (cls, x, y) => `<div class="cc ${cls}" style="left:${x}px;top:${y}px"><p class="q">We help enterprises in critical industries actualize AI transformation.</p><p class="m">More info at latent.com</p></div>`;
+    TYB['palette-04'] = [1191, row('Color Combinations', 'Approved colour combinations help maintain visual consistency while ensuring sufficient contrast and accessibility.')
+      + `<div class="cpn" style="left:32px"></div>` + sw('l', 211, 369, ['#b4b4b4', '#cbcbcb', '#e3e3e3']) + sw('d', 515, 369, ['#404040', '#575757', '#6e6e6e'])
+      + say('l', 211, 669) + say('d', 515, 669)
+      + `<div class="pm"><img class="hand l" src="slides/palette-hand-light.webp" alt="" decoding="async"><img class="hand d" src="slides/palette-hand-dark.webp" alt="" decoding="async">`
+      + `<div class="dots">${['#7b52d4', '#b386ff', '#e3dcfd', '#84bfff', '#6bcdae'].map(c => `<i style="background:${c}"></i>`).join('')}<i class="y" style="background:#f5b921"></i></div>`
+      + `<div class="tg" role="group" aria-label="Mode"><i class="pill"></i><button type="button" data-m="l" aria-pressed="true">Light Mode</button><button type="button" data-m="d" aria-pressed="false">Dark Mode</button></div></div>`];
+    NOB.add('palette-04');
   }
   Object.entries(TYB).forEach(([id, [h, html]]) => { const f = document.getElementById(id); if (!f) return;
     f.classList.add('bn'); f.style.setProperty('--bh', h); f.querySelector('.img').insertAdjacentHTML('beforeend', `<div class="bnew">${html}</div>`); });
@@ -1225,6 +1268,13 @@ body.folded main { margin-left: 0; padding-left: 72px; }
       { left: to.l + 'px', width: to.w + 'px', transform: 'scaleY(1)' },
     ], { duration: 620, easing: 'cubic-bezier(.3,.7,.2,1)' });
   };
+  // (Option B's Color Combinations: its Light / Dark Mode toggle)
+  document.querySelectorAll('#palette-04 .pm').forEach(pm => {
+    const bar = pm.querySelector('.tg'), first = () => pillGo(bar, bar.querySelector('[aria-pressed="true"]'), false);
+    requestAnimationFrame(first); document.fonts?.ready.then(() => { bar.querySelector('.pill')._at = null; first(); });
+    new ResizeObserver(() => { bar.querySelector('.pill')._at = null; first(); }).observe(pm);
+    bar.querySelectorAll('button').forEach(b => b.onclick = () => { pillGo(bar, b, true); pm.classList.toggle('dk', b.dataset.m === 'd'); });
+  });
   Object.entries(MODES).forEach(([id, m]) => {
     const fig = document.getElementById(id); if (!fig) return;
     const img = fig.querySelector('.img'), [bx, by, bw, bh] = MBOX, px = v => `calc(var(--k, .5) * ${v}px)`;

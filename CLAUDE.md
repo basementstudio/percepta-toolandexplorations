@@ -289,6 +289,11 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   temporales de cada slide con los textos ocultos (las que pasan a HTML), que después se borran; los textos dentro del
   arte (maquetas, afiches, la interfaz de la herramienta) quedan en la imagen. Las páginas web enteras (`ui-design-03`,
   `-08`) y los afiches (`graphic-system-18`) son imagen sola.
+  **Paleta en la B** (22/12, a pedido; Figma 7348:14530 y 7348:14584): Color combinations (`palette-04`) y Particle color
+  (`palette-06`, escondida en la B) son una slide, dibujada en HTML (`TYB['palette-04']`): a la izquierda las combinaciones
+  (claro / oscuro); a la derecha la mano en partículas (`slides/palette-hand-light|dark.webp`, de Figma, con alfa) con la
+  paleta arriba y el toggle **Light Mode / Dark Mode** (`.pm`, `.tg`, la píldora con `pillGo`; arranca en claro): todo el
+  panel pasa a #111 y el amarillo se enciende. **Type hierarchy** (`typography-03`) se borró de la B, a pedido.
   **Introduction en la B** (22/12, a pedido): el texto de cuerpo (22 px / 24,2 en Figma: About, Target audience, Brand
   personality, The brand concept) va a 16 px / 20,8 (`.b16`, solo bajo `.optb`); cada párrafo queda en su lugar de Figma.
   **Stagger del índice** (22/12): al abrirse un capítulo, sus slides entran una tras otra (suben 12 px y aparecen, 0,7 s,
