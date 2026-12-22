@@ -228,8 +228,9 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   Figma exportado (`brandbook/logos/`, con su margen). Al usarlos, el ícono pasa a un tilde y dice Copied / Downloaded.
   **Layouts** (21/12): al día con Figma (y en Typography, 4.4 Type hierarchy, sin las fotos, y 4.6 Layout examples). En sus slides los textos de los mockups (afiches, pantallas) quedan en la imagen
   (borrarlos de una foto dejaba manchas); solo los rótulos de abajo (01 / GRID OVERLAY…) son HTML (`ART` en el build).
-  **Opción B** (22/12, a pedido; solo en claro): un segundo armado para probar sin perder el de siempre. Botón
-  **Option B** abajo del índice, al lado del claro / oscuro (se recuerda; `?layout=b` / `?layout=a`). Sigue a la sección
+  **Opción B** (22/12, a pedido; solo en claro): un segundo armado para probar sin perder el de siempre. Dos píldoras
+  **Option A / Option B** abajo del índice, al lado del claro / oscuro (la elegida, negra; se recuerda; `?layout=b` / `?layout=a`).
+  96 px arriba de la fila de texto y abajo del cuadro (22/12, a pedido). Sigue a la sección
   "Otro layout" del Figma (7137:917): arriba, una fila con el título (Arizona 50 px, a la izquierda) y el texto (Areal 16 px,
   #9D9D9D, la mitad derecha, 912 px), alineados abajo; debajo, a 48 px, el arte a todo el ancho (1856 px) en un cuadro con
   borde de 1 px #E3E3E3 y esquinas de 8 px. Se arma solo desde cada slide (`optB`): el título y los párrafos de su columna
