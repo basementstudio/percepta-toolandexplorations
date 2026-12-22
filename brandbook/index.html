@@ -106,6 +106,15 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 .bnew .fr { position: absolute; left: 32px; top: 194px; height: 818px; border-radius: 8px; box-shadow: inset 0 0 0 1px #e3e3e3, 0 0 16px rgba(0,0,0,.05); }
 .bnew .ru { position: absolute; left: 32px; width: 1856px; height: 0; border-top: 1px dashed rgba(17,17,17,.25); }
 .bnew .lab { font: 400 12px/15.6px var(--mono); letter-spacing: .12px; text-transform: uppercase; }
+/* Option B's Clearspace (Figma 7248:1488): two panels, the symbol's clearspace and the lockup's, each drawing itself in */
+.bnew .cpn { position: absolute; top: 194px; width: 912px; height: 901px; border-radius: 8px; background: #fafafa; box-shadow: inset 0 0 0 1px #e3e3e3; }
+.bnew svg.cs { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; --ez: cubic-bezier(.65, 0, .35, 1); }
+.cs .dr { fill: none; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset var(--t, 1.6s) var(--ez) var(--d, 0s); }
+.cs .fd { opacity: 0; transition: opacity var(--t, .8s) var(--ez) var(--d, 0s); }
+.cs.on .dr { stroke-dashoffset: 0; } .cs.on .fd { opacity: 1; }
+.cs.reset .dr, .cs.reset .fd { transition: none; }
+.bnew .cs-l { position: absolute; margin: 0; font: 500 12px/16.8px var(--font); letter-spacing: -.36px; color: #9d9d9d; white-space: pre; opacity: 0; transition: opacity .8s cubic-bezier(.65, 0, .35, 1) var(--d, 0s); }
+.bnew.cso .cs-l { opacity: 1; } .bnew.csr .cs-l { transition: none; }
 /* Option B's Logomark Scale (Figma 7248:1527): a light box and a dark one, each with the symbol at three heights */
 .bnew .bxl { position: absolute; left: 32px; width: 1856px; border-radius: 8px; }
 .bnew .lm { position: absolute; background: currentColor; -webkit-mask: url(logos/percepta-logomark.svg) no-repeat; mask: url(logos/percepta-logomark.svg) no-repeat; }
@@ -364,6 +373,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   <section class="log">
     <h2>Changelog</h2>
     <ul>
+      <li><time>2026-12-22</time>Option B: Clearspace follows its new Figma layout, two panels: the symbol's clearspace (its grid draws itself, then the crosses that mark half a module in the corners, the dashed line around the logo and the grey band of the safe space) and the lockup's (its lines, the corners and the measures). Each panel has its Replay.</li>
       <li><time>2026-12-22</time>Option B: Logomark Scale follows its new Figma layout: two boxes, light and dark, each with the symbol at 100, 40 and 18 pt and its measure.</li>
       <li><time>2026-12-22</time>Option B: Typefaces (×2) and Type Hierarchy follow their Figma templates, with no box. The palette is one slide with three tabs (Primary Colors, Shades, Neutral Tones), each table across the width, and the format toggle floating at the foot. Logomark grid is hidden (the Logo Mark slide has it). The slides whose text had gone missing (Graphic System, Layouts) have it again, in one paragraph; Imagery, Portrait Photography and Iconography take the new layout too.</li>
       <li><time>2026-12-22</time>Option B: Logomark, Wordmark and Brandmark are one slide, Logo Mark, with four tabs as in Figma: Symbol (the logomark, and its grid drawing itself in), Wordmark (one wide panel where the wordmark draws itself), Brandmark (the lockup, and its grid drawing itself) and Dark Mode (both in white on black). Each panel copies or downloads what it shows; Replay plays the drawing again.</li>
@@ -642,6 +652,40 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     + `<div class="bxl" style="top:690px;height:428px;background:#111;box-shadow:inset 0 0 0 1px #282828,0 0 16px rgba(0,0,0,.05)"></div>`
     + scale(483.9, [[504.8, 339.6, 99.8], [945.4, 399.5, 39.9], [1343.7, 421.5, 18]], '#f5f5f5', '#404040')];
   NOB.add('logotype-07');
+  // Clearspace (Figma 7248:1488): on the left the symbol's clearspace, on the right the lockup's. Each draws itself in
+  // when the slide shows up (or with its Replay): the grid's lines, then (left) the crosses in the corners that mark half
+  // a module, the dashed line around the logo and at last the grey band of the safe space; (right) the corners and
+  // the measures. The logos stay put.
+  {
+    const ln = (x1, y1, x2, y2, d, t) => `<line class="dr" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" pathLength="1" style="--d:${d.toFixed(2)}s${t ? ';--t:' + t + 's' : ''}"/>`;
+    const L0 = 324.3, T0 = 408.3, R0 = 652.3, B0 = 880.3;
+    const vx = [364.3, 372.3, 412.3, 420.3, 460.3, 468.3, 508.3, 516.3, 556.3, 564.3, 604.3, 612.3];
+    const hy = Array.from({ length: 18 }, (_, i) => 448.3 + 48 * (i >> 1) + 8 * (i & 1));
+    const crosses = [[L0, T0], [R0 - 40, T0], [L0, B0 - 40], [R0 - 40, B0 - 40]].map(([x, y], i) => ln(x, y, x + 40, y + 40, 3.1 + i * .12, .6) + ln(x + 40, y, x, y + 40, 3.16 + i * .12, .6)).join('');
+    const left = `<svg class="cs" data-p="l" width="1920" height="1191" viewBox="0 0 1920 1191" aria-hidden="true">`
+      + `<defs><mask id="cs-dash" maskUnits="userSpaceOnUse"><rect class="dr" x="344.3" y="428.3" width="288" height="432" fill="none" stroke="#fff" stroke-width="4" pathLength="1" style="--d:3.9s;--t:1.4s"/></mask></defs>`
+      + `<path class="fd" fill="#e3e3e3" fill-rule="evenodd" d="M344.3 428.3h288v432h-288zM412.3 496.3h152v296h-152z" style="--d:5.3s;--t:.9s"/>`
+      + `<g stroke="#cbcbcb" stroke-width="1">${ln(L0, T0, R0, T0, 0)}${ln(R0, T0, R0, B0, .05)}${ln(R0, B0, L0, B0, .1)}${ln(L0, B0, L0, T0, .15)}`
+      + vx.map((x, i) => ln(x, T0, x, B0, .1 + i * .05)).join('') + hy.map((y, i) => ln(L0, y, R0, y, .4 + i * .07)).join('') + crosses + `</g>`
+      + `<rect x="344.3" y="428.3" width="288" height="432" fill="none" stroke="#1d1d1d" stroke-dasharray="8 8" mask="url(#cs-dash)"/>`
+      + `<image href="logos/percepta-logomark.svg" x="284.3" y="368.3" width="408" height="552"/></svg>`;
+    // the lockup's: Figma's frame (1 px inside 1071, 508.5, 721 × 272) and its lines, in #B4B4B4; the corners a module
+    // square in #CBCBCB at half; the measures (arrows with open heads) and their labels
+    const arrow = (x1, y1, x2, y2) => { const ux = Math.sign(x2 - x1), uy = Math.sign(y2 - y1), h = 4;
+      const head = (x, y, sx, sy) => `M${x + h * sx + h * sy} ${y + h * sy + h * sx}L${x} ${y}L${x + h * sx - h * sy} ${y + h * sy - h * sx}`;
+      return `M${x1} ${y1}L${x2} ${y2}` + head(x1, y1, ux, uy) + head(x2, y2, -ux, -uy); };
+    const right = `<svg class="cs" data-p="r" width="1920" height="1191" viewBox="0 0 1920 1191" aria-hidden="true">`
+      + `<image href="logos/percepta-brandmark.svg" x="1071" y="507" width="${812 * .8889}" height="${311 * .8889}"/>`
+      + [[1071, 508.5], [1724, 508.5], [1071, 714.5], [1724, 714.5]].map(([x, y], i) => `<rect class="fd" x="${x}" y="${y}" width="68" height="66" fill="#cbcbcb" fill-opacity=".5" style="--d:${(2.3 + i * .1).toFixed(2)}s"/>`).join('')
+      + `<g stroke="#b4b4b4" stroke-width="1">${ln(1071, 509, 1792, 509, 0)}${ln(1791.5, 508.5, 1791.5, 780.5, .08)}${ln(1792, 780, 1071, 780, .16)}${ln(1071.5, 780.5, 1071.5, 508.5, .24)}`
+      + [1139, 1207, 1250, 1724].map((x, i) => ln(x, 508.5, x, 780.5, .35 + i * .08)).join('') + [574.5, 714.5].map((y, i) => ln(1071, y, 1792, y, .7 + i * .1)).join('') + `</g>`
+      + `<path class="fd" d="${arrow(1129, 711.5, 1129, 577.5)}${arrow(1210, 566.5, 1246, 566.5)}" fill="none" stroke="#b4b4b4" style="--d:2.8s"/></svg>`;
+    TYB['logotype-05'] = [1191, row('Clearspace', 'This is the area that must remain free of typography, graphic elements, and other visual content, ensuring the logo retains its presence across all applications.')
+      + `<div class="cpn" style="left:32px"></div><div class="cpn" style="left:976px"></div>` + left + right
+      + `<p class="cs-l" style="left:1100px;top:635.5px;--d:2.9s">X</p><p class="cs-l" style="left:1212px;top:541.5px;--d:3s">0.5X</p>`
+      + `<button class="replay" type="button" data-p="l" style="left:811px;top:226px">Replay</button><button class="replay" type="button" data-p="r" style="left:1755px;top:226px">Replay</button>`];
+    NOB.add('logotype-05');
+  }
   Object.entries(TYB).forEach(([id, [h, html]]) => { const f = document.getElementById(id); if (!f) return;
     f.classList.add('bn'); f.style.setProperty('--bh', h); f.querySelector('.img').insertAdjacentHTML('beforeend', `<div class="bnew">${html}</div>`); });
   const T = window.SLIDE_TEXT || {};
@@ -824,6 +868,22 @@ body.folded main { margin-left: 0; padding-left: 72px; }
       fig.classList.add('rs'); fig.classList.remove('in'); void fig.offsetWidth; fig.classList.remove('rs');
       requestAnimationFrame(() => { if (fig === lgFig) measures(); fig.classList.add('in'); });
     });
+  }
+  // Option B's Clearspace: each panel draws itself in when the slide comes into view, and again with its Replay
+  {
+    const fig = document.getElementById('logotype-05'), page = fig && fig.querySelector('.bnew');
+    if (page) {
+      const svgs = [...page.querySelectorAll('svg.cs')];
+      const draw = side => svgs.filter(g => !side || g.dataset.p === side).forEach(g => {
+        if (calm) return g.classList.add('on');
+        g.classList.add('reset'); g.classList.remove('on'); g.getBoundingClientRect(); g.classList.remove('reset'); g.classList.add('on');
+        if (g.dataset.p === 'r') { page.classList.add('csr'); page.classList.remove('cso'); page.offsetWidth; page.classList.remove('csr'); page.classList.add('cso'); }
+      });
+      page.querySelectorAll('.replay').forEach(b => { b.insertAdjacentHTML('beforeend', RICON); if (calm) b.hidden = true;
+        b.addEventListener('click', () => { b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); draw(b.dataset.p); }); });
+      if (calm) draw();
+      new IntersectionObserver(es => es.forEach(e => { if (e.intersectionRatio >= .3) { if (!page.dataset.seen) { page.dataset.seen = 1; draw(); } } else if (!e.isIntersecting) delete page.dataset.seen; }), { threshold: [0, .3] }).observe(fig);
+    }
   }
   // Copy / download under the logo (Figma's icons, 24 px apart from each other by 24): the logo's SVG, exported from Figma
   // (logos/). Copy puts the SVG code on the clipboard, which pastes as vectors in Figma or Illustrator.
