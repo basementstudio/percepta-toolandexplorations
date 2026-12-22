@@ -295,6 +295,10 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   paleta arriba y el toggle **Light Mode / Dark Mode** (`.pm`, `.tg`, la píldora con `pillGo`; arranca en claro): todo el
   panel pasa a #111 y el amarillo se enciende. En la B se esconden también, a pedido: Type hierarchy in use
   (`typography-04`, "Shape the unseen"), Color modes (`palette-05`) y Safespace (`logotype-24`: lo cubre Clearspace, las dos cards).
+  **Un solo marco en la B** (22/12, a pedido: "dejaste frames dentro de frames"): donde el arte de Figma viene en un panel
+  con su propio borde (Look closer, The dot, Following the shape, la lupa de Halftone, The particle tool, Using the tool,
+  Linework in use, Motion & interaction, Industries, The lens), la B recorta justo adentro de ese borde (`FRAME`: las
+  líneas x0, y0, x1, y1; clase `bfr`); los sliders que pisan el borde de abajo no se cortan.
   **Sin Cover en el índice** (22/12, a pedido): las portadas no tienen fila en el índice (el nombre del capítulo lleva
   a ella); al verse una, se abre su capítulo sin marcar nada (`spy`).
   **Introduction en la B** (22/12, a pedido): el texto de cuerpo (22 px / 24,2 en Figma: About, Target audience, Brand

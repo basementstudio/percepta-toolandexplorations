@@ -85,6 +85,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 :root.optb:not(.dark) .slide.bk .img > :not(.bh):not(.bx):not(.bb):not(.lgb) { translate: calc(var(--k, .5) * var(--tx)) calc(var(--k, .5) * var(--ty)); }
 :root.optb:not(.dark) .slide.bk .img > img { height: auto; aspect-ratio: 16 / 9; clip-path: inset(calc(var(--k, .5) * var(--ct)) calc(var(--k, .5) * var(--cr)) calc(var(--k, .5) * var(--cb)) calc(var(--k, .5) * var(--cl))); }
 :root.optb:not(.dark) .slide.bk .img > :is(.tl, .gx, .ui, .stage, .ctl) { clip-path: inset(var(--ct) var(--cr) var(--cb) var(--cl)); }
+:root.optb:not(.dark) .slide.bk.bfr .img > .ctl { clip-path: none; }
 :root.optb:not(.dark) .slide.bk .wm { height: auto; aspect-ratio: 16 / 9; }
 .bh, .bx, .bb { display: none; }
 :root.optb:not(.dark) :is(#logotype-02, #logotype-03, #logotype-04, #logotype-24, #typography-04, #palette-05, #palette-06), :root.optb:not(.dark) .toc li:has(a[data-s="logotype-02"], a[data-s="logotype-03"], a[data-s="logotype-04"], a[data-s="logotype-24"], a[data-s="typography-04"], a[data-s="palette-05"], a[data-s="palette-06"]) { display: none; }
@@ -400,6 +401,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   <section class="log">
     <h2>Changelog</h2>
     <ul>
+      <li><time>2026-12-22</time>Option B: the slides whose art came in a bordered panel (Look closer, The dot, Following the shape, the Halftone magnifying glass, The particle tool, Using the tool, Linework in use, Motion &amp; interaction, Industries, The lens as an Easter egg) show only what is inside it: one frame, not a frame inside a frame.</li>
       <li><time>2026-12-22</time>The index no longer lists the chapters' covers (the chapter's name leads to it).</li>
       <li><time>2026-12-22</time>Option B: Color combinations and Particle color are one slide, the combinations on one side and the colour particles on the other, with a Light / Dark Mode toggle (light first). In Option B, Safespace, Type hierarchy in use and Color modes are gone too (Clearspace and the merged palette slide cover them).</li>
       <li><time>2026-12-22</time>Option B: Introduction's body text is set at 16 px (22 in Figma).</li>
@@ -608,6 +610,12 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   // column's, and the art the part of the slide given here ([x, y, w, h]), under the title's rule.
   const TOPB = { 'photography-01': [32, 390, 1856, 650],
     };
+  // Slides whose art sits in a panel with its own 1 px border in Figma (the lines at x0, y0, x1, y1): Option B takes
+  // what is inside the border, so there is one frame, its own, not a frame inside a frame. The controls over the art
+  // (the sliders on the panel's lower edge) are not cut by it.
+  const FRAME = { 'graphic-system-02': [661, 155, 1887, 924], 'graphic-system-03': [661, 155, 1887, 924], 'graphic-system-04': [661, 155, 1887, 924],
+    'graphic-system-10': [662, 175, 1887, 924], 'graphic-system-11': [662, 155, 1887, 924], 'graphic-system-12': [662, 155, 1887, 924],
+    'graphic-system-15': [662, 155, 1887, 924], 'ui-design-04': [662, 209, 1885, 922], 'ui-design-05': [662, 201, 1887, 915], 'ui-design-07': [661, 227, 1887, 943] };
   const txt = e => e[9].map(r => r[0]).join('');
   const optB = (fig, list) => {
     if (NOB.has(fig.id)) return;
@@ -619,8 +627,9 @@ body.folded main { margin-left: 0; padding-left: 72px; }
       // heading is about as big as the title (on the Geist slides the text runs at 21 px, under a 30 px title)
       const after = col.filter(e => e[1] > ti[1]), stop = after.findIndex(e => e[9][0][3] >= ti[9][0][3] * .9);
       body = stop < 0 ? after : after.slice(0, stop);
-      const [ry] = PANEL[fig.id] || [155];
-      rect = [662, ry, 1226, PANEL[fig.id] ? 880 : 901];
+      const [ry] = PANEL[fig.id] || [155], fr = FRAME[fig.id];
+      rect = fr ? [fr[0] + 1, fr[1] + 1, fr[2] - fr[0] - 1, fr[3] - fr[1] - 1] : [662, ry, 1226, PANEL[fig.id] ? 880 : 901];
+      if (fr) fig.classList.add('bfr');
     } else if (TOPB[fig.id]) {
       rect = TOPB[fig.id];
       ti = list.find(e => e[1] < 130 && e[9][0][3] >= 80);
@@ -637,7 +646,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     // without a panel it is the page's (the corner there can be art: Horizontal Grid, Social Media Grids) (Figma's fill can differ a little)
     const tint = () => { try { const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d', { willReadFrequently: true });
       g.drawImage(pic, rx + 4, ry + 4, 1, 1, 0, 0, 1, 1); const [r, gg, b] = g.getImageData(0, 0, 1, 1).data; fig.style.setProperty('--pbg', `rgb(${r},${gg},${b})`); } catch {} };
-    if (bg !== '#fafafa') pic.complete && pic.naturalWidth ? tint() : pic.addEventListener('load', tint, { once: true });
+    if (bg !== '#fafafa' || FRAME[fig.id]) pic.complete && pic.naturalWidth ? tint() : pic.addEventListener('load', tint, { once: true });
     const divs = img.querySelectorAll('.tl > div');
     [ti, ...body].forEach(e => divs[list.indexOf(e)]?.classList.add('bkh'));
     img.insertAdjacentHTML('afterbegin', '<div class="bx"></div>');
