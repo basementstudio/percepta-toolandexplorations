@@ -279,6 +279,16 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   Clearspace, dos corchetes "1X" (en la imagen) en vez de las flechas X / 0.5X. Fondos y capas sacados de copias
   temporales de las slides en Figma con capas ocultas (sin textos, sin grilla; la grilla sola sobre blanco, tapada
   donde van los puntos), que después se borran.
+  **Todo al día con Figma** (22/12, a pedido: "volvé a visitar la section… y actualizá"): todas las filas de la sección
+  Brandbook releídas. Nuevas: Safespace (`logotype-24`, después de la grilla); Graphic System `-10` a `-18` (la segunda
+  lupa con Halftone, The particle tool, Using the tool, Linework ×3, Dotfont ×2 y los afiches "Explo R5"); Iconography
+  `-05` a `-08` (Material Symbols); Web Design (antes UI Design; `ui-design-01` a `-08`) y Visual System `-01` a `-06`.
+  Se borraron Creating an illustration, Imagery (`graphic-system-08`, `-09`) y la Iconography vieja (`-01` a `-04`). En
+  Figma, 4.2 a 4.7 ahora son comparaciones quietas (lejos / cerca, tres valores de Follow shape…): **quedaron las
+  herramientas embebidas** (las pidió la persona), solo se actualizaron sus textos. Los fondos se sacan de copias
+  temporales de cada slide con los textos ocultos (las que pasan a HTML), que después se borran; los textos dentro del
+  arte (maquetas, afiches, la interfaz de la herramienta) quedan en la imagen. Las páginas web enteras (`ui-design-03`,
+  `-08`) y los afiches (`graphic-system-18`) son imagen sola.
   **Stagger del índice** (22/12): al abrirse un capítulo, sus slides entran una tras otra (suben 12 px y aparecen, 0,7 s,
   hasta 40 ms entre una y otra; `openCh`).
   **Slides con la herramienta adentro** (18/12, a pedido: "que no sea mp4, que la tool esté embebida"): donde la slide de
