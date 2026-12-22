@@ -254,8 +254,9 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   (`put`, medidos en una caja oculta). Título fijo "Logo Mark"; el texto, el de cada marca, en un párrafo (Brandmark y
   Dark Mode, 944 px de ancho, como en Figma, para que no quede una palabra sola). En la Opción A, todo como antes.
   **Más Opción B** (22/12, a pedido): Logomark grid (`logotype-02`) se esconde (la tiene Logo Mark). **Typefaces** ×2 y
-  **Type Hierarchy** (`typography-01` a `-03`; Figma 7140:413, 7137:853, 7137:878) se dibujan en HTML como en Figma, sin
-  cuadro (`TYB`, clase `bn`, `.bnew` de alto `--bh`). **La paleta** (`palette-01`; 7137:918, 7137:1012): pestañas Primary
+  **Type Hierarchy** (`typography-01` a `-03`; Figma 7140:413, 7137:853, 7137:878) se dibujan en HTML como en Figma (`TYB`;
+  las dos Typefaces, en un marco con borde #E3E3E3, esquinas de 8, sombra suave y 48 px de padding, `.fr`; el de Areal mide 1817
+  de ancho, como en Figma; Type Hierarchy sin cuadro, clase `bn`, `.bnew` de alto `--bh`). **La paleta** (`palette-01`; 7137:918, 7137:1012): pestañas Primary
   Colors / Shades / Neutral Tones, cada tabla a todo el ancho (Shades como Neutral Tones: los niveles a la izquierda, una
   columna por color), el toggle de formato flotando abajo al medio; los códigos aparecen al pasar el mouse, como en la A
   (`.pb`). El texto de la fila va **en un solo párrafo, alineado a la derecha** (varios se subían por arriba de la slide);

@@ -103,6 +103,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 .bnew .ar { font-family: var(--serif); font-weight: 300; }
 .bnew .ae { font-family: var(--font); font-weight: 400; }
 .bnew .mo { font-family: var(--mono); font-weight: 400; }
+.bnew .fr { position: absolute; left: 32px; top: 194px; height: 818px; border-radius: 8px; box-shadow: inset 0 0 0 1px #e3e3e3, 0 0 16px rgba(0,0,0,.05); }
 .bnew .ru { position: absolute; left: 32px; width: 1856px; height: 0; border-top: 1px dashed rgba(17,17,17,.25); }
 .bnew .lab { font: 400 12px/15.6px var(--mono); letter-spacing: .12px; text-transform: uppercase; }
 /* the palette (Figma 7137:918, 7137:1012): tabs, the table of the open one, the format toggle floating at the foot */
@@ -593,23 +594,26 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     // (one paragraph, as in Figma's templates: several would climb past the top of the slide)
     img.insertAdjacentHTML('beforeend', `<div class="bh"><div><h3>${esc(txt(ti))}</h3><p>${esc(body.map(txt).join(' ').replace(/\s*\n+\s*/g, ' '))}</p></div></div><div class="bb"></div>`);
   };
-  // Option B's Typefaces (Figma 7140:413, 7137:853) and Type Hierarchy (7137:878): drawn here as in Figma, no box.
+  // Option B's Typefaces (Figma 7140:413, 7137:853), in a frame with 48 px of padding, and Type Hierarchy (7137:878),
+  // with no box: drawn here as in Figma. (The Areal frame is 1817 wide in Figma, not the 1856 of the rest.)
   const GLY = 'AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz 0123456789 !@#$%^&amp;*()_+-=[]{}|;:\'"&lt;&gt;,.?/~`';
   const row = (h, t) => `<div class="bh"><div><h3>${h}</h3><p>${t}</p></div></div>`;
   const tt = (cls, st, html) => `<div class="t ${cls}" style="${st}">${html}</div>`;
   const TYB = {
     'typography-01': [1108, row('Typefaces', 'Our identity uses three complementary typefaces, balancing expression, clarity and precision. Arizona is our primary display typeface. Its expressive serif forms bring a human and editorial quality to headlines and key statements.')
-      + tt('ar c', 'left:32px;top:373px;font-size:84px;line-height:92.4px;letter-spacing:-1.68px', 'ABC Arizona Mix,\nLight &amp; Regular')
-      + tt('ae c', 'left:32px;top:853px;font-size:24px;line-height:31.2px;letter-spacing:-.48px', 'Glyphs')
-      + tt('ar c w', 'left:32px;top:902px;width:282px;font-size:24px;line-height:31.2px;letter-spacing:-.96px', GLY)
-      + tt('ar c', 'left:764px;top:671px;width:1125px;text-align:right;white-space:nowrap;font-size:490.28px;line-height:1.1;letter-spacing:-9.8px', 'AaBb')],
+      + `<div class="fr" style="width:1857px"></div>`
+      + tt('ar c', 'left:81px;top:324px;font-size:84px;line-height:92.4px;letter-spacing:-1.68px', 'ABC Arizona Mix,\nLight &amp; Regular')
+      + tt('ae c', 'left:81px;top:804px;font-size:24px;line-height:31.2px;letter-spacing:-.48px', 'Glyphs')
+      + tt('ar c', 'left:81px;top:853px;white-space:pre;font-size:24px;line-height:31.2px;letter-spacing:-.96px', 'AaBbCcDdEeFfGgHhIiJjKkL\nlMmNnOoPpQqRrSsTtUuVv\nWwXxYyZz 0123456789 !\n@#$%^&amp;*()_+-=[]{}|;:\'"&lt;&gt;,.?/~`') /* (broken where Figma breaks them: a word this long wraps a letter earlier here) */
+      + tt('ar c', 'left:715px;top:622px;width:1125px;text-align:right;white-space:nowrap;font-size:490.28px;line-height:1.1;letter-spacing:-9.8px', 'AaBb')],
     'typography-02': [1108, row('Typefaces', 'ABC Areal Mono brings technical precision to labels, data and functional details. ABC Areal supports everyday communication, body copy and interfaces.')
-      + tt('ae c', 'left:32px;top:373px;font-size:84px;line-height:92.4px;letter-spacing:-1.68px', 'ABC Areal\nABC Areal Mono')
-      + tt('ae c', 'left:32px;top:804px;font-size:24px;line-height:31.2px;letter-spacing:-.48px', 'Glyphs')
-      + tt('ae c w', 'left:32px;top:853px;width:283px;font-size:16px;line-height:20.8px;letter-spacing:-.32px', GLY)
-      + tt('mo c w', 'left:32px;top:938px;width:283px;font-size:16px;line-height:20.8px;letter-spacing:-.32px', GLY)
-      + tt('ae c', 'left:662px;top:840px;white-space:nowrap;font-size:240px;line-height:1.1;letter-spacing:-9.6px', 'AaBb')
-      + tt('mo c', 'left:1291px;top:840px;white-space:nowrap;font-size:240px;line-height:1.1;letter-spacing:-9.6px', 'AaBb')],
+      + `<div class="fr" style="width:1817px"></div>`
+      + tt('ae c', 'left:81px;top:455px;font-size:84px;line-height:92.4px;letter-spacing:-1.68px', 'ABC Areal\nABC Areal Mono')
+      + tt('ae c', 'left:81px;top:755px;font-size:24px;line-height:31.2px;letter-spacing:-.48px', 'Glyphs')
+      + tt('ae c w', 'left:81px;top:804px;width:283px;font-size:16px;line-height:20.8px;letter-spacing:-.32px', GLY)
+      + tt('mo c w', 'left:81px;top:889px;width:283px;font-size:16px;line-height:20.8px;letter-spacing:-.32px', GLY)
+      + tt('ae c', 'left:711px;top:805px;white-space:nowrap;font-size:220px;line-height:1.1;letter-spacing:-8.8px', 'AaBb')
+      + tt('mo c', 'left:1289px;top:805px;white-space:nowrap;font-size:220px;line-height:1.1;letter-spacing:-8.8px', 'AaBb')],
     'typography-03': [1191, row('Type Hierarchy', 'These parameters establish a foundation for clear and consistent communication across Percepta applications.')
       + [[304, 390, 324, 'ar', 86, 86, -1.72, 912, 'Making AI transformation real.', 'Calvino\nStyle: Light, \nSize:86 px, \nline height:100%, \ntracking:-2%'],
          [542, 562, 584, 'ae', 32, 35.2, -.64, 888, 'We help enterprises in critical industries actualize AI transformation.', 'ABC Areal\nStyle: Regular, \nSize:32 px, \nline height:100%, \ntracking:-2%'],
