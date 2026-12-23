@@ -301,6 +301,9 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   box-shadow: 0 0 16px rgba(0,0,0,.05), inset 1px 1px 1px rgba(255,255,255,.9), inset -1px -1px 1px rgba(255,255,255,.5); }
 .gfill { position: absolute; background: url(slides/graphic-system-13-gv.webp) 0 0 / 100% 100%; transition: opacity .5s cubic-bezier(.65, 0, .35, 1); }
 .gfill.off { opacity: 0; }
+.ind { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .5s cubic-bezier(.65, 0, .35, 1); }
+.ind.on { opacity: 1; pointer-events: auto; }
+.ctl.ictl { z-index: 2; }
 .plink { all: unset; position: absolute; pointer-events: auto; cursor: pointer; border-radius: 40px; }
 .plink:focus-visible { outline: 2px solid rgba(123,82,212,.5); }
 .gtog { all: unset; position: absolute; pointer-events: auto; cursor: pointer; font-size: 0; color: transparent; border-radius: 6px; }
@@ -422,7 +425,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   <section class="log">
     <h2>Changelog</h2>
     <ul>
-      <li><time>2026-12-23</time>Option A: each slide in its own frame again (in light mode too, 24 px apart). 1.1 Logomark: the copy and download icons centred under the mark. 4.4 Following the shape, as Figma has it now: three columns of the same city block in Particles, Follow shape 1, 0.5 and 0, each turned by dragging, with its name in a pill and dashed dividers; 4.5 Built environments gets its pills and dashed dividers too. 4.6 Color modes changes colour again (each mode is drawn the moment it is asked for). 4.11 Grids: "Turn off Grids" hides the violet columns and rows and shows them again. Photography: Industries, Healthcare, Finance, Government and Supply Chain, with tabs that go to each industry; Portrait photography up to date. Color modes (Palette) and Lifestyle photography, gone from Figma, are gone here too.</li>
+      <li><time>2026-12-23</time>Option A: each slide in its own frame again (in light mode too, 24 px apart). 1.1 Logomark: the copy and download icons centred under the mark. 4.4 Following the shape, as Figma has it now: three columns of the same city block in Particles, Follow shape 1, 0.5 and 0, each turned by dragging, with its name in a pill and dashed dividers; 4.5 Built environments gets its pills and dashed dividers too. 4.6 Color modes changes colour again (each mode is drawn the moment it is asked for). 4.11 Grids: "Turn off Grids" hides the violet columns and rows and shows them again. Photography: Industries and By industry (one slide, its tabs switch Healthcare, Finance, Government and Supply Chain; the names on Industries' photos open it on theirs); Portrait photography up to date. Color modes (Palette) and Lifestyle photography, gone from Figma, are gone here too.</li>
       <li><time>2026-12-23</time>New cover (both options), and under its description a quiet "Look closer.": clicked, Particles' loupe opens over the cover (it follows the pointer, a click sets it down, the wheel changes its magnification; Esc or the next slide puts it away). Graphic System 4.11, 4.12 and 4.14 up to date with Figma.</li>
       <li><time>2026-12-23</time>Up to date with Figma's new layout: the header is one component (Percepta · Brand Guidelines · number · chapter · © 2026), the dashed line sits at y 139, the left column's title and text start at y 156, and every panel is the same frame (white, Neutral 200 border, radius 8) with its top at y 156. The tools, the grids, the wordmark and the Replay and copy / download buttons moved up with their panels; what they do is the same.</li>
       <li><time>2026-12-22</time>Option B: the slides whose art came in a bordered panel (Look closer, The dot, Following the shape, the Halftone magnifying glass, The particle tool, Using the tool, Linework in use, Motion &amp; interaction, Industries, The lens as an Easter egg) show only what is inside it: one frame, not a frame inside a frame.</li>
@@ -470,7 +473,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     // slides/ as the picture shown before the script runs.
     { id: 'palette', t: 'Palette', s: [['palette-00', 'Cover', '6309:872'], ['palette-01', 'Colors', '7043:2662', 'palette'], ['palette-04', 'Color combinations', '6321:2984'], ['palette-06', 'Particle color', '7049:79']] },
     { id: 'graphic-system', t: 'Graphic System', s: [['graphic-system-00', 'Cover', '6309:892'], ['graphic-system-01', 'Particles', '7108:519'], ['graphic-system-02', 'Look closer', '7101:79'], ['graphic-system-03', 'The dot', '7101:105'], ['graphic-system-04', 'Following the shape', '7101:151'], ['graphic-system-05', 'Built environments', '7101:244'], ['graphic-system-06', 'Color modes', '7101:332'], ['graphic-system-07', 'The magnifying glass', '7106:79'], ['graphic-system-10', 'The magnifying glass: Halftone', '7321:13522'], ['graphic-system-11', 'The particle tool', '7200:16411'], ['graphic-system-12', 'Using the tool', '7200:16441'], ['graphic-system-13', 'Linework: Grids', '7272:9773'], ['graphic-system-14', 'Grids & dashed lines', '7216:21'], ['graphic-system-15', 'Linework in use', '7216:118'], ['graphic-system-16', 'Dotfont: PerceptaDots', '7216:209'], ['graphic-system-17', 'Expressive use', '7216:1227'], ['graphic-system-18', 'Dotfont posters', '7267:3421']] },
-    { id: 'photography', t: 'Photography Style', nav: 'Photography', s: [['photography-00', 'Cover', '6309:922'], ['photography-01', 'Portrait photography', '7110:1095'], ['photography-03', 'Industries', '7362:16311'], ['photography-04', 'Healthcare', '7362:16379'], ['photography-05', 'Finance', '7362:16450'], ['photography-06', 'Government', '7362:16507'], ['photography-07', 'Supply Chain', '7362:16562']] },
+    { id: 'photography', t: 'Photography Style', nav: 'Photography', s: [['photography-00', 'Cover', '6309:922'], ['photography-01', 'Portrait photography', '7110:1095'], ['photography-03', 'Industries', '7362:16311'], ['photography-04', 'By industry', '7362:16379']] },
     { id: 'layouts', t: 'Layouts', s: [['layouts-00', 'Cover', '6309:1123'], ['layouts-01', 'Horizontal grid 8×8', '7111:4624'], ['layouts-02', 'Vertical grid 5×8', '7111:4701'], ['layouts-03', 'Social media grids', '7111:4836'], ['layouts-04', 'Social media posts', '7111:4918']] },
     { id: 'iconography', t: 'Iconography', s: [['iconography-00', 'Cover', '6309:1143'], ['iconography-05', 'Material Symbols', '7272:5848'], ['iconography-06', 'Choosing an icon', '7272:5963'], ['iconography-07', 'Industries & AI', '7267:4274'], ['iconography-08', 'Shape & weight', '7267:4310']] },
     { id: 'ui-design', t: 'Web Design', s: [['ui-design-00', 'Cover', '6309:1167'], ['ui-design-01', 'Website direction', '7154:10057'], ['ui-design-02', 'Light & dark mode', '7161:132'], ['ui-design-03', 'Homepage, light', '7267:4971'], ['ui-design-04', 'Motion & interaction', '7161:1777'], ['ui-design-05', 'Industries', '7161:1821'], ['ui-design-06', 'Field Notes', '7161:1970'], ['ui-design-07', 'The lens as an Easter egg', '7306:2512'], ['ui-design-08', 'Homepage, dark', '7176:15996']] },
@@ -1377,22 +1380,31 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     });
   });
 
-  // Photography by industry: the tabs under each industry's photos (and the names on the overview's photos) take you to
-  // that industry's slide. Each: the label's place in the slide, [x, y, w, h], from Figma.
-  { const IND = { Healthcare: 'photography-04', Finance: 'photography-05', Government: 'photography-06', 'Supply Chain': 'photography-07' };
-    const W = { Healthcare: 60, Finance: 44, Government: 67, 'Supply Chain': 72 }, K = Object.keys(IND);
-    const LINKS = {
-      'photography-03': [['Healthcare', 778, 892], ['Finance', 1101, 892], ['Government', 1089.5, 499], ['Supply Chain', 1402, 892]],
-      'photography-04': [1129.8, 1253.61, 1347.61, 1464.61].map((x, i) => [K[i], x, 970.8]),
-      'photography-05': [1116, 1239.8, 1347.61, 1464.61].map((x, i) => [K[i], x, 970.8]),
-      'photography-06': [1116, 1226, 1333.8, 1464.61].map((x, i) => [K[i], x, 970.8]),
-      'photography-07': [1116, 1226, 1320, 1450.8].map((x, i) => [K[i], x, 970.8]),
-    };
-    for (const [id, L] of Object.entries(LINKS)) {
-      const img = document.querySelector('#' + id + ' .img'); if (!img) continue;
+  // Photography by industry: one slide for the four industries (Figma draws the same component four times, one per
+  // tab: 7362:16379, 16450, 16507, 16562). The tabs at its foot switch Healthcare, Finance, Government and Supply Chain:
+  // each industry is its Figma slide's picture and texts, one layer over the other, the chosen one fading in. The names
+  // on the overview's photos (Industries) take you there with that industry chosen. Places: each label's [x, y], from Figma.
+  { const K = ['Healthcare', 'Finance', 'Government', 'Supply Chain'], W = [60, 44, 67, 72], FILE = ['photography-04', 'photography-05', 'photography-06', 'photography-07'];
+    const TABX = [[1129.8, 1253.61, 1347.61, 1464.61], [1116, 1239.8, 1347.61, 1464.61], [1116, 1226, 1333.8, 1464.61], [1116, 1226, 1320, 1450.8]]; // (by the tab chosen: its pill is wider)
+    const fig = document.getElementById('photography-04'), img = fig && fig.querySelector('.img');
+    if (img) {
       img.classList.add('txt');
-      img.insertAdjacentHTML('beforeend', '<div class="ctl">' + L.filter(([n]) => IND[n] !== id).map(([n, x, y]) =>
-        `<button class="plink" type="button" data-go="${IND[n]}" aria-label="${n}" style="left:${x - 14}px;top:${y - 12}px;width:${W[n] + 28}px;height:37px"></button>`).join('') + '</div>');
+      const T = window.SLIDE_TEXT || {};
+      // (Healthcare is the slide itself; the other three lie over it, hidden)
+      const layers = [null, ...FILE.slice(1).map(f => { const d = document.createElement('div'); d.className = 'ind';
+        d.innerHTML = `<img src="slides/${f}.webp" alt="" decoding="async"><div class="tl">${textLayer(T[f] || [])}</div>`; img.append(d); return d; })];
+      img.insertAdjacentHTML('beforeend', '<div class="ctl ictl">' + K.map((n, i) => `<button class="plink" type="button" data-i="${i}" aria-label="${n}" aria-pressed="${!i}"></button>`).join('') + '</div>');
+      const tabs = [...img.querySelectorAll('.ictl .plink')];
+      let cur = 0;
+      const place = () => tabs.forEach((t, i) => Object.assign(t.style, { left: TABX[cur][i] - 14 + 'px', top: 970.8 - 12 + 'px', width: W[i] + 28 + 'px', height: '37px' }));
+      const pick = i => { cur = i; layers.forEach((l, j) => l && l.classList.toggle('on', j === i)); tabs.forEach((t, j) => t.setAttribute('aria-pressed', j === i)); place(); };
+      place(); tabs.forEach((t, i) => t.addEventListener('click', () => pick(i)));
+      const ov = document.querySelector('#photography-03 .img');
+      if (ov) { ov.classList.add('txt');
+        ov.insertAdjacentHTML('beforeend', '<div class="ctl">' + [[0, 778, 892], [1, 1101, 892], [2, 1089.5, 499], [3, 1402, 892]].map(([i, x, y]) =>
+          `<button class="plink" type="button" data-i="${i}" aria-label="${K[i]}" style="left:${x - 14}px;top:${y - 12}px;width:${W[i] + 28}px;height:37px"></button>`).join('') + '</div>');
+        ov.querySelectorAll('.plink').forEach(b => b.addEventListener('click', () => { pick(+b.dataset.i); fig.scrollIntoView(); }));
+      }
     }
   }
 

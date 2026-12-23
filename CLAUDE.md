@@ -364,9 +364,11 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   tapadas. **4.6 Color modes**: `PixelBare.colorTo` dibuja en el momento (antes el brandbook copiaba el cuadro dos frames
   después, y si el iframe oculto tardaba copiaba el modo anterior: no cambiaba de color). **4.11 Grids**: "Turn off Grids"
   apaga y prende los rellenos violetas (una capa aparte, `slides/graphic-system-13-gv.webp`, `.gfill`; el texto pasa a
-  "Turn on Grids"). **Fotografía por industria** (Figma 7362:16311…16562): Industries, Healthcare, Finance, Government y
-  Supply Chain (`photography-03` a `-07`); las pestañas de abajo y los nombres sobre las fotos de Industries llevan a cada
-  una (`.plink`). En la B se ven como en la A. Se borraron Color modes de la paleta (`palette-05`) y Lifestyle
+  "Turn on Grids"). **Fotografía por industria** (Figma 7362:16311…16562): Industries (`photography-03`) y **una sola slide por
+  industria** (`photography-04`, "By industry"; a pedido: "son 4 categorías con el mismo componente, q no se repita"): las
+  pestañas de abajo cambian Healthcare / Finance / Government / Supply Chain, cada una su fondo y sus textos de Figma
+  (`photography-04` a `-07` en `slides/` y `texts.js`) en una capa que entra por opacidad (`.ind`); los nombres sobre las
+  fotos de Industries llevan ahí con esa industria elegida. En la B se ven como en la A. Se borraron Color modes de la paleta (`palette-05`) y Lifestyle
   photography (`photography-02`): ya no están en Figma. En Figma hay una segunda Portrait photography (7400:3684), casi
   igual a la primera: no entró.
 - `toolbar.js` — compartido: **barra de arriba** (Percepta · Pixel · Halftone; sumar una herramienta: `EXPLORATIONS`;
