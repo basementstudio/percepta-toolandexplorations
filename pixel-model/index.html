@@ -3406,8 +3406,9 @@ window.PixelBare = {
   // in full
   view: () => ({ yaw: S.yaw, pitch: S.pitch }),
   // Color, as the slide's bar sets it (ink: One color, pal: Palette, mono: Monochrome, grad: Gradients): the same
-  // pixels, coloured anew
-  colorTo(src) { S.colorSrc = src; sync(); },
+  // pixels, coloured anew. Drawn right away (not at the next frame): the page around copies the picture as soon as this
+  // returns, and a frame of a hidden iframe can come late (a copy taken before it kept the previous mode)
+  colorTo(src) { S.colorSrc = src; sync(); cancelAnimationFrame(raf); render(); },
   // The loupe set down at (fx, fy), fractions of the frame, r its radius as a fraction of the frame's height; mag its
   // Aumento, ps its Tamaño. The page around moves it (the brandbook's The magnifying glass).
   loupeTo(fx, fy, o = {}) {

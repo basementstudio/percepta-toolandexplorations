@@ -71,12 +71,15 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 .slide img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .slide figcaption { display: flex; gap: 10px; padding: 10px 2px 0; font-size: 12px; color: var(--text-3); }
 .slide figcaption b { font: 400 11px var(--mono); font-weight: 400; }
-/* Light mode: one endless page. The slides sit on their own paper (#FAFAFA), with no frame, no gap, no chapter titles
-   and no captions, so one runs into the next. (Dark mode keeps the framed slides for now.) */
-:root:not(.dark) body { background: #fafafa; }
-:root:not(.dark) .deck, :root:not(.dark) .part { gap: 0; }
+/* Light mode, Option B: one endless page. The slides sit on their own paper (#FAFAFA), with no frame, no gap, no chapter
+   titles and no captions, so one runs into the next. Option A keeps a frame round each slide. */
+:root.optb:not(.dark) body { background: #fafafa; }
+:root.optb:not(.dark) .deck, :root.optb:not(.dark) .part { gap: 0; }
 :root:not(.dark) .part h2, :root:not(.dark) .slide figcaption { display: none; }
-:root:not(.dark) .slide .img { border-radius: 0; box-shadow: none; background: #fafafa; }
+:root.optb:not(.dark) .slide .img { border-radius: 0; box-shadow: none; background: #fafafa; }
+/* (Option A, in light mode: each slide in its own frame, on the page's grey, 24 px apart; 23/12, asked for) */
+:root:not(.dark):not(.optb) .deck, :root:not(.dark):not(.optb) .part { gap: 24px; }
+:root:not(.dark):not(.optb) .slide .img { background: #fafafa; }
 /* Option B (light mode only, the toggle at the foot of the index; Figma "Otro layout", 7137:917): the slide's title and
    text go in a row on top (the title in Arizona, the text on the right half, both on the row's bottom line) and its art
    takes the whole width under them, in a box with a 1 px #E3E3E3 border and 8 px corners. The art is the slide's own
@@ -88,7 +91,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 :root.optb:not(.dark) .slide.bk.bfr .img > .ctl { clip-path: none; }
 :root.optb:not(.dark) .slide.bk .wm { height: auto; aspect-ratio: 16 / 9; }
 .bh, .bx, .bb { display: none; }
-:root.optb:not(.dark) :is(#logotype-02, #logotype-03, #logotype-04, #logotype-24, #typography-04, #palette-05, #palette-06), :root.optb:not(.dark) .toc li:has(a[data-s="logotype-02"], a[data-s="logotype-03"], a[data-s="logotype-04"], a[data-s="logotype-24"], a[data-s="typography-04"], a[data-s="palette-05"], a[data-s="palette-06"]) { display: none; }
+:root.optb:not(.dark) :is(#logotype-02, #logotype-03, #logotype-04, #logotype-24, #typography-04, #palette-06), :root.optb:not(.dark) .toc li:has(a[data-s="logotype-02"], a[data-s="logotype-03"], a[data-s="logotype-04"], a[data-s="logotype-24"], a[data-s="typography-04"], a[data-s="palette-06"]) { display: none; }
 /* the texts taken up into the row are not drawn again inside the art */
 :root.optb:not(.dark) .slide.bk .tl > .bkh { visibility: hidden; }
 /* Option B slides drawn anew from their Figma templates (Typefaces ×2, Type Hierarchy, the palette): a page of their own,
@@ -292,6 +295,18 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 .tool.turn.on { cursor: grab; touch-action: pan-y; }
 .tool.turn.grab { cursor: grabbing; }
 .zs:focus-visible { outline: 2px solid rgba(123,82,212,.5); outline-offset: 2px; }
+/* Following the shape, Built environments: each column's name in a glass pill and the dashed dividers between them */
+.tpill { position: absolute; height: 37px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border-radius: 48px; white-space: nowrap;
+  font: 400 12px/13.44px var(--font); color: #111; background: rgba(250,250,250,.3); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  box-shadow: 0 0 16px rgba(0,0,0,.05), inset 1px 1px 1px rgba(255,255,255,.9), inset -1px -1px 1px rgba(255,255,255,.5); }
+.gfill { position: absolute; background: url(slides/graphic-system-13-gv.webp) 0 0 / 100% 100%; transition: opacity .5s cubic-bezier(.65, 0, .35, 1); }
+.gfill.off { opacity: 0; }
+.plink { all: unset; position: absolute; pointer-events: auto; cursor: pointer; border-radius: 40px; }
+.plink:focus-visible { outline: 2px solid rgba(123,82,212,.5); }
+.gtog { all: unset; position: absolute; pointer-events: auto; cursor: pointer; font-size: 0; color: transparent; border-radius: 6px; }
+.gtog:focus-visible { outline: 2px solid rgba(123,82,212,.5); }
+.ctl.tui { z-index: 2; } /* (over the tools, which come after it) */
+.tdash { position: absolute; width: 1px; background: repeating-linear-gradient(to bottom, var(--c) 0 var(--d), transparent var(--d) calc(2 * var(--d))); }
 /* The mode bar (Color modes, The magnifying glass): a glass pill as Figma's, its black pill travelling to the choice */
 .mbar { position: absolute; display: flex; gap: 22px; padding: 12px; border-radius: 48px; pointer-events: auto; user-select: none; -webkit-user-select: none; transform: translateX(-50%);
   background: rgba(250,250,250,.3); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
@@ -407,6 +422,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   <section class="log">
     <h2>Changelog</h2>
     <ul>
+      <li><time>2026-12-23</time>Option A: each slide in its own frame again (in light mode too, 24 px apart). 1.1 Logomark: the copy and download icons centred under the mark. 4.4 Following the shape, as Figma has it now: three columns of the same city block in Particles, Follow shape 1, 0.5 and 0, each turned by dragging, with its name in a pill and dashed dividers; 4.5 Built environments gets its pills and dashed dividers too. 4.6 Color modes changes colour again (each mode is drawn the moment it is asked for). 4.11 Grids: "Turn off Grids" hides the violet columns and rows and shows them again. Photography: Industries, Healthcare, Finance, Government and Supply Chain, with tabs that go to each industry; Portrait photography up to date. Color modes (Palette) and Lifestyle photography, gone from Figma, are gone here too.</li>
       <li><time>2026-12-23</time>New cover (both options), and under its description a quiet "Look closer.": clicked, Particles' loupe opens over the cover (it follows the pointer, a click sets it down, the wheel changes its magnification; Esc or the next slide puts it away). Graphic System 4.11, 4.12 and 4.14 up to date with Figma.</li>
       <li><time>2026-12-23</time>Up to date with Figma's new layout: the header is one component (Percepta · Brand Guidelines · number · chapter · © 2026), the dashed line sits at y 139, the left column's title and text start at y 156, and every panel is the same frame (white, Neutral 200 border, radius 8) with its top at y 156. The tools, the grids, the wordmark and the Replay and copy / download buttons moved up with their panels; what they do is the same.</li>
       <li><time>2026-12-22</time>Option B: the slides whose art came in a bordered panel (Look closer, The dot, Following the shape, the Halftone magnifying glass, The particle tool, Using the tool, Linework in use, Motion &amp; interaction, Industries, The lens as an Easter egg) show only what is inside it: one frame, not a frame inside a frame.</li>
@@ -452,9 +468,9 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     // palette-01 is live: Primary colors, Color shades and Neutral tones in one slide, each a dropdown on the left (PAL),
     // built below from PRIMARY / SHADES / NEUTRALS with the Hex · RGB · CMYK · Pantone toggle; its export stays in
     // slides/ as the picture shown before the script runs.
-    { id: 'palette', t: 'Palette', s: [['palette-00', 'Cover', '6309:872'], ['palette-01', 'Colors', '7043:2662', 'palette'], ['palette-04', 'Color combinations', '6321:2984'], ['palette-05', 'Color modes', '6717:2399'], ['palette-06', 'Particle color', '7049:79']] },
+    { id: 'palette', t: 'Palette', s: [['palette-00', 'Cover', '6309:872'], ['palette-01', 'Colors', '7043:2662', 'palette'], ['palette-04', 'Color combinations', '6321:2984'], ['palette-06', 'Particle color', '7049:79']] },
     { id: 'graphic-system', t: 'Graphic System', s: [['graphic-system-00', 'Cover', '6309:892'], ['graphic-system-01', 'Particles', '7108:519'], ['graphic-system-02', 'Look closer', '7101:79'], ['graphic-system-03', 'The dot', '7101:105'], ['graphic-system-04', 'Following the shape', '7101:151'], ['graphic-system-05', 'Built environments', '7101:244'], ['graphic-system-06', 'Color modes', '7101:332'], ['graphic-system-07', 'The magnifying glass', '7106:79'], ['graphic-system-10', 'The magnifying glass: Halftone', '7321:13522'], ['graphic-system-11', 'The particle tool', '7200:16411'], ['graphic-system-12', 'Using the tool', '7200:16441'], ['graphic-system-13', 'Linework: Grids', '7272:9773'], ['graphic-system-14', 'Grids & dashed lines', '7216:21'], ['graphic-system-15', 'Linework in use', '7216:118'], ['graphic-system-16', 'Dotfont: PerceptaDots', '7216:209'], ['graphic-system-17', 'Expressive use', '7216:1227'], ['graphic-system-18', 'Dotfont posters', '7267:3421']] },
-    { id: 'photography', t: 'Photography Style', nav: 'Photography', s: [['photography-00', 'Cover', '6309:922'], ['photography-01', 'Portrait photography', '7110:1095'], ['photography-02', 'Lifestyle photography', '7111:4576']] },
+    { id: 'photography', t: 'Photography Style', nav: 'Photography', s: [['photography-00', 'Cover', '6309:922'], ['photography-01', 'Portrait photography', '7110:1095'], ['photography-03', 'Industries', '7362:16311'], ['photography-04', 'Healthcare', '7362:16379'], ['photography-05', 'Finance', '7362:16450'], ['photography-06', 'Government', '7362:16507'], ['photography-07', 'Supply Chain', '7362:16562']] },
     { id: 'layouts', t: 'Layouts', s: [['layouts-00', 'Cover', '6309:1123'], ['layouts-01', 'Horizontal grid 8×8', '7111:4624'], ['layouts-02', 'Vertical grid 5×8', '7111:4701'], ['layouts-03', 'Social media grids', '7111:4836'], ['layouts-04', 'Social media posts', '7111:4918']] },
     { id: 'iconography', t: 'Iconography', s: [['iconography-00', 'Cover', '6309:1143'], ['iconography-05', 'Material Symbols', '7272:5848'], ['iconography-06', 'Choosing an icon', '7272:5963'], ['iconography-07', 'Industries & AI', '7267:4274'], ['iconography-08', 'Shape & weight', '7267:4310']] },
     { id: 'ui-design', t: 'Web Design', s: [['ui-design-00', 'Cover', '6309:1167'], ['ui-design-01', 'Website direction', '7154:10057'], ['ui-design-02', 'Light & dark mode', '7161:132'], ['ui-design-03', 'Homepage, light', '7267:4971'], ['ui-design-04', 'Motion & interaction', '7161:1777'], ['ui-design-05', 'Industries', '7161:1821'], ['ui-design-06', 'Field Notes', '7161:1970'], ['ui-design-07', 'The lens as an Easter egg', '7306:2512'], ['ui-design-08', 'Homepage, dark', '7176:15996']] },
@@ -611,7 +627,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   const PANEL = {
     // (the Layouts' art reaches the top of the panel: taken from a little higher, so it has some air in the box)
     'layouts-01': [120, '#fafafa'], 'layouts-02': [120, '#fafafa'], 'layouts-03': [120, '#fafafa'], 'layouts-04': [120, '#fafafa'] };
-  const NOB = new Set(['palette-05', 'typography-01', 'typography-02', 'typography-03']); // (the first: its art runs under the left column too; the rest are drawn anew, TYB)
+  const NOB = new Set(['typography-01', 'typography-02', 'typography-03']); // (drawn anew, TYB)
   // Slides whose title is the big one at the top (Iconography, Portrait Photography, Imagery): the text is the left
   // column's, and the art the part of the slide given here ([x, y, w, h]), under the title's rule.
   const TOPB = { 'photography-01': [32, 390, 1856, 650],
@@ -1066,7 +1082,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   }
   // Copy / download under the logo (Figma's icons, 24 px apart from each other by 24): the logo's SVG, exported from Figma
   // (logos/). Copy puts the SVG code on the clipboard, which pastes as vectors in Figma or Illustrator.
-  const GET = { 'logotype-01': ['logomark', 1082], 'logotype-03': ['wordmark', 1255], 'logotype-04': ['brandmark', 1239] };
+  const GET = { 'logotype-01': ['logomark', 1238], 'logotype-03': ['wordmark', 1255], 'logotype-04': ['brandmark', 1239] };
   const CICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" transform="translate(3.5 2)" d="M4 16V0h13v16H4Zm2-2h9V2H6v12ZM0 20V4h2v14h11v2H0Z"/></svg>';
   const DICON = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" transform="translate(4 4)" d="M8 12 3 7l1.4-1.45L7 8.15V0h2v8.15l2.6-2.6L13 7l-5 5Zm-8 4v-5h2v3h12v-3h2v5H0Z"/></svg>';
   const OK = '<svg class="ok" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
@@ -1217,19 +1233,16 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     LOADQ.sort((a, b) => far(a) - far(b)); const q = LOADQ.shift(); loadBusy = true;
     Promise.race([Promise.resolve().then(q.start).catch(() => {}), new Promise(r => setTimeout(r, 20000))]).then(() => { loadBusy = false; setTimeout(pumpLoad, 50); });
   };
-  const TOOL_DIR = '../pixel-model/', TOOL_V = '&v=20261221'; // (the version: a cached Particles without PixelBare.turnTo never mixes in)
+  const TOOL_DIR = '../pixel-model/', TOOL_V = '&v=20261223'; // (the version: a cached Particles without PixelBare.turnTo never mixes in)
   // Slides whose panel is the tool itself, under a slider as Figma draws it (20/12: 483 × 71 at 1033, 890, half over
   // the panel's lower edge). Each says how the slider's place p (0 … 1) drives it: the zoom of Particles (Look closer),
-  // the particle drawn here (The dot), or Follow shape in three stops (Following the shape).
+  // or the particle drawn here (The dot).
   const BOX = [662, 157, 1225, 768], SLIDER = [1033, 890];
   const TOOLS = {
     'graphic-system-02': { kind: 'zoom', label: 'From afar to up close', ends: [['From afar', 0], ['Up close', 1]],
       src: '?bare&preset=rascacielos&aspect=1225:768&yaw=45&pitch=15&zoom=3.9&panX=29&panY=762', z0: 3.9 },
     // the dot: one flat disc from afar; closer, it comes apart into the radial screen of dots (the particle)
     'graphic-system-03': { kind: 'dot', label: 'From afar to up close', ends: [['From afar', 0], ['Up close', 1]] },
-    // Follow shape 1, then 0.5, then 0 (Figma has the labels the other way round)
-    'graphic-system-04': { kind: 'follow', label: 'Follow shape', ends: [['1', 0], ['0.5', .5], ['0', 1]], stops: [0, .5, 1],
-      src: '?bare&preset=bridge&bridge=a&aspect=1225:768&yaw=30&pitch=10&zoom=3&lineFollow=1' },
   };
   const ease = u => u < .5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2;
   const DOT = '#7B52D4';
@@ -1276,37 +1289,10 @@ body.folded main { margin-left: 0; padding-left: 72px; }
       }
       x.fill();
     };
-    // Follow shape, preloaded: each value takes Particles ~0.4 s to sample anew (too slow to follow the slider), so once
-    // the bridge is in, it is drawn at the slider's three stops (1, 0.5, 0), one after the other with a breath between,
-    // and kept as pictures; on the way from one stop to the next the two are faded one into the other. (Nine values
-    // were drawn before: three times the wait, for in-betweens the slider, snapping to the stops, only passes by.)
-    const FOLLOW = [1, .5, 0], pics = new Map(); let ov = null;
-    const frames = n => new Promise(r => { const f = () => --n ? requestAnimationFrame(f) : r(); requestAnimationFrame(f); });
-    const preload = async () => {
-      const src = ifr.contentDocument.getElementById('cv');
-      for (const v of FOLLOW) {
-        P.followTo(v, true); await frames(2);
-        const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0);
-        pics.set(v, c); await new Promise(r => setTimeout(r, 40));
-      }
-      P.followTo(1 - p, true);
-    };
-    const drawFollow = () => {
-      const f = 1 - p, have = [...pics.keys()], lo = Math.max(...have.filter(v => v <= f + 1e-6)), hi = Math.min(...have.filter(v => v >= f - 1e-6));
-      if (!isFinite(lo) || !isFinite(hi) || hi - lo > .5) return false;
-      if (!ov) { ov = document.createElement('canvas'); box.append(ov); }
-      const a = pics.get(lo), b = pics.get(hi), u = hi > lo ? (f - lo) / (hi - lo) : 0;
-      if (ov.width !== a.width || ov.height !== a.height) { ov.width = a.width; ov.height = a.height; }
-      const x = ov.getContext('2d'); x.clearRect(0, 0, ov.width, ov.height);
-      x.globalAlpha = 1 - u; x.drawImage(a, 0, 0); if (u > 0) { x.globalAlpha = u; x.drawImage(b, 0, 0); } x.globalAlpha = 1;
-      return true;
-    };
     // while it moves the tool works fast; once still (200 ms) it draws in full
     const drive = settle => {
       if (t.kind === 'dot') return drawDot(); if (!P) return;
       if (t.kind === 'zoom') P.zoomTo(t.z0 * (P.zoomMax() / t.z0) ** p, settle);
-      else if (!box.classList.contains('on')) return; // (still preloading: the background holds its first frame)
-      else if (!drawFollow() && settle) { if (ov) ov.remove(), ov = null; P.followTo(1 - p, true); }
     };
     const apply = () => { show(); drive(false); clearTimeout(settleT); settleT = setTimeout(() => drive(true), 200); };
     const step = now => {
@@ -1332,30 +1318,48 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     });
     if (t.kind === 'dot') { cv = document.createElement('canvas'); box.append(cv); box.classList.add('on'); drawDot(); new ResizeObserver(drawDot).observe(box); return; }
     // loaded when the slide comes near; shown when it has drawn
-    // (Following the shape stays on its first frame, which the slide's background holds, until all nine values are in:
-    // shown while preloading, the tool would flick through them)
     const ready = done => { try { const B = ifr.contentWindow.PixelBare; if (B && B.ready()) { P = B;
-      if (t.kind === 'follow') { setTimeout(() => preload().then(() => { drive(true); box.classList.add('on'); done(); }), 100); return; }
       if (p) drive(true); setTimeout(() => { box.classList.add('on'); done(); }, 120); return; } } catch (e) {} setTimeout(() => ready(done), 150); };
     new IntersectionObserver((es, io) => { if (!es.some(e => e.isIntersecting)) return; io.disconnect();
       queueLoad(fig, () => new Promise(done => { ifr = document.createElement('iframe'); ifr.title = 'Particles'; ifr.tabIndex = -1; ifr.src = TOOL_DIR + t.src + TOOL_V; box.append(ifr); ready(done); }));
-    }, { rootMargin: t.kind === 'follow' ? '3000px 0px' : '800px 0px' }).observe(fig); // (follow: early, so its preload is done before it is reached)
+    }, { rootMargin: '800px 0px' }).observe(fig);
   });
 
   // Built environments: three columns, each its model in Particles (a building, a bridge, a city block), turned by
   // dragging on it (sideways turns it round, up and down tilts it a little; on a touch screen only round, so the page
-  // still scrolls). While dragged it draws fast, as a drag in the tool does; let go, in full.
+  // still scrolls). While dragged it draws fast, as a drag in the tool does; let go, in full. Following the shape
+  // (23/12, as Figma now has it): the same city block three times, with Follow shape at 1, 0.5 and 0. Over the columns,
+  // Figma's dashed dividers and the glass pill naming each one (HTML: the tools cover the background's).
   const TURNS = {
+    'graphic-system-04': [
+      { box: [662, 157, 412, 768], src: '?bare&preset=blocks&aspect=412:768&yaw=35&pitch=15&zoom=2.9&panY=50&lineFollow=1' },
+      { box: [1076, 157, 402, 768], src: '?bare&preset=blocks&aspect=402:768&yaw=35&pitch=15&zoom=2.9&panY=50&lineFollow=0.5' },
+      { box: [1480, 157, 407, 768], src: '?bare&preset=blocks&aspect=407:768&yaw=35&pitch=15&zoom=2.9&panY=50&lineFollow=0' },
+    ],
     'graphic-system-05': [
       { box: [663, 157, 406, 748], src: '?bare&preset=rascacielos&aspect=406:748&yaw=45&pitch=8&zoom=2.2&panY=80' },
       { box: [1072, 157, 406, 748], src: '?bare&preset=bridge&bridge=b&aspect=406:748&yaw=30&pitch=10&zoom=2.6&panY=120' },
       { box: [1480, 157, 407, 748], src: '?bare&preset=blocks&aspect=407:748&yaw=35&pitch=20&zoom=1.3&panY=120' },
     ],
   };
+  // (each pill: [left, width]; each divider: [x, top, height, colour, dash]; from Figma 7101:151 and 7101:244)
+  const TURN_UI = {
+    'graphic-system-04': { y: 841, pills: [[800, 148], [1195, 159], [1606, 150]], lines: [[1075, 157, 768, '#E3E3E3', 4], [1479, 157, 768, '#E3E3E3', 4]] },
+    'graphic-system-05': { y: 841, pills: [[826, 98], [1215, 121], [1589, 185]], lines: [[1071, 157, 748, 'rgb(17 17 17 / .25)', 6], [1480, 157, 748, 'rgb(17 17 17 / .25)', 6]] },
+  };
   Object.entries(TURNS).forEach(([id, list]) => {
     const fig = document.getElementById(id); if (!fig) return;
     const img = fig.querySelector('.img'), px = v => `calc(var(--k, .5) * ${v}px)`;
     img.classList.add('txt');
+    const ui = TURN_UI[id];
+    if (ui) {
+      // (the pills' labels leave the text layer, which lies under the tools, for the pills drawn over them)
+      const lab = [...img.querySelectorAll('.tl > *')].filter(el => { const y = parseFloat(el.style.top); return y > ui.y - 4 && y < ui.y + 37; });
+      const name = x0 => { const el = lab.find(el => { const x = parseFloat(el.style.left); return x >= x0 && x < x0 + 200; }); const t = el ? el.textContent.trim() : ''; return t; };
+      const pills = ui.pills.map(([x, w]) => `<span class="tpill" style="left:${x}px;top:${ui.y}px;width:${w}px">${name(x)}</span>`).join('');
+      lab.forEach(el => el.remove());
+      img.insertAdjacentHTML('beforeend', `<div class="ctl tui">` + ui.lines.map(([x, y, h, c, d]) => `<i class="tdash" style="left:${x - .5}px;top:${y}px;height:${h}px;--c:${c};--d:${d}px"></i>`).join('') + pills + `</div>`);
+    }
     list.forEach(({ box: [bx, by, bw, bh], src }) => {
       img.insertAdjacentHTML('beforeend', `<div class="tool turn" style="left:${px(bx)};top:${px(by)};width:${px(bw)};height:${px(bh)}"></div>`);
       const box = img.lastElementChild; let ifr = null, P = null, drag = null, raf = 0;
@@ -1372,6 +1376,44 @@ body.folded main { margin-left: 0; padding-left: 72px; }
       box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
     });
   });
+
+  // Photography by industry: the tabs under each industry's photos (and the names on the overview's photos) take you to
+  // that industry's slide. Each: the label's place in the slide, [x, y, w, h], from Figma.
+  { const IND = { Healthcare: 'photography-04', Finance: 'photography-05', Government: 'photography-06', 'Supply Chain': 'photography-07' };
+    const W = { Healthcare: 60, Finance: 44, Government: 67, 'Supply Chain': 72 }, K = Object.keys(IND);
+    const LINKS = {
+      'photography-03': [['Healthcare', 778, 892], ['Finance', 1101, 892], ['Government', 1089.5, 499], ['Supply Chain', 1402, 892]],
+      'photography-04': [1129.8, 1253.61, 1347.61, 1464.61].map((x, i) => [K[i], x, 970.8]),
+      'photography-05': [1116, 1239.8, 1347.61, 1464.61].map((x, i) => [K[i], x, 970.8]),
+      'photography-06': [1116, 1226, 1333.8, 1464.61].map((x, i) => [K[i], x, 970.8]),
+      'photography-07': [1116, 1226, 1320, 1450.8].map((x, i) => [K[i], x, 970.8]),
+    };
+    for (const [id, L] of Object.entries(LINKS)) {
+      const img = document.querySelector('#' + id + ' .img'); if (!img) continue;
+      img.classList.add('txt');
+      img.insertAdjacentHTML('beforeend', '<div class="ctl">' + L.filter(([n]) => IND[n] !== id).map(([n, x, y]) =>
+        `<button class="plink" type="button" data-go="${IND[n]}" aria-label="${n}" style="left:${x - 14}px;top:${y - 12}px;width:${W[n] + 28}px;height:37px"></button>`).join('') + '</div>');
+    }
+  }
+
+  // Grids (4.11): "Turn off Grids" hides the violet columns and rows of the four grids (they fade out; the frames and
+  // lines stay), and turns them back on. The violet is a layer of its own over the background (slides/…-gv.webp: the
+  // Figma slide with the fills, cropped to the grids), so it can go without the rest.
+  { const fig = document.getElementById('graphic-system-13'), img = fig && fig.querySelector('.img');
+    if (img) {
+      img.classList.add('txt');
+      const [gx, gy, gw, gh] = [680, 350, 1200, 420], px = v => `calc(var(--k, .5) * ${v}px)`;
+      const lab = [...img.querySelectorAll('.tl > *')].find(el => /Turn off Grids/.test(el.textContent));
+      img.insertAdjacentHTML('beforeend', `<div class="gfill" style="left:${px(gx)};top:${px(gy)};width:${px(gw)};height:${px(gh)}"></div>`
+        + `<div class="ctl"><button class="gtog" type="button" aria-pressed="true" style="left:687px;top:226px;width:118px;height:32px">Turn off Grids</button></div>`);
+      const tog = img.querySelector('.gtog'), fill = img.querySelector('.gfill');
+      tog.addEventListener('click', () => {
+        const on = tog.getAttribute('aria-pressed') !== 'true';
+        tog.setAttribute('aria-pressed', on); fill.classList.toggle('off', !on);
+        const t = on ? 'Turn off Grids' : 'Turn on Grids'; tog.textContent = t; if (lab) lab.textContent = t;
+      });
+    }
+  }
 
   // Color modes and The magnifying glass: Percepta's mark in the tool, under a bar of modes (Figma's: a glass pill, the
   // choice in black). Color modes: the mark in Particles; a mode drawn anew is shown by a wave from the top, the old
@@ -1429,11 +1471,11 @@ body.folded main { margin-left: 0; padding-left: 72px; }
       // (One color is drawn first and shown; the other three are drawn after it, a breath apart, each kept as a picture.
       // A mode clicked before its picture is in is drawn right then, so a click always answers)
       let pics = {}, ov = null, cur = 'ink', anim = null, P = null, cv = null, lock = Promise.resolve();
-      const pic = v => pics[v] ? Promise.resolve(pics[v]) : (lock = lock.then(async () => { if (!pics[v]) { P.colorTo(v); await frames(2); pics[v] = copy(cv); } return pics[v]; }));
+      const pic = v => pics[v] ? Promise.resolve(pics[v]) : (lock = lock.then(async () => { if (!pics[v]) { P.colorTo(v); pics[v] = copy(cv); await frames(1); } return pics[v]; }));
       const showMode = async v => { const b = await pic(v); if (v !== cur || !ov) return; const from = copy(ov); still.matches ? ov.getContext('2d').drawImage(b, 0, 0) : wave(from, b); };
       near(async () => {
         const f = frame(TOOL_DIR, '?bare&' + MARK + '&color=ink'); P = await when(f, 'PixelBare');
-        await frames(3); cv = f.contentDocument.getElementById('cv'); pics.ink = copy(cv);
+        await frames(3); cv = f.contentDocument.getElementById('cv'); P.colorTo('ink'); pics.ink = copy(cv);
         ov = document.createElement('canvas'); ov.width = cv.width; ov.height = cv.height; box.append(ov);
         ov.getContext('2d').drawImage(pics.ink, 0, 0); box.classList.add('on');
         f.style.opacity = '0'; // (the tool under the pictures only draws them: left showing, its last mode peeked through the dots' soft edges, a coloured fringe on One color)

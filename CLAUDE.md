@@ -355,6 +355,20 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   3 stops (antes 9). Color muestra One color apenas está y dibuja los demás después; un modo cliqueado antes de estar
   se dibuja en el momento. Desde que llegás: Color ~1 s, la lupa ~3 s. La herramienta de Color queda oculta (opacidad 0) bajo
   las imágenes: visible, su último modo (Gradients, azul) asomaba por el borde suave de cada punto y One color se veía sucio.
+  **Arreglos de la A** (23/12, a pedido): en claro, la A vuelve a tener **cada slide en su marco** (borde, esquinas, 24 px
+  entre una y otra, sobre el gris de la página); el scroll infinito sin marcos queda solo en la B. 1.1 Logomark: copiar /
+  descargar centrados bajo el logo (`GET`, x 1238). **4.4 Following the shape** pasó a lo que tiene Figma ahora: tres
+  columnas con las Manzanas (`preset=blocks`) en Particles, Follow shape 1, 0,5 y 0 (en `TURNS`, se giran arrastrando;
+  el slider del puente y su precarga se borraron). En 4.4 y 4.5, las **píldoras** con el nombre de cada columna y las
+  **divisiones punteadas** son HTML sobre las herramientas (`TURN_UI`, `.tpill`, `.tdash`): las del fondo quedaban
+  tapadas. **4.6 Color modes**: `PixelBare.colorTo` dibuja en el momento (antes el brandbook copiaba el cuadro dos frames
+  después, y si el iframe oculto tardaba copiaba el modo anterior: no cambiaba de color). **4.11 Grids**: "Turn off Grids"
+  apaga y prende los rellenos violetas (una capa aparte, `slides/graphic-system-13-gv.webp`, `.gfill`; el texto pasa a
+  "Turn on Grids"). **Fotografía por industria** (Figma 7362:16311…16562): Industries, Healthcare, Finance, Government y
+  Supply Chain (`photography-03` a `-07`); las pestañas de abajo y los nombres sobre las fotos de Industries llevan a cada
+  una (`.plink`). En la B se ven como en la A. Se borraron Color modes de la paleta (`palette-05`) y Lifestyle
+  photography (`photography-02`): ya no están en Figma. En Figma hay una segunda Portrait photography (7400:3684), casi
+  igual a la primera: no entró.
 - `toolbar.js` — compartido: **barra de arriba** (Percepta · Pixel · Halftone; sumar una herramienta: `EXPLORATIONS`;
   sin Home), paletas, toggle claro / oscuro, panel DialKit, presets compartidos entre mitades, etc. `photo-preset/`
   sigue, sin enlaces: se abre por su dirección.
