@@ -246,8 +246,12 @@ body.folded .secs { left: 50vw; }
 .lay button:hover { color: #111; border-color: #c9c9c9; }
 .lay button[aria-pressed="true"] { background: #111; border-color: #111; color: #fafafa; font-weight: 500; }
 :root.dark .lay { display: none; }
+/* the Option A / B pills are hidden for now (23/12, asked for): the page opens in A; ?layout=b still shows B */
+.lay { display: none !important; }
 .side footer { align-items: center; justify-content: space-between; gap: 12px; }
-.log { max-width: 1480px; margin: 72px auto 0; border-top: 1px solid var(--line); padding-top: 20px; }
+/* the Changelog is hidden (23/12, asked for); it is still kept up to date */
+.log { display: none; }
+.log:not(*) { max-width: 1480px; margin: 72px auto 0; border-top: 1px solid var(--line); padding-top: 20px; }
 .log h2 { font: 400 28px/1.1 var(--serif); letter-spacing: -.01em; margin: 0 0 14px; }
 .log li { list-style: none; display: grid; grid-template-columns: 100px 1fr; gap: 12px; padding: 6px 0; color: var(--text-2); font-size: 13px; }
 .log ul { margin: 0; padding: 0; }
@@ -458,6 +462,7 @@ body.folded .secs { left: 50vw; }
       <li><time>2026-12-23</time>Every choice pill (the mode bars, the Light / Dark toggle, the Logo Mark and palette tabs, the industries) moves as the palette's format toggle: stretched across, then settling with a little give. By industry: its tab bar is HTML, and the industry chosen comes in with the stagger, its texts first and then its photos from left to right, top to bottom.</li>
       <li><time>2026-12-23</time>Option A: each slide in its own frame again (in light mode too, 24 px apart). 1.1 Logomark: the copy and download icons centred under the mark. 4.4 Following the shape, as Figma has it now: three columns of the same city block in Particles, Follow shape 1, 0.5 and 0, each turned by dragging, with its name in a pill and dashed dividers; 4.5 Built environments gets its pills and dashed dividers too. 4.6 Color modes changes colour again (each mode is drawn the moment it is asked for). 4.11 Grids: "Turn off Grids" hides the violet columns and rows and shows them again. Photography: Industries and By industry (one slide, its tabs switch Healthcare, Finance, Government and Supply Chain; the names on Industries' photos open it on theirs); Portrait photography up to date. Color modes (Palette) and Lifestyle photography, gone from Figma, are gone here too.</li>
       <li><time>2026-12-23</time>New cover (both options), and under its description a quiet "Look closer.": clicked, Particles' loupe opens over the cover (it follows the pointer, a click sets it down, the wheel changes its magnification; Esc or the next slide puts it away). Graphic System 4.11, 4.12 and 4.14 up to date with Figma.</li>
+      <li><time>2026-12-23</time>The Option A / Option B pills are hidden for now: the brandbook always opens in A. 9.8 Homepage, dark plays the full video (16 s) with the lens moving over the mission.</li>
       <li><time>2026-12-23</time>Logotype and Graphic System match Figma: 1.11 Logo on photography is back, four new mockups close Logotype (stickers, print, business cards, the dock), Covers moved to Graphic System with Taxi, Book and LinkedIn; Stationery and the lone app icon are gone.</li>
       <li><time>2026-12-23</time>Videos play by themselves in 9.3 Mode switch, 9.4 Motion &amp; interaction, 9.7 The lens as an Easter egg and 9.8 Homepage, dark. New chapter: Environmental Branding (8.1–8.5), and 7.2 Iconography in use. Every header carries its slide's number and chapter in order, and each cover lists its own slides.</li>
       <li><time>2026-12-23</time>4.6 Color modes: each mode is its own picture and the change is a clean wipe, so no colours mix. 4.9 Using the tool removed. 9.3 Mode switch and 10.1 X profile as in Figma.</li>
@@ -591,7 +596,7 @@ body.folded .secs { left: 50vw; }
   const setB = v => { root.classList.toggle('optb', v); lays.forEach(b => b.setAttribute('aria-pressed', (b.dataset.lay === 'b') === v)); store('bb-optb', v ? '1' : ''); };
   lays.forEach(b => b.onclick = () => setB(b.dataset.lay === 'b'));
   const qb = new URLSearchParams(location.search).get('layout');
-  setB(qb ? qb.toLowerCase() === 'b' : store('bb-optb') === '1');
+  setB(qb ? qb.toLowerCase() === 'b' : false);
   const saved = store('bb-dark'); setMode(saved ? saved === '1' : saved === '' ? false : root.dataset.theme === 'dark');
 
   // the index follows the slide in view: its chapter opens, the slide is marked
