@@ -335,8 +335,8 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   pisaba la columna de la paleta (le ponía Areal Mono y nowrap). **Las grillas de Layouts** son todas violeta (#7B52D4 al
   15 %, como en Figma): el sitio las tenía celeste grisáceo.
   **Section Slider** (23/12, a pedido; Figma 7464:19181, en Mission, Vision & Positioning): una píldora de vidrio fija
-  abajo al medio de la columna de las slides (`.secs`; relleno #FAFAFA al 5 %, desenfoque, sombra 12 px al 15 %, radio
-  48), siempre a la vista, en A y en B: el capítulo que se ve ("0. Introduction", "1. Logotype"…) con su miniatura y las
+  abajo al medio de la columna de las slides (`.secs`; relleno #FAFAFA, desenfoque, sombra 12 px al 15 %, radio
+  48; 23/12: el relleno al 50 %, al 5 % no se veía sobre las portadas negras), siempre a la vista, en A y en B: el capítulo que se ve ("0. Introduction", "1. Logotype"…) con su miniatura y las
   flechas de Figma al anterior / siguiente (scroll suave; mientras scrollea, las slides que pasa no le cambian el nombre:
   `secLock`). Al cambiar, el nombre nuevo entra del lado hacia donde va y el viejo sale por el otro (40 px, opacidad,
   desenfoque, 0,6 s, `cubic-bezier(.33, 0, .15, 1)`) y la píldora pasa suave al ancho nuevo (`secTo`). **La miniatura es

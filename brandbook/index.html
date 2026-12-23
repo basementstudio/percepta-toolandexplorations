@@ -225,12 +225,12 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 .bx { background: var(--pbg, #fafafa); }
 .bb { box-shadow: inset 0 0 0 1px #e3e3e3; z-index: 3; }
 .lay { display: flex; gap: 4px; }
-/* the section slider (Figma "Section Slider", 7464:19181): fixed at the foot of the deck, always there; it names the
+/* the section slider (Figma "Section Slider", 7464:19181; its fill at 50 %, 23/12: at 5 % it vanished over the black covers): fixed at the foot of the deck, always there; it names the
    chapter in view with its thumbnail (the index's own, one rule for both: [data-th]) and its arrows go to the chapter
    before or after. A new name slides in from the side it goes to while the old one leaves by the other, and the pill
    eases to the new width. */
 .secs { position: fixed; z-index: 30; bottom: 24px; left: calc(var(--side) + (100vw - var(--side)) / 2); translate: -50% 0; display: flex; align-items: center; gap: 0; height: 72px; padding: 12px; border-radius: 48px;
-  background: rgb(250 250 250 / .05); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 0 12px rgb(0 0 0 / .15); color: #111; transition: left .35s cubic-bezier(.3,.7,.2,1), background .35s, color .35s; }
+  background: rgb(250 250 250 / .5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 0 12px rgb(0 0 0 / .15); color: #111; transition: left .35s cubic-bezier(.3,.7,.2,1), background .35s, color .35s; }
 body.folded .secs { left: 50vw; }
 .secs > button { flex: none; width: 36px; height: 48px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 24px; background: none; color: inherit; cursor: pointer; transition: opacity .25s, background .25s; }
 .secs > button:hover { background: rgb(17 17 17 / .05); }
@@ -239,7 +239,7 @@ body.folded .secs { left: 50vw; }
 .secs .sw { position: relative; height: 48px; margin: 0 26px; overflow: hidden; transition: width .6s cubic-bezier(.33, 0, .15, 1); }
 .secs .si { position: absolute; left: 0; top: 0; height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 8px; white-space: nowrap; font: 400 11px/16px var(--font); letter-spacing: .005em; cursor: pointer; }
 .secs .si .th { flex: none; width: 24px; height: 24px; border-radius: 4px; background-color: #111; background-position: center; background-size: cover; }
-:root.dark .secs { background: rgb(17 17 17 / .35); color: #fafafa; box-shadow: 0 0 12px rgb(0 0 0 / .4), inset 0 1px 0 rgb(255 255 255 / .06); }
+:root.dark .secs { background: rgb(17 17 17 / .5); color: #fafafa; box-shadow: 0 0 12px rgb(0 0 0 / .4), inset 0 1px 0 rgb(255 255 255 / .06); }
 :root.dark .secs > button:hover { background: rgb(250 250 250 / .08); }
 @media (max-width: 860px) { .secs, body.folded .secs { left: 50vw; bottom: 16px; } }
 .lay button { height: 28px; padding: 0 12px; border: 1px solid #e3e3e3; border-radius: 999px; background: #fafafa; cursor: pointer; font: 400 12px/16px var(--font); color: #6e6e6e; transition: background .2s, color .2s, border-color .2s; }
