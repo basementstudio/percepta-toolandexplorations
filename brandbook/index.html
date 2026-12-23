@@ -297,6 +297,9 @@ body.folded .secs { left: 50vw; }
 /* A slide with the tool inside it: where Figma has a video, the tool itself (Particles in its bare mode) in an iframe, in
    screen pixels (not scaled: it draws at the screen's own resolution), under HTML controls drawn on the slide's grid. */
 .tool { position: absolute; overflow: hidden; }
+.vid { position: absolute; overflow: hidden; opacity: 0; transition: opacity .6s; }
+.vid.on { opacity: 1; }
+.vid video { position: absolute; object-fit: cover; display: block; }
 .tool.on { background: #fafafa; }
 .tool iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; opacity: 0; transition: opacity .6s; }
 .tool.on iframe { opacity: 1; }
@@ -455,6 +458,7 @@ body.folded .secs { left: 50vw; }
       <li><time>2026-12-23</time>Every choice pill (the mode bars, the Light / Dark toggle, the Logo Mark and palette tabs, the industries) moves as the palette's format toggle: stretched across, then settling with a little give. By industry: its tab bar is HTML, and the industry chosen comes in with the stagger, its texts first and then its photos from left to right, top to bottom.</li>
       <li><time>2026-12-23</time>Option A: each slide in its own frame again (in light mode too, 24 px apart). 1.1 Logomark: the copy and download icons centred under the mark. 4.4 Following the shape, as Figma has it now: three columns of the same city block in Particles, Follow shape 1, 0.5 and 0, each turned by dragging, with its name in a pill and dashed dividers; 4.5 Built environments gets its pills and dashed dividers too. 4.6 Color modes changes colour again (each mode is drawn the moment it is asked for). 4.11 Grids: "Turn off Grids" hides the violet columns and rows and shows them again. Photography: Industries and By industry (one slide, its tabs switch Healthcare, Finance, Government and Supply Chain; the names on Industries' photos open it on theirs); Portrait photography up to date. Color modes (Palette) and Lifestyle photography, gone from Figma, are gone here too.</li>
       <li><time>2026-12-23</time>New cover (both options), and under its description a quiet "Look closer.": clicked, Particles' loupe opens over the cover (it follows the pointer, a click sets it down, the wheel changes its magnification; Esc or the next slide puts it away). Graphic System 4.11, 4.12 and 4.14 up to date with Figma.</li>
+      <li><time>2026-12-23</time>Videos play by themselves in 9.3 Mode switch, 9.4 Motion &amp; interaction, 9.7 The lens as an Easter egg and 9.8 Homepage, dark. New chapter: Environmental Branding (8.1–8.5), and 7.2 Iconography in use. Every header carries its slide's number and chapter in order, and each cover lists its own slides.</li>
       <li><time>2026-12-23</time>4.6 Color modes: each mode is its own picture and the change is a clean wipe, so no colours mix. 4.9 Using the tool removed. 9.3 Mode switch and 10.1 X profile as in Figma.</li>
       <li><time>2026-12-23</time>9.1 Website direction and 9.8 Homepage, dark follow the slide template: light page, divider, text column and the art in a panel.</li>
       <li><time>2026-12-23</time>Updated from Figma: Introduction, 4.1 Particles, and the slides fixed in Figma (Type scale, Fallback fonts, ABC Arizona Mix, Color combinations, Primary colors, Grids, Expressive use, Portrait and Office photography, Vertical grid, Light &amp; dark mode): new backgrounds and texts; the index lists the new chapters and pages.</li>
@@ -506,10 +510,11 @@ body.folded .secs { left: 50vw; }
     // built below from PRIMARY / SHADES / NEUTRALS with the Hex · RGB · CMYK · Pantone toggle; its export stays in
     // slides/ as the picture shown before the script runs.
     { id: 'palette', t: 'Palette', s: [['palette-00', 'Cover', '6309:872'], ['palette-01', 'Colors', '7043:2662', 'palette'], ['palette-04', 'Color combinations', '6321:2984'], ['palette-06', 'Particle color', '7049:79']] },
-    { id: 'graphic-system', t: 'Graphic System', s: [['graphic-system-00', 'Cover', '6309:892'], ['graphic-system-01', 'Particles', '7108:519'], ['graphic-system-02', 'Look closer', '7101:79'], ['graphic-system-03', 'The dot', '7101:105'], ['graphic-system-04', 'Following the shape', '7101:151'], ['graphic-system-05', 'Built environments', '7101:244'], ['graphic-system-06', 'Color modes', '7101:332'], ['graphic-system-10', 'The magnifying glass: Halftone', '7321:13522'], ['graphic-system-11', 'The particle tool', '7200:16411'], ['graphic-system-13', 'Linework: Grids', '7272:9773'], ['graphic-system-14', 'Grids & dashed lines', '7216:21'], ['graphic-system-15', 'Linework in use', '7216:118'], ['graphic-system-16', 'Dotfont: PerceptaDots', '7216:209'], ['graphic-system-17', 'Expressive use', '7216:1227'], ['graphic-system-18', 'Dotfont posters', '7267:3421']] },
+    { id: 'graphic-system', t: 'Graphic System', s: [['graphic-system-00', 'Cover', '6309:892'], ['graphic-system-01', 'Particles', '7108:519'], ['graphic-system-02', 'Look closer', '7101:79'], ['graphic-system-03', 'The dot', '7101:105'], ['graphic-system-04', 'Following the shape', '7101:151'], ['graphic-system-05', 'Built environments', '7101:244'], ['graphic-system-06', 'Color modes', '7101:332'], ['graphic-system-10', 'The lens on type', '7321:13522'], ['graphic-system-11', 'The particle tool', '7200:16411'], ['graphic-system-13', 'Linework: Grids', '7272:9773'], ['graphic-system-14', 'Grids & dashed lines', '7216:21'], ['graphic-system-15', 'Linework in use', '7216:118'], ['graphic-system-16', 'Dotfont: PerceptaDots', '7216:209'], ['graphic-system-17', 'Expressive use', '7216:1227'], ['graphic-system-18', 'Dotfont posters', '7267:3421']] },
     { id: 'photography', t: 'Photography Style', nav: 'Photography', s: [['photography-00', 'Cover', '6309:922'], ['photography-01', 'Portrait photography', '7110:1095'], ['photography-02', 'Office photography', '7400:3684'], ['photography-03', 'Industries', '7362:16311'], ['photography-04', 'By industry', '7362:16379']] },
     { id: 'layouts', t: 'Layouts', s: [['layouts-00', 'Cover', '6309:1123'], ['layouts-01', 'Horizontal grid 8×8', '7111:4624'], ['layouts-02', 'Vertical grid 5×8', '7111:4701'], ['layouts-03', 'Social media grids', '7111:4836'], ['layouts-04', 'Social media posts', '7111:4918']] },
-    { id: 'iconography', t: 'Iconography', s: [['iconography-00', 'Cover', '6309:1143'], ['iconography-05', 'Material Symbols', '7272:5848'], ['iconography-06', 'Choosing an icon', '7272:5963'], ['iconography-07', 'Industries & AI', '7267:4274'], ['iconography-08', 'Shape & weight', '7267:4310']] },
+    { id: 'iconography', t: 'Iconography', s: [['iconography-00', 'Cover', '6309:1143'], ['iconography-05', 'Material Symbols', '7272:5848'], ['iconography-09', 'Iconography in use', '7115:5608'], ['iconography-06', 'Choosing an icon', '7272:5963'], ['iconography-07', 'Industries & AI', '7267:4274'], ['iconography-08', 'Shape & weight', '7267:4310']] },
+    { id: 'environmental', t: 'Environmental Branding', s: [['environmental-00', 'Cover', '7359:2570'], ['environmental-01', 'Glass frosting', '7359:2609'], ['environmental-02', 'Vinyl signage', '7359:2639'], ['environmental-03', 'Wall graphics', '7359:2669'], ['environmental-04', 'Retractable banners', '7359:2699'], ['environmental-05', 'Production guidelines', '7359:2729']] },
     { id: 'ui-design', t: 'Web Design', s: [['ui-design-00', 'Cover', '6309:1167'], ['ui-design-01', 'Website direction', '7154:10057'], ['ui-design-02', 'Light & dark mode', '7161:132'], ['ui-design-03', 'Mode switch', '7267:4971'], ['ui-design-04', 'Motion & interaction', '7161:1777'], ['ui-design-05', 'Industries', '7161:1821'], ['ui-design-06', 'Field Notes', '7161:1970'], ['ui-design-07', 'The lens as an Easter egg', '7306:2512'], ['ui-design-08', 'Homepage, dark', '7469:22559']] },
     { id: 'visual-system', t: 'Visual System', s: [['visual-system-00', 'Cover', '6309:1187'], ['visual-system-01', 'X profile', '7267:6404'], ['visual-system-02', 'LinkedIn company page', '7267:6443'], ['visual-system-03', 'Square posts', '7267:6479'], ['visual-system-04', 'Landscape posts', '7267:6533'], ['visual-system-05', 'Profile images & covers', '7267:6577'], ['visual-system-06', 'Event announcements', '7267:6627']] },
     { id: 'particles', t: 'Particle Tool', s: [['particles-00', 'Cover', '7411:6205'], ['particles-01', 'Meet Particles', '7411:6213'], ['particles-02', 'Pick a source', '7411:6221'], ['particles-03', 'Turn and frame it', '7411:6230'], ['particles-04', 'Zoom into the particle', '7411:6238'], ['particles-05', 'Shape the dots', '7411:6246'], ['particles-06', 'Light it', '7411:6254'], ['particles-07', 'Choose the color', '7411:6263'], ['particles-08', 'Look closer with the Loupe', '7411:6272'], ['particles-09', 'Animate with the Timeline', '7411:6281'], ['particles-10', 'Save and export', '7411:6289'], ['particles-11', 'Stuck? Open Info', '7411:6297']] },
@@ -1336,6 +1341,27 @@ body.folded .secs { left: 50vw; }
   // Slides whose panel is the tool itself, under a slider as Figma draws it (20/12: 483 × 71 at 1033, 890, half over
   // the panel's lower edge). Each says how the slider's place p (0 … 1) drives it: the zoom of Particles (Look closer),
   // or the particle drawn here (The dot).
+  // Slides with a video in Figma play it here (23/12, from the files the person shared): muted, looping, on their own,
+  // only while the slide is in view. Each: the file, its box on the slide ([x, y, w, h], where Figma has it), the corner
+  // radius, and, for a cropped one, the video's own box inside that window (Figma's crop: 9.7 shows a part of the title).
+  const VIDS = {
+    'ui-design-03': { src: 'videos/mode-switch.mp4', box: [663, 287, 1224, 688], r: 7 },
+    'ui-design-04': { src: 'videos/team.mp4', box: [663, 287, 1222, 712], r: 7 },
+    'ui-design-07': { src: 'videos/lens-title.mp4', box: [1091, 450, 444, 137], r: 0, crop: [-38.3, -41.6, 482.3, 178.7] },
+    'ui-design-08': { src: 'videos/homepage-dark.mp4', box: [663, 287, 1224, 713], r: 7 },
+  };
+  Object.entries(VIDS).forEach(([id, v]) => {
+    const fig = document.getElementById(id); if (!fig) return;
+    const img = fig.querySelector('.img'), px = n => `calc(var(--k, .5) * ${n}px)`, [x, y, w, h] = v.box;
+    img.classList.add('txt');
+    const c = v.crop, vs = c ? `left:${px(c[0])};top:${px(c[1])};width:${px(c[2])};height:${px(c[3])}` : 'inset:0;width:100%;height:100%';
+    img.insertAdjacentHTML('beforeend', `<div class="vid" style="left:${px(x)};top:${px(y)};width:${px(w)};height:${px(h)};border-radius:${px(v.r)}">`
+      + `<video muted loop playsinline preload="none" style="${vs}"></video></div>`);
+    const el = img.querySelector('.vid video');
+    new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { el.src = v.src; el.preload = 'auto'; } }, { rootMargin: '1500px 0px' }).observe(fig);
+    new IntersectionObserver(es => { const on = es.some(e => e.isIntersecting); if (on && el.src) el.play().catch(() => {}); else el.pause(); }, { threshold: .2 }).observe(fig);
+    el.addEventListener('loadeddata', () => el.parentNode.classList.add('on'));
+  });
   const BOX = [662, 287, 1225, 638], SLIDER = [1033, 890];
   const TOOLS = {
     'graphic-system-02': { kind: 'zoom', label: 'From afar to up close', ends: [['From afar', 0], ['Up close', 1]],

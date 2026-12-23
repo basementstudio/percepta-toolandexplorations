@@ -355,6 +355,17 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   1226 × 690 en 662, 286) y en el sitio; 10.1 X profile, al día. En Figma, todos los frames de la sección Option B
   (7137:917) se escalaron a 1920 de ancho (`rescale`). **Videos**: en Figma, 9.1 (oculto), 9.3, 9.4, 9.5 y 9.7 tienen
   videos, pero el MCP de Figma no los deja bajar (solo la imagen fija): en el sitio son imagen hasta tener los MP4.
+  **Videos, Environmental Branding y headers** (23/12, a pedido): los videos de Figma los pasó la persona por Drive
+  (`brandbook/videos/`, recomprimidos a H.264 sin audio): `mode-switch` (9.3), `team` (9.4), `lens-title` (9.7, el
+  recorte de Figma: el video más grande que su ventana, `crop`) y `homepage-dark` (9.8). `VIDS` en `index.html`: se
+  reproducen solos, mudos y en loop, solo con la slide a la vista (se piden 1500 px antes). 9.5 Industries no tiene video
+  todavía. Capítulo nuevo **Environmental Branding** (`environmental-00` a `-05`, Figma 7359:2570…2729; miniatura
+  `slides/thumbs/environmental.webp`) entre Iconography y Web Design, y **7.2 Iconography in use** (`iconography-09`,
+  7115:5608). **Headers**: el número de cada slide es el capítulo (su lugar en `CHAPTERS`, Introduction 0) y su orden
+  entre las slides que no son portada; el capítulo, su título (se reescribieron en `texts.js` y en el `texts.json` del
+  build). Cada portada lista sus slides (números y nombres de `CHAPTERS`; antes varias repetían la de Logotype). En Figma,
+  Graphic System 4.10–4.14 pasaron a 4.9–4.13. Al clonar en Figma: una copia recién hecha no trae todavía el interior
+  de sus instancias ni algunas imágenes; ocultar los textos en una segunda llamada y por posición, no por índice.
   **Section Slider** (23/12, a pedido; Figma 7464:19181, en Mission, Vision & Positioning): una píldora de vidrio fija
   abajo al medio de la columna de las slides (`.secs`; relleno #FAFAFA, desenfoque, sombra 12 px al 15 %, radio
   48; 23/12: el relleno al 50 %, al 5 % no se veía sobre las portadas negras), siempre a la vista, en A y en B: el capítulo que se ve ("0. Introduction", "1. Logotype"…) con su miniatura y las
