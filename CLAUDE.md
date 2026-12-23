@@ -323,6 +323,17 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   leída como en Particles: celdas de 16 px de la slide, cada una la partícula (`PrismSprite.radial`, abierta) del tamaño
   de su tinta y de su color, con el vidrio de la lupa (`PrismSprite.lens`); lee `slides/intro-01-full.webp` (la captura
   de Figma con los textos). Código en `index.html` (`.lc`, `.lcv`).
+  **Contenido a y 286** (23/12, a pedido: "q los textos q están ubicados en y:156 y los frames q estan ubicados ahi bajen a
+  286"): en Figma, en todas las slides con Header (y las de Particle Tool), lo que arrancaba en y 156 (título, columna
+  izquierda, paneles) arranca en 286; la punteada sigue en 139 y los paneles se acortaron (terminan donde terminaban:
+  1036, 926…), con su contenido corrido o comprimido. En el sitio: fondos y `texts.js` nuevos; `FRAME` en y 286 (con los
+  pies nuevos), `PANEL` de Layouts y el panel por defecto de la B en 286, Portrait photography deja `TOPB` (ahora tiene
+  columna). En Logotype 01–05 el interior del panel es el del fondo anterior corrido como Figma (dy 65, 147 en la grilla,
+  130 en Brandmark; Logomark además 60 a la derecha, centrado); `GRIDS`, `MARKS`, `WM`, `REPLAY`, `GET` (ahora con su y),
+  las capas `logotype-02-gv/-gh`, `BOX` (638 de alto), `TURNS`, `TURN_UI`, `MBOX` / `MBAR_Y` y la paleta viva (`.lc`,
+  `.pri`, `.shd`, `.neu`, más bajas y más apretadas) siguieron. El botón LOOK CLOSER (`.lc` del cover) quedó bajo `.lcw`:
+  pisaba la columna de la paleta (le ponía Areal Mono y nowrap). **Las grillas de Layouts** son todas violeta (#7B52D4 al
+  15 %, como en Figma): el sitio las tenía celeste grisáceo.
   **Option B en Figma completa** (23/12, a pedido): en la sección Option B (7137:917) están todas las slides de la A que
   faltaban (45: Logotype 13–17, Graphic System 4.1 y 4.8–4.15 y los afiches, Photography por industria ×5, Iconography
   7.1–7.5, Environmental Branding 8.1–8.5 en una fila nueva, Web Design 9.1–9.8 y Visual System 10.1–10.6), clonando la
