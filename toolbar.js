@@ -420,9 +420,12 @@
       for (const sc of host.querySelectorAll(':scope > section')) sc.classList.toggle('pdk-m', ![...sc.querySelectorAll('input, select, button, canvas, .palette, .pal-sets')].some(e => !e.closest('.pdk-m') && shown(e)));
       const foot = aside.querySelector('footer'); if (foot) foot.classList.toggle('pdk-m', ![...foot.querySelectorAll('button, input')].some(e => !e.closest('.pdk-m')));
       // the dials start from the tool as it is now (never the other way round: a rebuild must not move the tool)
-      for (const l of next) if (!l.action) l.last = l.get();
+      // (a link kept from before keeps what its dial shows, so a change the tool made meanwhile, such as Turn after a
+      // drag, still reaches the dial below: taking the tool's value here would swallow it and leave the dial behind)
+      const shown0 = new Map(kit ? links.map(l => [l.g + '/' + l.k, l.last]) : []);
+      for (const l of next) if (!l.action) l.last = shown0.has(l.g + '/' + l.k) ? shown0.get(l.g + '/' + l.k) : l.get();
       links = next;
-      if (s === sig && kit) return;
+      if (s === sig && kit) return pull();
       sig = s;
       const config = {};
       for (const l of links) { config[l.g] = config[l.g] || {}; config[l.g][l.k] = l.def; }

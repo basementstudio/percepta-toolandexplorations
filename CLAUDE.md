@@ -141,7 +141,7 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
 - `stipple3d.js` (render 3D a puntos), `prism-sprite.js`, `video-source.js`, `gif-media.js`, `vendor/` (DialKit,
   mp4-muxer, omggif), `presets.json` + `scripts/dev.mjs` (presets compartidos).
 - **Versión en los scripts compartidos** (19/12): cada página carga `toolbar.js`, `stipple3d.js`, `prism-sprite.js`,
-  `video-source.js` y `gif-media.js` con `?v=AAAAMMDD` (y `index.html` sus dos iframes también; el de `pixel-model/` va en `?v=20261224`, `toolbar.js` también). **Al cambiar uno, subí la
+  `video-source.js` y `gif-media.js` con `?v=AAAAMMDD` (y `index.html` sus dos iframes también; el de `pixel-model/` va en `?v=20261225`, `toolbar.js` también). **Al cambiar uno, subí la
   versión en todas las páginas.** Así una página guardada en el caché del navegador sigue pidiendo los scripts de su
   época y nunca se mezcla con los nuevos: tras la limpieza del 18/12, la página vieja de Particles con el `toolbar.js`
   nuevo rompía la timeline entera (no abría, los desplegables no andaban).
@@ -179,7 +179,7 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
 
 - El panel derecho es **DialKit** (`vendor/dialkit`): `toolbar.js` refleja los controles nativos del `<aside>` como
   diales. Para sumar un parámetro: agregá el control nativo (slider en `SLIDERS`, `.seg`, `<select>`, botón) y aparece.
-  Rótulos largos: acortalos en el mapa `SHORT` de `toolbar.js`. Solo el dial que se mueve llega a la herramienta.
+  Rótulos largos: acortalos en el mapa `SHORT` de `toolbar.js`. Solo el dial que se mueve llega a la herramienta. **Los diales siguen a la herramienta** (23/12): girar arrastrando actualiza Turn y Tilt en el panel (antes quedaban en 0: un rebuild del panel tomaba el valor nuevo como ya mostrado y nunca lo pasaba al dial; ahora cada dial conserva lo que muestra y el rebuild lo actualiza, `build` → `pull`).
 - Lo que se saca de la interfaz pero el código sigue leyendo va envuelto en `.gone` (queda en su valor fijo). Lo que ya
   no lee nadie se borra del código (18/12, a pedido: "limpiá lo que no se usa"; queda en el historial de git).
 - **Escala** (slider) hasta ×12.
