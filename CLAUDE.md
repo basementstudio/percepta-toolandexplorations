@@ -305,6 +305,15 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   personality, The brand concept) va a 16 px / 20,8 (`.b16`, solo bajo `.optb`); cada párrafo queda en su lugar de Figma.
   **Stagger del índice** (22/12): al abrirse un capítulo, sus slides entran una tras otra (suben 12 px y aparecen, 0,7 s,
   hasta 40 ms entre una y otra; `openCh`).
+  **Layout nuevo del Figma** (23/12, a pedido: "llevá estos ajustes al artifact… no toques las animaciones ni lo interactivo"):
+  en Figma el header es un componente (Header, 7373:33), la línea punteada (Divider) está en y 139, el título y el texto de la
+  columna izquierda arrancan en y 156 y cada panel es el componente Panel (blanco, borde Neutral 200, radio 8) con su borde de
+  arriba en y 156. En el sitio: fondos nuevos (copias temporales con los textos HTML en opacidad 0, borradas después) y
+  `texts.js` releído. En Logotype 01–05 y Graphic System 02–07 el interior del panel es el del fondo anterior, corrido
+  con el panel (19–20 px arriba; en Logotype el gris #F6 pasado a #FAFAFA): así no aparecen horneadas la grilla, la wordmark
+  ni los íconos de copiar, que son HTML. Las coordenadas de las grillas (`GRIDS`), `MARKS`, `WM`, `REPLAY`, `GET` (858),
+  `BOX` (y 157), `TURNS` y `MBOX` (adentro del borde, 748 de alto) se corrieron igual. `PANEL` quedó solo para Layouts;
+  el resto está en `FRAME` (las líneas del borde), y la B recorta dos píxeles adentro (uno solo dejaba asomar el borde).
   **Slides con la herramienta adentro** (18/12, a pedido: "que no sea mp4, que la tool esté embebida"): donde la slide de
   Figma tiene un video de la herramienta, va la herramienta misma: Particles en **modo bare** (`pixel-model/?bare`: solo
   el cuadro, sin barras ni panel, llenando la ventana; la dirección da fuente, proporción y vista: `preset`, `aspect`,
