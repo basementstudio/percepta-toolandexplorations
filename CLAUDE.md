@@ -319,9 +319,12 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   descripción, **"LOOK CLOSER."** (Areal Mono 12, #E3E3E3, casi oculto; al pasar el mouse, #111 al 60 %): al cliquearlo
   se abre **la lupa de Particles** sobre la cover (escala de 0 a 100 %, 0,6 s, `cubic-bezier(.65, 0, .35, 1)`): sigue al
   puntero (sin cursor), un clic la apoya (apoyada se arrastra; un clic sobre ella la levanta), la rueda sobre ella cambia
-  el Aumento (×1,25 a ×16, ×3 al abrir). Se va con Esc o al dejar la slide (menos del 60 % a la vista). Adentro, la cover
-  leída como en Particles: celdas de 7 px de la slide (23/12, a pedido; antes 16), cada una la partícula (`PrismSprite.radial`, abierta) del tamaño
-  de su tinta y de su color, con el vidrio de la lupa (`PrismSprite.lens`); lee `slides/intro-01-full.webp` (la captura
+  el Aumento. Se va con Esc o al dejar la slide (menos del 60 % a la vista). Adentro, la cover
+  leída **como la lupa de Halftone** (23/12, a pedido: "quiero q se vea así, con esta densidad", la de Halftone
+  con celda 7 y Aumento ×1,25): trama a 45° de celdas de 3,7 px de la slide (tantos puntos por letra como la celda 7 de
+  Halftone en su texto), cada punto con el área de Halftone (mín 6 %, máx 95 %, Contraste 1,15, la slide suavizada media
+  celda, el papel limpio), en el color de su tinta y hecho de la partícula como en Halftone (disco plano hasta 8 px en la
+  lupa de 170, abierta desde 48; `unit`, `sprite`); arranca en ×1,25 y la rueda llega a ×48 (antes: celdas de 16, ×3), con el vidrio de la lupa (`PrismSprite.lens`); lee `slides/intro-01-full.webp` (la captura
   de Figma con los textos). Código en `index.html` (`.lc`, `.lcv`).
   **Contenido a y 286** (23/12, a pedido: "q los textos q están ubicados en y:156 y los frames q estan ubicados ahi bajen a
   286"): en Figma, en todas las slides con Header (y las de Particle Tool), lo que arrancaba en y 156 (título, columna
