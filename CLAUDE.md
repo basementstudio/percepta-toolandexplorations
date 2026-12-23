@@ -323,6 +323,13 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   leída como en Particles: celdas de 16 px de la slide, cada una la partícula (`PrismSprite.radial`, abierta) del tamaño
   de su tinta y de su color, con el vidrio de la lupa (`PrismSprite.lens`); lee `slides/intro-01-full.webp` (la captura
   de Figma con los textos). Código en `index.html` (`.lc`, `.lcv`).
+  **Option B en Figma completa** (23/12, a pedido): en la sección Option B (7137:917) están todas las slides de la A que
+  faltaban (45: Logotype 13–17, Graphic System 4.1 y 4.8–4.15 y los afiches, Photography por industria ×5, Iconography
+  7.1–7.5, Environmental Branding 8.1–8.5 en una fila nueva, Web Design 9.1–9.8 y Visual System 10.1–10.6), clonando la
+  plantilla de la B (Following the shape, 7248:1904: fila Text con título Arizona 62,7 y texto Areal 20,07 #9D9D9D a la
+  derecha; Frame 2329 × 1130) con el arte de la A escalado ×1,255 (o lo que entre) y centrado, sin el borde de su panel.
+  El plugin de Figma no puede cargar las ABC (ni editar textos con ellas): los títulos y textos se crean con
+  `html_to_figma` (HTML con las fuentes embebidas: así quedan en Arizona / Areal) y se mueven a su lugar.
   **Slides con la herramienta adentro** (18/12, a pedido: "que no sea mp4, que la tool esté embebida"): donde la slide de
   Figma tiene un video de la herramienta, va la herramienta misma: Particles en **modo bare** (`pixel-model/?bare`: solo
   el cuadro, sin barras ni panel, llenando la ventana; la dirección da fuente, proporción y vista: `preset`, `aspect`,
