@@ -320,7 +320,7 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   se abre **la lupa de Particles** sobre la cover (escala de 0 a 100 %, 0,6 s, `cubic-bezier(.65, 0, .35, 1)`): sigue al
   puntero (sin cursor), un clic la apoya (apoyada se arrastra; un clic sobre ella la levanta), la rueda sobre ella cambia
   el Aumento (×1,25 a ×16, ×3 al abrir). Se va con Esc o al dejar la slide (menos del 60 % a la vista). Adentro, la cover
-  leída como en Particles: celdas de 16 px de la slide, cada una la partícula (`PrismSprite.radial`, abierta) del tamaño
+  leída como en Particles: celdas de 7 px de la slide (23/12, a pedido; antes 16), cada una la partícula (`PrismSprite.radial`, abierta) del tamaño
   de su tinta y de su color, con el vidrio de la lupa (`PrismSprite.lens`); lee `slides/intro-01-full.webp` (la captura
   de Figma con los textos). Código en `index.html` (`.lc`, `.lcv`).
   **Contenido a y 286** (23/12, a pedido: "q los textos q están ubicados en y:156 y los frames q estan ubicados ahi bajen a
