@@ -337,6 +337,11 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   `.pri`, `.shd`, `.neu`, más bajas y más apretadas) siguieron. El botón LOOK CLOSER (`.lc` del cover) quedó bajo `.lcw`:
   pisaba la columna de la paleta (le ponía Areal Mono y nowrap). **Las grillas de Layouts** son todas violeta (#7B52D4 al
   15 %, como en Figma): el sitio las tenía celeste grisáceo.
+  **Slides acomodadas en Figma** (23/12, a pedido: "armalos en el brandbook como están en figma"): Introduction (el índice
+  con los capítulos nuevos), 4.1 Particles y las que se corrigieron en Figma (2.1, 2.4, 2.6, 3.1, 3.4, 4.10, 4.14, 5.1, 5.2,
+  6.2, 9.2): fondos y `texts.js` nuevos. 4.10 Grids bajó a y 286 (`FRAME`, la capa violeta `gfill` en y 434 y el botón
+  Turn off Grids en 310); la paleta (3.1) son seis filas de 128,33 desde 286 y el selector de formato flota en y 895,
+  encima, como en Figma. La 3.1 no se puede copiar en Figma (fuente ABC Areal Medium sin cargar): su fondo sigue.
   **Section Slider** (23/12, a pedido; Figma 7464:19181, en Mission, Vision & Positioning): una píldora de vidrio fija
   abajo al medio de la columna de las slides (`.secs`; relleno #FAFAFA, desenfoque, sombra 12 px al 15 %, radio
   48; 23/12: el relleno al 50 %, al 5 % no se veía sobre las portadas negras), siempre a la vista, en A y en B: el capítulo que se ve ("0. Introduction", "1. Logotype"…) con su miniatura y las

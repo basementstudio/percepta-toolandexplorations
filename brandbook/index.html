@@ -388,8 +388,8 @@ body.folded .secs { left: 50vw; }
 .pri .row .cp:hover, .cell .cp:hover { transform: scale(1.15); }
 @media (hover: none) { .pri .row :is(.fmt, .val, .cp), .cell :is(.val, .cp) { opacity: 1; transform: none; filter: none; } }
 /* primary colors */
-.pri { position: absolute; left: 662px; top: 276px; width: 1226px; }
-.pri .row { height: 109.33px; display: flex; align-items: center; padding: 0 20px 0 16px; gap: 10px; position: relative; overflow: hidden; }
+.pri { position: absolute; left: 662px; top: 286px; width: 1226px; }
+.pri .row { height: 128.33px; display: flex; align-items: center; padding: 0 20px 0 16px; gap: 10px; position: relative; overflow: hidden; }
 .pri .row b { font-weight: 500; font-size: 14px; flex: 1; }
 .pri .row .fmt { font-weight: 500; font-size: 13px; }
 .pri .row .val { font-size: 13px; min-width: 1px; margin-right: 12px; }
@@ -410,7 +410,7 @@ body.folded .secs { left: 50vw; }
 .neu .lv { font: 400 12px/44px var(--mono); color: #9a9a9a; text-align: right; }
 .neu .cell { height: 44px; }
 /* the format toggle */
-.fmtgl { position: absolute; left: 1110px; top: 946px; height: 62px; padding: 11px; display: flex; gap: 0; border-radius: 999px; background: #fff; box-shadow: 0 10px 30px rgba(17,17,17,.06), 0 0 0 1px rgba(17,17,17,.03); isolation: isolate; }
+.fmtgl { position: absolute; left: 1109px; top: 895px; z-index: 2; height: 62px; padding: 11px; display: flex; gap: 0; border-radius: 999px; background: #fff; box-shadow: 0 10px 30px rgba(17,17,17,.06), 0 0 0 1px rgba(17,17,17,.03); isolation: isolate; }
 .fmtgl button { position: relative; z-index: 1; height: 40px; padding: 0 23px; border: 0; background: none; border-radius: 999px; font: 400 13px var(--font); color: #9a9a9a; cursor: pointer; transition: color .35s; }
 .fmtgl button:hover { color: #111; }
 .fmtgl button[aria-pressed="true"] { color: #fafafa; }
@@ -455,6 +455,7 @@ body.folded .secs { left: 50vw; }
       <li><time>2026-12-23</time>Every choice pill (the mode bars, the Light / Dark toggle, the Logo Mark and palette tabs, the industries) moves as the palette's format toggle: stretched across, then settling with a little give. By industry: its tab bar is HTML, and the industry chosen comes in with the stagger, its texts first and then its photos from left to right, top to bottom.</li>
       <li><time>2026-12-23</time>Option A: each slide in its own frame again (in light mode too, 24 px apart). 1.1 Logomark: the copy and download icons centred under the mark. 4.4 Following the shape, as Figma has it now: three columns of the same city block in Particles, Follow shape 1, 0.5 and 0, each turned by dragging, with its name in a pill and dashed dividers; 4.5 Built environments gets its pills and dashed dividers too. 4.6 Color modes changes colour again (each mode is drawn the moment it is asked for). 4.11 Grids: "Turn off Grids" hides the violet columns and rows and shows them again. Photography: Industries and By industry (one slide, its tabs switch Healthcare, Finance, Government and Supply Chain; the names on Industries' photos open it on theirs); Portrait photography up to date. Color modes (Palette) and Lifestyle photography, gone from Figma, are gone here too.</li>
       <li><time>2026-12-23</time>New cover (both options), and under its description a quiet "Look closer.": clicked, Particles' loupe opens over the cover (it follows the pointer, a click sets it down, the wheel changes its magnification; Esc or the next slide puts it away). Graphic System 4.11, 4.12 and 4.14 up to date with Figma.</li>
+      <li><time>2026-12-23</time>Updated from Figma: Introduction, 4.1 Particles, and the slides fixed in Figma (Type scale, Fallback fonts, ABC Arizona Mix, Color combinations, Primary colors, Grids, Expressive use, Portrait and Office photography, Vertical grid, Light &amp; dark mode): new backgrounds and texts; the index lists the new chapters and pages.</li>
       <li><time>2026-12-23</time>Cover: inside Look closer's loupe the cover reads as Halftone's loupe does (a fine screen at 45°, each dot as big as the tone under it, each one the particle), from ×1.25 up to ×48.</li>
       <li><time>2026-12-23</time>The section slider: a glass pill fixed at the foot of the page names the chapter in view (0. Introduction, 1. Logotype…) with its thumbnail, the index's own; its arrows go to the chapter before or after, and the name slides over smoothly.</li>
       <li><time>2026-12-23</time>Content down to y 286: on every slide the title, the left column and the panels start lower, the dashed line staying where it was; the panels are shorter to keep their foot. The Layouts grids are Figma's violet everywhere (they were blue-grey here).</li>
@@ -708,7 +709,7 @@ body.folded .secs { left: 50vw; }
     'logotype-01': [662, 286, 1887, 1035], 'logotype-02': [662, 286, 1887, 1035], 'logotype-24': [662, 286, 1887, 1035], 'logotype-03': [662, 286, 1887, 1035], 'logotype-04': [662, 286, 1887, 1035], 'logotype-05': [662, 286, 1887, 1035], 'logotype-06': [662, 286, 1887, 1035], 'logotype-08': [662, 286, 1887, 1035], 'logotype-12': [662, 286, 1887, 1035], 'logotype-13': [662, 286, 1887, 1035], 'typography-06': [662, 286, 1887, 1035],
     'graphic-system-02': [661, 286, 1887, 925], 'graphic-system-03': [661, 286, 1887, 925], 'graphic-system-04': [661, 286, 1887, 925],
     'graphic-system-05': [662, 286, 1887, 1035], 'graphic-system-06': [662, 286, 1887, 1035], 'graphic-system-10': [662, 286, 1887, 1035],
-    'graphic-system-11': [662, 286, 1887, 925], 'graphic-system-12': [662, 286, 1887, 925], 'graphic-system-15': [662, 286, 1887, 925], 'graphic-system-13': [661, 202, 1886, 901],
+    'graphic-system-11': [662, 286, 1887, 925], 'graphic-system-12': [662, 286, 1887, 925], 'graphic-system-15': [662, 286, 1887, 925], 'graphic-system-13': [661, 286, 1886, 985],
     'graphic-system-14': [662, 286, 1887, 924], 'graphic-system-16': [662, 286, 1887, 985],
     'iconography-05': [662, 286, 1887, 925], 'iconography-06': [662, 286, 1887, 925], 'iconography-07': [662, 286, 1887, 925], 'iconography-08': [662, 286, 1887, 925],
     'ui-design-04': [662, 286, 1885, 999], 'ui-design-05': [662, 286, 1887, 1000], 'ui-design-07': [661, 286, 1886, 1000] };
@@ -1540,10 +1541,10 @@ body.folded .secs { left: 50vw; }
   { const fig = document.getElementById('graphic-system-13'), img = fig && fig.querySelector('.img');
     if (img) {
       img.classList.add('txt');
-      const [gx, gy, gw, gh] = [680, 350, 1200, 420], px = v => `calc(var(--k, .5) * ${v}px)`;
+      const [gx, gy, gw, gh] = [680, 434, 1200, 420], px = v => `calc(var(--k, .5) * ${v}px)`;
       const lab = [...img.querySelectorAll('.tl > *')].find(el => /Turn off Grids/.test(el.textContent));
       img.insertAdjacentHTML('beforeend', `<div class="gfill" style="left:${px(gx)};top:${px(gy)};width:${px(gw)};height:${px(gh)}"></div>`
-        + `<div class="ctl"><button class="gtog" type="button" aria-pressed="true" style="left:687px;top:226px;width:118px;height:32px">Turn off Grids</button></div>`);
+        + `<div class="ctl"><button class="gtog" type="button" aria-pressed="true" style="left:687px;top:310px;width:118px;height:32px">Turn off Grids</button></div>`);
       const tog = img.querySelector('.gtog'), fill = img.querySelector('.gfill');
       tog.addEventListener('click', () => {
         const on = tog.getAttribute('aria-pressed') !== 'true';
