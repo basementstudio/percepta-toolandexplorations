@@ -376,6 +376,11 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   brandbook abre siempre en A (no lee lo guardado; `?layout=b` todavía muestra la B). El video de 9.8 es la versión
   corregida que la persona subió al Drive (16 s, 1226 × 716). El **Changelog** está oculto (`.log`, `display: none`;
   se sigue anotando).
+  **Typography sin 2.4 y cierre** (23/12, a pedido): se borró Type hierarchy in use (`typography-04`): Typography es
+  2.1–2.7, como en Figma (2.6 Fallback fonts in use y 2.7 Fallback typefaces, rehechas). Rehechas de Figma: 4.1
+  Particles (título grande arriba, partículas arriba a la derecha), Particle color (`palette-06`; en el sitio 3.3) y 8.1,
+  8.2, 8.5. Al final del todo, **Thank you!** (`closing-01`, Figma 7267:9449; en `particles`, sin header y fuera de la
+  lista de la portada).
   **Section Slider** (23/12, a pedido; Figma 7464:19181, en Mission, Vision & Positioning): una píldora de vidrio fija
   abajo al medio de la columna de las slides (`.secs`; relleno #FAFAFA, desenfoque, sombra 12 px al 15 %, radio
   48; 23/12: el relleno al 50 %, al 5 % no se veía sobre las portadas negras), siempre a la vista, en A y en B: el capítulo que se ve ("0. Introduction", "1. Logotype"…) con su miniatura y las
