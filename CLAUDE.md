@@ -342,6 +342,10 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   6.2, 9.2): fondos y `texts.js` nuevos. 4.10 Grids bajó a y 286 (`FRAME`, la capa violeta `gfill` en y 434 y el botón
   Turn off Grids en 310); la paleta (3.1) son seis filas de 128,33 desde 286 y el selector de formato flota en y 895,
   encima, como en Figma. La 3.1 no se puede copiar en Figma (fuente ABC Areal Medium sin cargar): su fondo sigue.
+  **9.1 y 9.8 en la plantilla** (23/12, a pedido: "acomodá el 9.1 y el 9.9"; el 9.9 era la "Slide 49", 9.8 en su
+  header): en Figma, 9.1 pasó de página negra a la plantilla (papel claro, punteada, textos #111, el arte oscuro en un panel
+  de 1226 × 715 en 662, 286, borde #CBCBCB, radio 8) y la 9.8 (7469:22559, "Homepage, dark") igual, con su texto nuevo
+  (escrito por Claude, revisable). En el sitio, `ui-design-08` es ese nodo (antes 7176:15996, que ya no existe); los dos en `FRAME`.
   **Section Slider** (23/12, a pedido; Figma 7464:19181, en Mission, Vision & Positioning): una píldora de vidrio fija
   abajo al medio de la columna de las slides (`.secs`; relleno #FAFAFA, desenfoque, sombra 12 px al 15 %, radio
   48; 23/12: el relleno al 50 %, al 5 % no se veía sobre las portadas negras), siempre a la vista, en A y en B: el capítulo que se ve ("0. Introduction", "1. Logotype"…) con su miniatura y las
