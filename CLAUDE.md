@@ -384,7 +384,11 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   la barra de pestañas es HTML (`.mbar.ibar`; la del fondo se borró: `slides/photography-ind.webp` es la slide sin fotos
   ni barra) y cada industria son sus textos y sus fotos, cada foto un recorte de su slide de Figma (`PHOTOS`): la
   elegida entra con el stagger (`rise`), primero los textos y después las fotos de izquierda a derecha y de arriba
-  abajo; también al llegar a la slide. En la B se ven como en la A. Se borraron Color modes de la paleta (`palette-05`) y Lifestyle
+  abajo; también al llegar a la slide. **Stagger más suave** (23/12, a pedido: "más sutil, un poco más lenta, menos
+  violenta"): 1,4 s, sube 8 px, 70 ms entre pieza y pieza, curva `cubic-bezier(.33, 0, .15, 1)` (`soft`). Antes de
+  entrar, todo oculto (`.wait`: antes se veía entero un momento y desaparecía); se rearma al salir de la vista (menos del
+  5 %; antes solo al irse del todo, y volviendo de la slide de al lado no corría: "se bugea y no vuelve a cargar"); las
+  fotos de las otras industrias se piden al abrir. En la B se ven como en la A. Se borraron Color modes de la paleta (`palette-05`) y Lifestyle
   photography (`photography-02`): ya no están en Figma. En Figma hay una segunda Portrait photography (7400:3684), casi
   igual a la primera: no entró.
 - `toolbar.js` — compartido: **barra de arriba** (Percepta · Pixel · Halftone; sumar una herramienta: `EXPLORATIONS`;

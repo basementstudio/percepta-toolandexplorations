@@ -303,6 +303,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 .gfill.off { opacity: 0; }
 .ind { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform: scale(var(--k, .5)); transform-origin: 0 0; visibility: hidden; pointer-events: none; }
 .ind.on { visibility: visible; }
+.slide.wait .ind .ph, .slide.wait .ind .tl > div { opacity: 0; }
 .ind .tl { transform: none; }
 .ind .ph { position: absolute; background-size: 1920px 1080px; background-repeat: no-repeat; }
 .ibar button { font-size: 12px; }
@@ -430,6 +431,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   <section class="log">
     <h2>Changelog</h2>
     <ul>
+      <li><time>2026-12-23</time>By industry: a gentler stagger (longer, a shorter rise, a slow start); it no longer shows everything for a moment before playing, and it plays again whenever the slide comes back into view. The other industries' photos load ahead.</li>
       <li><time>2026-12-23</time>Graphic System: 4.7 The magnifying glass removed (the lens on type, after it, covers it). Photography: Office photography, after Portrait photography.</li>
       <li><time>2026-12-23</time>Cover: "Look closer." is now a bigger glass button, under the description, which moved up (as in Figma, A and B). New chapter, Particle Tool: its cover and the eleven steps of How to use Particles.</li>
       <li><time>2026-12-23</time>Every choice pill (the mode bars, the Light / Dark toggle, the Logo Mark and palette tabs, the industries) moves as the palette's format toggle: stretched across, then settling with a little give. By industry: its tab bar is HTML, and the industry chosen comes in with the stagger, its texts first and then its photos from left to right, top to bottom.</li>
@@ -1431,18 +1433,30 @@ body.folded main { margin-left: 0; padding-left: 72px; }
         + K.map((n, i) => `<button type="button" data-i="${i}" aria-pressed="${!i}">${n}</button>`).join('') + '</div></div>');
       const bar = img.querySelector('.ibar'), tabs = [...bar.querySelectorAll('button')];
       let cur = 0;
+      // A gentler stagger than the pages' own (23/12, asked for: "más sutil, un poco más lenta, menos violenta"): a shorter
+      // rise, longer, on a curve that starts slowly, and the pieces a little further apart.
+      const soft = els => els.map((el, i) => el.animate([{ opacity: 0, translate: '0 8px', offset: 0 }], { duration: 1400, delay: i * 70, easing: 'cubic-bezier(.33, 0, .15, 1)', fill: 'backwards' }));
+      // (the other industries' photos are fetched now: hidden, their backgrounds would only load when chosen, in the middle of the stagger)
+      FILE.slice(1).forEach(f => { new Image().src = `slides/${f}.webp`; });
       const show = (i, animate) => {
         sets.forEach((d, j) => { d.classList.toggle('on', j === i); if (j !== i) d.querySelectorAll('*').forEach(e => e.getAnimations().forEach(a => a.cancel())); });
-        if (animate && !calm) rise([...sets[i].querySelectorAll('.tl > div'), ...sets[i].querySelectorAll('.ph')]);
+        if (animate && !calm) soft([...sets[i].querySelectorAll('.tl > div'), ...sets[i].querySelectorAll('.ph')]);
+        fig.classList.remove('wait');
       };
       const pick = (i, animate = true) => { const was = cur; cur = i; pillGo(bar, tabs[i], animate && was !== i); if (was !== i || !animate) show(i, animate && was !== i); };
       show(0, false);
       requestAnimationFrame(() => pillGo(bar, tabs[0], false));
       document.fonts?.ready.then(() => { bar.querySelector('.pill')._at = null; pillGo(bar, tabs[cur], false); });
       tabs.forEach((t, i) => t.addEventListener('click', () => pick(i)));
-      // (in view: 30 % of it for 150 ms, as the other slides that come in)
-      let tm = 0; new IntersectionObserver(es => es.forEach(e => { clearTimeout(tm);
-        if (e.intersectionRatio >= .3) { if (!fig.dataset.seen) tm = setTimeout(() => { fig.dataset.seen = 1; show(cur, true); }, 150); } else if (!e.isIntersecting) delete fig.dataset.seen; }), { threshold: [0, .3] }).observe(fig);
+      // In view (30 % of it for 150 ms, as the other slides that come in) it plays; once out of view (less than 5 %) it
+      // waits again, hidden, for the next time. It used to show everything until the stagger began (a flash, then gone)
+      // and only rearmed once the slide had left the screen entirely: coming back from the slide next to it, it did not
+      // play. Many thresholds, so a pass across 30 % that is cut short still gets a later report.
+      let tm = 0; fig.classList.add('wait');
+      new IntersectionObserver(es => es.forEach(e => { const r = e.intersectionRatio;
+        if (r >= .3) { if (!fig.dataset.seen && !tm) tm = setTimeout(() => { tm = 0; fig.dataset.seen = 1; show(cur, true); }, 150); }
+        else { clearTimeout(tm); tm = 0; if (r < .05 && fig.dataset.seen && !calm) { delete fig.dataset.seen; fig.classList.add('wait'); } } }),
+        { threshold: Array.from({ length: 21 }, (_, i) => i / 20) }).observe(fig);
       const ov = document.querySelector('#photography-03 .img');
       if (ov) { ov.classList.add('txt');
         const W = [60, 44, 67, 72];
