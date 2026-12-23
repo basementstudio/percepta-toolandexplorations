@@ -366,7 +366,8 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   build). Cada portada lista sus slides (números y nombres de `CHAPTERS`; antes varias repetían la de Logotype). En Figma,
   Graphic System 4.10–4.14 pasaron a 4.9–4.13. Al clonar en Figma: una copia recién hecha no trae todavía el interior
   de sus instancias ni algunas imágenes; ocultar los textos en una segunda llamada y por posición, no por índice.
-  **Logotype y Graphic System al día** (23/12, a pedido): vuelve 1.11 Logo on photography (`logotype-10`); al final de
+  **Logotype y Graphic System al día** (23/12, a pedido): 1.11 Logo on photography (`logotype-10`) volvió y se borró de
+  nuevo a pedido (no va aunque esté en Figma); al final de
   Logotype, cuatro mockups de imagen sola (`logotype-25` a `-28`, Figma 7402:4627, 7118, 7400, 6884); Covers
   (`logotype-17`) pasó a Graphic System, después de los afiches, con Taxi, Book y LinkedIn (`graphic-system-19` a `-21`);
   Stationery (`-16`) y App icon, alone (`-18`) ya no están en la sección y se borraron. Headers y listas de portadas se
