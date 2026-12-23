@@ -383,6 +383,12 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   main, body.folded main { margin-left: 0; padding: 72px 16px 80px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+.lcw { pointer-events: none !important; }
+.lc { all: unset; pointer-events: auto; cursor: pointer; font: 12px/13.44px var(--mono); color: #E3E3E3; transition: color .25s; }
+.lc:hover, .lc:focus-visible { color: rgb(17 17 17 / .6); }
+.lcv { position: fixed; z-index: 60; pointer-events: none; filter: drop-shadow(0 0 10px rgb(0 0 0 / .1)); }
+.slide.lcon .img { cursor: none; }
+.slide.lcon .lc { cursor: none; }
 </style>
 </head>
 <body>
@@ -401,6 +407,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   <section class="log">
     <h2>Changelog</h2>
     <ul>
+      <li><time>2026-12-23</time>New cover (both options), and under its description a quiet "Look closer.": clicked, Particles' loupe opens over the cover (it follows the pointer, a click sets it down, the wheel changes its magnification; Esc or the next slide puts it away). Graphic System 4.11, 4.12 and 4.14 up to date with Figma.</li>
       <li><time>2026-12-23</time>Up to date with Figma's new layout: the header is one component (Percepta · Brand Guidelines · number · chapter · © 2026), the dashed line sits at y 139, the left column's title and text start at y 156, and every panel is the same frame (white, Neutral 200 border, radius 8) with its top at y 156. The tools, the grids, the wordmark and the Replay and copy / download buttons moved up with their panels; what they do is the same.</li>
       <li><time>2026-12-22</time>Option B: the slides whose art came in a bordered panel (Look closer, The dot, Following the shape, the Halftone magnifying glass, The particle tool, Using the tool, Linework in use, Motion &amp; interaction, Industries, The lens as an Easter egg) show only what is inside it: one frame, not a frame inside a frame.</li>
       <li><time>2026-12-22</time>The index no longer lists the chapters' covers (the chapter's name leads to it).</li>
@@ -439,7 +446,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   // Each chapter: its slides as they are in Figma (row by row in the Brandbook section; node ids for updating them).
   // The first slide of a chapter is its cover. Numbers are by order (the Figma covers from Graphic System on say "05.").
   const CHAPTERS = [
-    { id: 'intro', t: 'Introduction', s: [['intro-01', 'Cover', '6983:68'], ['intro-02', 'Index', '6309:1215'], ['intro-03', 'About Percepta', '6983:116'], ['intro-04', 'Mission, vision & positioning', '6983:126'], ['intro-05', 'Core values', '6983:140'], ['intro-06', 'Target audience', '6983:171'], ['intro-07', 'Brand personality', '6983:188'], ['intro-08', 'The brand concept', '6983:221']] },
+    { id: 'intro', t: 'Introduction', s: [['intro-01', 'Cover', '7381:3497'], ['intro-02', 'Index', '6309:1215'], ['intro-03', 'About Percepta', '6983:116'], ['intro-04', 'Mission, vision & positioning', '6983:126'], ['intro-05', 'Core values', '6983:140'], ['intro-06', 'Target audience', '6983:171'], ['intro-07', 'Brand personality', '6983:188'], ['intro-08', 'The brand concept', '6983:221']] },
     { id: 'logotype', t: 'Logotype', s: [['logotype-00', 'Cover', '7079:5232'], ['logotype-01', 'Logomark', '6309:1366'], ['logotype-02', 'Logomark grid', '7043:1918'], ['logotype-24', 'Safespace', '7272:12634'], ['logotype-03', 'Wordmark', '6309:1336'], ['logotype-04', 'Brandmark', '6309:1313'], ['logotype-05', 'Clearspace', '6309:1485'], ['logotype-06', 'Logotype scale', '6309:1528'], ['logotype-07', 'Logomark scale', '6309:1580'], ['logotype-08', 'Favicon sizes', '6309:1623'], ['logotype-09', 'Correct use', '6309:1671'], ['logotype-11', 'Logo misuse', '6309:1742'], ['logotype-12', 'Partnerships', '6309:1823'], ['logotype-13', 'Tagline', '6309:1883'], ['logotype-14', 'Apparel', '6309:1929'], ['logotype-15', 'App icon', '6309:1933'], ['logotype-16', 'Stationery', '6309:1951'], ['logotype-17', 'Covers', '6309:1979'], ['logotype-18', 'App icon, alone', '6309:2014']] },
     { id: 'typography', t: 'Typography', s: [['typography-00', 'Cover', '6309:204'], ['typography-01', 'Typefaces: ABC Arizona Mix', '6321:2280'], ['typography-02', 'Typefaces: ABC Areal, ABC Areal Mono', '6321:2309'], ['typography-03', 'Type hierarchy', '6321:2337'], ['typography-04', 'Type hierarchy in use', '6321:2378'], ['typography-05', 'Type scale', '6321:2445'], ['typography-06', 'Layout examples', '6321:2522'], ['typography-07', 'Replacements', '6321:2606'], ['typography-08', 'Replacements: Google Fonts', '6321:2647']] },
     // palette-01 is live: Primary colors, Color shades and Neutral tones in one slide, each a dropdown on the left (PAL),
@@ -765,7 +772,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   // each line its own strip of it, under the text. When the slide comes into view they come in drawn: the vertical ones
   // from the top down, the horizontal ones from left to right, one after another, on the smooth curve (ease in-out).
   const GRIDS = {
-    'intro-01': { v: [647, 960, 1273, 1586], h: [377, 723], step: .09 },
+    'intro-01': { v: [492, 960, 1429], h: [282, 539, 799], step: .09 },
     'logotype-02': { v: Array.from({ length: 12 }, (_, i) => 1151 + 48 * (i >> 1) + 8 * (i & 1)),
       h: Array.from({ length: 18 }, (_, i) => 400 + 48 * (i >> 1) + 8 * (i & 1)), step: .03 },
     // Clearspace: the frame around the logo and its divisions, plain 1 px strokes of neutral 300 (Figma's #B4B4B4),
@@ -809,6 +816,114 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   // it), and a jump from the index scrolls past slides in a blink: both used to play the slide where nobody saw it.
   const seen = fig => { const r = fig.getBoundingClientRect(), h = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0); return h >= .3 * Math.min(r.height, innerHeight); };
   const wait = new Map();
+  // The cover's Look closer: a word all but hidden under the description; hovered it darkens, clicked it opens
+  // Particles' loupe over the cover (scaling in from nothing on a smooth curve). As in the tool: it follows the
+  // pointer, a click sets it down (dragged, it moves; a click on it again picks it up), the wheel over it changes
+  // its Magnification. Esc, or the cover leaving the screen, puts it away.
+  // Inside, the cover as Particles would read it: a grid of cells (CELL slide px), each a particle (the radial screen,
+  // PrismSprite.radial, fully open) as wide as its share of ink and in the colour of that ink; the paper stays clean.
+  // Read from the Figma picture of the whole slide (its texts included: slides/intro-01-full.webp).
+  (() => {
+    const fig = document.getElementById('intro-01'); if (!fig || !window.PrismSprite) return;
+    const tl = fig.querySelector('.tl'); if (!tl) return;
+    tl.insertAdjacentHTML('beforeend', '<div class="lcw" style="left:661px;top:904px"><button class="lc" type="button">LOOK CLOSER.</button></div>');
+    const btn = tl.querySelector('.lc'), img = fig.querySelector('.img');
+    const CELL = 16, PX = 170, PAPER = [250, 250, 250];
+    let cells = null, W = 0, H = 0, cv = null, open = false, at = null, ptr = null, pinned = false, mag = 3, magTo = 3, raf = 0, sc = 0, scAnim = null, drag = null;
+    const sprites = new Map();
+    const load = () => cells ? Promise.resolve() : new Promise(ok => {
+      const im = new Image(); im.src = 'slides/intro-01-full.webp';
+      im.onload = () => {
+        const c = document.createElement('canvas'); c.width = 1920; c.height = 1080; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, 1920, 1080);
+        const d = x.getImageData(0, 0, 1920, 1080).data; W = Math.ceil(1920 / CELL); H = Math.ceil(1080 / CELL); cells = new Array(W * H).fill(null);
+        for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+          // (each pixel's ink: how far it is from the paper; the particle takes their share, its colour their mean)
+          let n = 0, ink = 0, r = 0, g = 0, b = 0;
+          for (let y = j * CELL; y < Math.min(1080, (j + 1) * CELL); y++) for (let xx = i * CELL; xx < Math.min(1920, (i + 1) * CELL); xx++) {
+            const k = (y * 1920 + xx) * 4, t = Math.min(1, Math.max(PAPER[0] - d[k], PAPER[1] - d[k + 1], PAPER[2] - d[k + 2]) / 160); n++;
+            if (t > .04) { ink += t; r += d[k] * t; g += d[k + 1] * t; b += d[k + 2] * t; }
+          }
+          if (ink / n < .02) continue;
+          // (the colour of the ink alone, its pixels weighed by their strength: the paper between them doesn't pale it)
+          const hex = '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v / ink))).toString(16).padStart(2, '0')).join('');
+          cells[j * W + i] = [Math.sqrt(ink / n), hex];
+        }
+        ok();
+      };
+      im.onerror = () => ok();
+    });
+    // a particle of radius R device px in colour c, drawn once (its 13 × 13 dots, fully open) and stamped
+    const sprite = (c, R) => {
+      const k = c + '|' + R; let s = sprites.get(k); if (s) return s;
+      if (sprites.size > 1500) sprites.clear();
+      const E = Math.ceil(R * 1.3) + 1; s = document.createElement('canvas'); s.width = s.height = 2 * E;
+      const x = s.getContext('2d'); x.fillStyle = c; x.beginPath();
+      for (const [px, py, dd] of PrismSprite.radial(R, 0)) { if (dd < .15) continue; x.moveTo(E + px + dd / 2, E + py); x.arc(E + px, E + py, dd / 2, 0, Math.PI * 2); }
+      x.fill(); sprites.set(k, s); return s;
+    };
+    const buf = document.createElement('canvas');
+    const paint = () => {
+      raf = 0; if (!cv) return;
+      const r = img.getBoundingClientRect(), k = r.width / 1920, dpr = devicePixelRatio || 1, D = PX, S = Math.round(D * dpr);
+      if (!at) at = ptr || [r.left + 661 * k, r.top + 904 * k];
+      if (Math.abs(magTo - mag) > .002) { mag *= Math.pow(magTo / mag, .25); raf = requestAnimationFrame(paint); } else mag = magTo;
+      const [X, Y] = at, cx = (X - r.left) / k, cy = (Y - r.top) / k, f = k * mag * dpr; // (slide px → device px in the glass)
+      if (buf.width !== S) buf.width = buf.height = S;
+      const x = buf.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#fafafa'; x.fillRect(0, 0, S, S);
+      if (cells) {
+        const half = S / 2 / f, i0 = Math.max(0, Math.floor((cx - half) / CELL) - 1), i1 = Math.min(W - 1, Math.ceil((cx + half) / CELL) + 1),
+          j0 = Math.max(0, Math.floor((cy - half) / CELL) - 1), j1 = Math.min(H - 1, Math.ceil((cy + half) / CELL) + 1), cp = CELL * f;
+        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+          const c = cells[j * W + i]; if (!c) continue;
+          const R = Math.max(.5, Math.round(cp / 2 * c[0] * 4) / 4), s = sprite(c[1], R), E = s.width / 2;
+          x.drawImage(s, S / 2 + ((i + .5) * CELL - cx) * f - E, S / 2 + ((j + .5) * CELL - cy) * f - E);
+        }
+      }
+      const glass = PrismSprite.lens(buf, S);
+      cv.width !== S && (cv.width = cv.height = S);
+      const o = cv.getContext('2d'); o.setTransform(1, 0, 0, 1, 0, 0); o.clearRect(0, 0, S, S);
+      if (glass) o.drawImage(glass, 0, glass.height - S, S, S, 0, 0, S, S);
+      else { o.save(); o.beginPath(); o.arc(S / 2, S / 2, S / 2, 0, Math.PI * 2); o.clip(); o.drawImage(buf, 0, 0); o.restore(); }
+      Object.assign(cv.style, { width: D + 'px', height: D + 'px', left: X - D / 2 + 'px', top: Y - D / 2 + 'px' });
+      fig.classList.toggle('lcon', !pinned); // (following, the glass is the pointer)
+    };
+    const ask = () => { if (!raf) raf = requestAnimationFrame(paint); };
+    const EASE_IN = 'cubic-bezier(.65, 0, .35, 1)';
+    const show = e => {
+      if (open) return; open = true; pinned = false; at = ptr = [e.clientX, e.clientY]; mag = magTo = 3;
+      cv = document.createElement('canvas'); cv.className = 'lcv'; document.body.append(cv);
+      load().then(ask); paint();
+      scAnim = calm ? null : cv.animate([{ scale: 0 }, { scale: 1 }], { duration: 600, easing: EASE_IN });
+    };
+    const hide = () => {
+      if (!open) return; open = false; fig.classList.remove('lcon'); const c = cv; cv = null; cancelAnimationFrame(raf); raf = 0;
+      if (calm) return c.remove();
+      scAnim?.cancel(); c.animate([{ scale: 1 }, { scale: 0 }], { duration: 400, easing: EASE_IN, fill: 'forwards' }).finished.then(() => c.remove(), () => c.remove());
+    };
+    btn.addEventListener('click', e => { e.stopPropagation(); open ? hide() : show(e); });
+    const onIt = e => at && Math.hypot(e.clientX - at[0], e.clientY - at[1]) <= PX / 2;
+    addEventListener('pointermove', e => {
+      if (!open) return; ptr = [e.clientX, e.clientY];
+      if (drag) { at = [drag.at[0] + e.clientX - drag.x, drag.at[1] + e.clientY - drag.y]; if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 3) drag.moved = true; ask(); }
+      else if (!pinned) { at = ptr; ask(); }
+    });
+    addEventListener('pointerdown', e => {
+      if (!open || e.target === btn || e.button !== 0) return;
+      if (pinned && onIt(e)) { drag = { x: e.clientX, y: e.clientY, at: at.slice(), moved: false }; e.preventDefault(); }
+    });
+    addEventListener('pointerup', e => {
+      if (!open || e.target === btn || e.button !== 0) return;
+      if (drag) { const m = drag.moved; drag = null; if (!m) { pinned = false; at = [e.clientX, e.clientY]; ask(); } return; }
+      if (!pinned) { pinned = true; ask(); }
+    });
+    addEventListener('wheel', e => {
+      if (!open || !onIt(e)) return; e.preventDefault();
+      magTo = Math.max(1.25, Math.min(16, magTo * Math.exp(-e.deltaY * .002))); ask();
+    }, { passive: false });
+    addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+    addEventListener('scroll', () => { if (open) ask(); }, { passive: true });
+    new IntersectionObserver(es => { if (es.some(e => e.intersectionRatio < .6)) hide(); }, { threshold: [.6] }).observe(fig);
+  })();
   const comeIn = new IntersectionObserver(es => es.forEach(e => {
     const fig = e.target; clearTimeout(wait.get(fig));
     if (e.intersectionRatio < .3 && !seen(fig)) return;

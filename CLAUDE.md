@@ -314,6 +314,15 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   ni los íconos de copiar, que son HTML. Las coordenadas de las grillas (`GRIDS`), `MARKS`, `WM`, `REPLAY`, `GET` (858),
   `BOX` (y 157), `TURNS` y `MBOX` (adentro del borde, 748 de alto) se corrieron igual. `PANEL` quedó solo para Layouts;
   el resto está en `FRAME` (las líneas del borde), y la B recorta dos píxeles adentro (uno solo dejaba asomar el borde).
+  **Cover nueva y Look closer** (23/12, a pedido; Figma 7381:3497, A y B): la grilla del cover son 3 verticales (492, 960,
+  1429) y 3 horizontales (282, 539, 799) a la derecha de la tira de partículas (`GRIDS['intro-01']`). Abajo de la
+  descripción, **"LOOK CLOSER."** (Areal Mono 12, #E3E3E3, casi oculto; al pasar el mouse, #111 al 60 %): al cliquearlo
+  se abre **la lupa de Particles** sobre la cover (escala de 0 a 100 %, 0,6 s, `cubic-bezier(.65, 0, .35, 1)`): sigue al
+  puntero (sin cursor), un clic la apoya (apoyada se arrastra; un clic sobre ella la levanta), la rueda sobre ella cambia
+  el Aumento (×1,25 a ×16, ×3 al abrir). Se va con Esc o al dejar la slide (menos del 60 % a la vista). Adentro, la cover
+  leída como en Particles: celdas de 16 px de la slide, cada una la partícula (`PrismSprite.radial`, abierta) del tamaño
+  de su tinta y de su color, con el vidrio de la lupa (`PrismSprite.lens`); lee `slides/intro-01-full.webp` (la captura
+  de Figma con los textos). Código en `index.html` (`.lc`, `.lcv`).
   **Slides con la herramienta adentro** (18/12, a pedido: "que no sea mp4, que la tool esté embebida"): donde la slide de
   Figma tiene un video de la herramienta, va la herramienta misma: Particles en **modo bare** (`pixel-model/?bare`: solo
   el cuadro, sin barras ni panel, llenando la ventana; la dirección da fuente, proporción y vista: `preset`, `aspect`,
