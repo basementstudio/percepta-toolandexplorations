@@ -452,6 +452,9 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   fotos de las otras industrias se piden al abrir. En la B se ven como en la A. Se borraron Color modes de la paleta (`palette-05`) y Lifestyle
   photography (`photography-02`): ya no están en Figma. En Figma hay una segunda Portrait photography (7400:3684), casi
   igual a la primera: no entró.
+- **Vercel** (23/12): el repo está en Vercel como sitio estático (`vercel.json`: sin install ni build, se sirve la
+  raíz tal cual; `/` redirige a `/brandbook/`, que carga `fonts/`, `pixel-model/` y `halftone/` de la raíz). Producción
+  sale de `claude/amazing-gauss-q7ok57` (Settings → Git → Production Branch): cada push a esa rama actualiza el link.
 - `toolbar.js` — compartido: **barra de arriba** (Percepta · Pixel · Halftone; sumar una herramienta: `EXPLORATIONS`;
   sin Home), paletas, toggle claro / oscuro, panel DialKit, presets compartidos entre mitades, etc. `photo-preset/`
   sigue, sin enlaces: se abre por su dirección.
