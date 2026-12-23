@@ -375,6 +375,9 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   captura nueva. Capítulo nuevo **Particle Tool** (`particles-00` a `-11`, la fila suelta de Figma "Particles / How to
   use", 7411:6213…6297, y su portada 7411:6205): los once pasos, con la captura de la herramienta en el fondo. En Figma
   el índice de esa portada todavía dice el de Visual System (10.1 X profile…): se copió tal cual.
+  **4.7 fuera y Office photography** (23/12, a pedido): se sacó The magnifying glass (`graphic-system-07`, ya borrada en
+  Figma; la reemplaza The lens on type, `-10`). Nueva **Office photography** (`photography-02`, Figma 7400:3684), después de
+  Portrait photography; en la B queda como en la A (`NOB`: su texto largo no entra en la fila).
   **Píldoras y stagger** (23/12, a pedido): toda píldora que marca una elección se mueve como la del toggle de formato
   de la paleta (3.1): estirada entre los dos botones y asentándose con un rebote (`slidePill`; la usan `pillGo`,
   `pillTo`, las pestañas de Logo Mark y de la paleta de la B, que antes iban con una transición de CSS). En By industry
