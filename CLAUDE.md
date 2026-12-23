@@ -346,6 +346,15 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   header): en Figma, 9.1 pasó de página negra a la plantilla (papel claro, punteada, textos #111, el arte oscuro en un panel
   de 1226 × 715 en 662, 286, borde #CBCBCB, radio 8) y la 9.8 (7469:22559, "Homepage, dark") igual, con su texto nuevo
   (escrito por Claude, revisable). En el sitio, `ui-design-08` es ese nodo (antes 7176:15996, que ya no existe); los dos en `FRAME`.
+  **4.6 sin mezcla, 4.9 fuera, 9.3 y 10.1** (23/12, a pedido: "dejá de mezclar los colores… usá 4 fotos diferentes"):
+  Color modes ya no usa la herramienta: son cuatro imágenes (`slides/graphic-system-06-<ink|pal|mono|grad>.webp`, cada una
+  dibujada por Particles bare en una carga limpia con un solo modo, sobre #FAFAFA) y el cambio es un barrido desde arriba
+  con borde duro (0,9 s). Antes la imagen de cada modo era transparente y debajo asomaba One color, horneado en el fondo:
+  los puntos negros se veían en Palette, Monochrome y Gradients. Se borró Using the tool (`graphic-system-12`, ya no está en
+  Figma). 9.3 Mode switch (`ui-design-03`, antes "Homepage, light") pasó a la plantilla en Figma (el video en un panel de
+  1226 × 690 en 662, 286) y en el sitio; 10.1 X profile, al día. En Figma, todos los frames de la sección Option B
+  (7137:917) se escalaron a 1920 de ancho (`rescale`). **Videos**: en Figma, 9.1 (oculto), 9.3, 9.4, 9.5 y 9.7 tienen
+  videos, pero el MCP de Figma no los deja bajar (solo la imagen fija): en el sitio son imagen hasta tener los MP4.
   **Section Slider** (23/12, a pedido; Figma 7464:19181, en Mission, Vision & Positioning): una píldora de vidrio fija
   abajo al medio de la columna de las slides (`.secs`; relleno #FAFAFA, desenfoque, sombra 12 px al 15 %, radio
   48; 23/12: el relleno al 50 %, al 5 % no se veía sobre las portadas negras), siempre a la vista, en A y en B: el capítulo que se ve ("0. Introduction", "1. Logotype"…) con su miniatura y las
