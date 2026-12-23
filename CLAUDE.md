@@ -369,6 +369,12 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   pestañas de abajo cambian Healthcare / Finance / Government / Supply Chain, cada una su fondo y sus textos de Figma
   (`photography-04` a `-07` en `slides/` y `texts.js`) en una capa que entra por opacidad (`.ind`); los nombres sobre las
   fotos de Industries llevan ahí con esa industria elegida.
+  **Cover con botón y Particle Tool** (23/12, a pedido): en la cover, "LOOK CLOSER." es un botón de vidrio (112 × 37 en
+  661, 888, como el marco de Figma 7411:6438: relleno #FAFAFA al 5 %, desenfoque, sombra 12 px al 15 %, texto #1D1D1D);
+  la descripción subió 100 px (el ©2026 del fondo se corrió igual) e `intro-01-full.webp` (lo que lee la lupa) es la
+  captura nueva. Capítulo nuevo **Particle Tool** (`particles-00` a `-11`, la fila suelta de Figma "Particles / How to
+  use", 7411:6213…6297, y su portada 7411:6205): los once pasos, con la captura de la herramienta en el fondo. En Figma
+  el índice de esa portada todavía dice el de Visual System (10.1 X profile…): se copió tal cual.
   **Píldoras y stagger** (23/12, a pedido): toda píldora que marca una elección se mueve como la del toggle de formato
   de la paleta (3.1): estirada entre los dos botones y asentándose con un rebote (`slidePill`; la usan `pillGo`,
   `pillTo`, las pestañas de Logo Mark y de la paleta de la B, que antes iban con una transición de CSS). En By industry
