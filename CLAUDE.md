@@ -334,6 +334,14 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   `.pri`, `.shd`, `.neu`, más bajas y más apretadas) siguieron. El botón LOOK CLOSER (`.lc` del cover) quedó bajo `.lcw`:
   pisaba la columna de la paleta (le ponía Areal Mono y nowrap). **Las grillas de Layouts** son todas violeta (#7B52D4 al
   15 %, como en Figma): el sitio las tenía celeste grisáceo.
+  **Section Slider** (23/12, a pedido; Figma 7464:19181, en Mission, Vision & Positioning): una píldora de vidrio fija
+  abajo al medio de la columna de las slides (`.secs`; relleno #FAFAFA al 5 %, desenfoque, sombra 12 px al 15 %, radio
+  48), siempre a la vista, en A y en B: el capítulo que se ve ("0. Introduction", "1. Logotype"…) con su miniatura y las
+  flechas de Figma al anterior / siguiente (scroll suave; mientras scrollea, las slides que pasa no le cambian el nombre:
+  `secLock`). Al cambiar, el nombre nuevo entra del lado hacia donde va y el viejo sale por el otro (40 px, opacidad,
+  desenfoque, 0,6 s, `cubic-bezier(.33, 0, .15, 1)`) y la píldora pasa suave al ancho nuevo (`secTo`). **La miniatura es
+  la misma regla que la del índice** (`[data-th="<capítulo>"]`, un `<style>` con una regla por capítulo desde `CHAPTERS`):
+  cambiar `slides/thumbs/<capítulo>.webp` cambia las dos.
   **Option B en Figma completa** (23/12, a pedido): en la sección Option B (7137:917) están todas las slides de la A que
   faltaban (45: Logotype 13–17, Graphic System 4.1 y 4.8–4.15 y los afiches, Photography por industria ×5, Iconography
   7.1–7.5, Environmental Branding 8.1–8.5 en una fila nueva, Web Design 9.1–9.8 y Visual System 10.1–10.6), clonando la

@@ -44,7 +44,7 @@ button { font: inherit; color: inherit; }
 .ch > button { width: 100%; height: 24px; display: flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; color: var(--s-off); font: 400 12px/16px var(--font); transition: color .2s; }
 .ch > button:hover, .ch.on > button { color: var(--s-on); }
 .ch.on > button .t { font-weight: 500; }
-.ch .th { flex: none; width: 24px; height: 24px; border-radius: 2px; background: #000 center / cover; }
+.ch .th { flex: none; width: 24px; height: 24px; border-radius: 2px; background-color: #000; background-position: center; background-size: cover; }
 .ch .t { flex: 1; }
 .ch > button svg { flex: none; width: 16px; height: 16px; color: var(--s-arrow); transition: transform .25s cubic-bezier(.3,.7,.2,1); }
 .ch.open > button svg { transform: rotate(180deg); }
@@ -225,6 +225,23 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 .bx { background: var(--pbg, #fafafa); }
 .bb { box-shadow: inset 0 0 0 1px #e3e3e3; z-index: 3; }
 .lay { display: flex; gap: 4px; }
+/* the section slider (Figma "Section Slider", 7464:19181): fixed at the foot of the deck, always there; it names the
+   chapter in view with its thumbnail (the index's own, one rule for both: [data-th]) and its arrows go to the chapter
+   before or after. A new name slides in from the side it goes to while the old one leaves by the other, and the pill
+   eases to the new width. */
+.secs { position: fixed; z-index: 30; bottom: 24px; left: calc(var(--side) + (100vw - var(--side)) / 2); translate: -50% 0; display: flex; align-items: center; gap: 0; height: 72px; padding: 12px; border-radius: 48px;
+  background: rgb(250 250 250 / .05); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); box-shadow: 0 0 12px rgb(0 0 0 / .15); color: #111; transition: left .35s cubic-bezier(.3,.7,.2,1), background .35s, color .35s; }
+body.folded .secs { left: 50vw; }
+.secs > button { flex: none; width: 36px; height: 48px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 24px; background: none; color: inherit; cursor: pointer; transition: opacity .25s, background .25s; }
+.secs > button:hover { background: rgb(17 17 17 / .05); }
+.secs > button:disabled { opacity: .25; cursor: default; background: none; }
+.secs > button svg { width: 6px; height: 10px; }
+.secs .sw { position: relative; height: 48px; margin: 0 26px; overflow: hidden; transition: width .6s cubic-bezier(.33, 0, .15, 1); }
+.secs .si { position: absolute; left: 0; top: 0; height: 48px; display: flex; align-items: center; gap: 12px; padding: 0 12px 0 8px; white-space: nowrap; font: 400 11px/16px var(--font); letter-spacing: .005em; cursor: pointer; }
+.secs .si .th { flex: none; width: 24px; height: 24px; border-radius: 4px; background-color: #111; background-position: center; background-size: cover; }
+:root.dark .secs { background: rgb(17 17 17 / .35); color: #fafafa; box-shadow: 0 0 12px rgb(0 0 0 / .4), inset 0 1px 0 rgb(255 255 255 / .06); }
+:root.dark .secs > button:hover { background: rgb(250 250 250 / .08); }
+@media (max-width: 860px) { .secs, body.folded .secs { left: 50vw; bottom: 16px; } }
 .lay button { height: 28px; padding: 0 12px; border: 1px solid #e3e3e3; border-radius: 999px; background: #fafafa; cursor: pointer; font: 400 12px/16px var(--font); color: #6e6e6e; transition: background .2s, color .2s, border-color .2s; }
 .lay button:hover { color: #111; border-color: #c9c9c9; }
 .lay button[aria-pressed="true"] { background: #111; border-color: #111; color: #fafafa; font-weight: 500; }
@@ -438,6 +455,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
       <li><time>2026-12-23</time>Every choice pill (the mode bars, the Light / Dark toggle, the Logo Mark and palette tabs, the industries) moves as the palette's format toggle: stretched across, then settling with a little give. By industry: its tab bar is HTML, and the industry chosen comes in with the stagger, its texts first and then its photos from left to right, top to bottom.</li>
       <li><time>2026-12-23</time>Option A: each slide in its own frame again (in light mode too, 24 px apart). 1.1 Logomark: the copy and download icons centred under the mark. 4.4 Following the shape, as Figma has it now: three columns of the same city block in Particles, Follow shape 1, 0.5 and 0, each turned by dragging, with its name in a pill and dashed dividers; 4.5 Built environments gets its pills and dashed dividers too. 4.6 Color modes changes colour again (each mode is drawn the moment it is asked for). 4.11 Grids: "Turn off Grids" hides the violet columns and rows and shows them again. Photography: Industries and By industry (one slide, its tabs switch Healthcare, Finance, Government and Supply Chain; the names on Industries' photos open it on theirs); Portrait photography up to date. Color modes (Palette) and Lifestyle photography, gone from Figma, are gone here too.</li>
       <li><time>2026-12-23</time>New cover (both options), and under its description a quiet "Look closer.": clicked, Particles' loupe opens over the cover (it follows the pointer, a click sets it down, the wheel changes its magnification; Esc or the next slide puts it away). Graphic System 4.11, 4.12 and 4.14 up to date with Figma.</li>
+      <li><time>2026-12-23</time>The section slider: a glass pill fixed at the foot of the page names the chapter in view (0. Introduction, 1. Logotype…) with its thumbnail, the index's own; its arrows go to the chapter before or after, and the name slides over smoothly.</li>
       <li><time>2026-12-23</time>Content down to y 286: on every slide the title, the left column and the panels start lower, the dashed line staying where it was; the panels are shorter to keep their foot. The Layouts grids are Figma's violet everywhere (they were blue-grey here).</li>
       <li><time>2026-12-23</time>Up to date with Figma's new layout: the header is one component (Percepta · Brand Guidelines · number · chapter · © 2026), the dashed line sits at y 139, the left column's title and text start at y 156, and every panel is the same frame (white, Neutral 200 border, radius 8) with its top at y 156. The tools, the grids, the wordmark and the Replay and copy / download buttons moved up with their panels; what they do is the same.</li>
       <li><time>2026-12-22</time>Option B: the slides whose art came in a bordered panel (Look closer, The dot, Following the shape, the Halftone magnifying glass, The particle tool, Using the tool, Linework in use, Motion &amp; interaction, Industries, The lens as an Easter egg) show only what is inside it: one frame, not a frame inside a frame.</li>
@@ -498,7 +516,38 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 
   $('#deck').innerHTML = CHAPTERS.map((c, ci) => `<section class="part" id="${c.id}"><h2><span>${pad(ci)}</span>${c.t}</h2>${c.s.map(([f, t, , live], si) =>
     `<figure class="slide" id="${f}"><div class="img${live ? ' live' : ''}"${live ? ` data-live="${live}"` : ''}><img src="slides/${f}.webp" alt="${c.t}: ${t}" width="1920" height="1080"${ci + si > 2 ? ' fetchpriority="low"' : ''}>${live ? '<div class="stage"></div>' : ''}</div><figcaption><b>${pad(ci)}.${pad(si)}</b>${t}${live ? '<i>Interactive</i>' : ''}</figcaption></figure>`).join('')}</section>`).join('');
-  $('#toc').innerHTML = CHAPTERS.map((c, ci) => `<div class="ch" data-ch="${c.id}"><button type="button" aria-expanded="false"><span class="th" style="background-image:url(slides/thumbs/${c.id}.webp)"></span><span class="t">${c.nav || c.t}</span>${chev}</button><ul><div>${c.s.filter(([, t]) => t !== 'Cover').map(([f, t]) => `<li><a href="#${f}" data-s="${f}">${t}</a></li>`).join('')}</div></ul></div>`).join('');
+  $('#toc').innerHTML = CHAPTERS.map((c, ci) => `<div class="ch" data-ch="${c.id}"><button type="button" aria-expanded="false"><span class="th" data-th="${c.id}"></span><span class="t">${c.nav || c.t}</span>${chev}</button><ul><div>${c.s.filter(([, t]) => t !== 'Cover').map(([f, t]) => `<li><a href="#${f}" data-s="${f}">${t}</a></li>`).join('')}</div></ul></div>`).join('');
+
+  // Each chapter's thumbnail is one rule, so the index and the section slider always show the same one
+  document.head.insertAdjacentHTML('beforeend', `<style>${CHAPTERS.map(c => `[data-th="${c.id}"]{background-image:url(slides/thumbs/${c.id}.webp)}`).join('')}</style>`);
+
+  // The section slider: the chapter in view ("0. Introduction", "1. Logotype"…), its arrows to the one before or after
+  const secs = document.createElement('div'); secs.className = 'secs'; secs.setAttribute('role', 'navigation'); secs.setAttribute('aria-label', 'Chapters');
+  secs.innerHTML = '<button type="button" data-d="-1" aria-label="Previous chapter"><svg viewBox="0 0 6 10" aria-hidden="true"><path fill="currentColor" d="M5 10 0 5l5-5 .8875.8875L1.775 5l4.1125 4.1125L5 10Z"/></svg></button>'
+    + '<div class="sw" aria-live="polite"></div>'
+    + '<button type="button" data-d="1" aria-label="Next chapter"><svg viewBox="0 0 6 10" aria-hidden="true"><path fill="currentColor" d="M.8875 10 0 9.1125 4.1125 5 0 .8875.8875 0l5 5-5 5Z"/></svg></button>';
+  document.body.append(secs);
+  const sw = secs.querySelector('.sw'), [sPrev, sNext] = secs.querySelectorAll('button');
+  let secI = -1;
+  const secItem = ci => { const el = document.createElement('div'); el.className = 'si'; el.innerHTML = `<span class="th" data-th="${CHAPTERS[ci].id}"></span><span>${ci}. ${CHAPTERS[ci].nav || CHAPTERS[ci].t}</span>`; return el; };
+  const secTo = ci => {
+    if (ci === secI || ci < 0 || ci >= CHAPTERS.length) return;
+    const d = secI < 0 ? 0 : Math.sign(ci - secI), old = [...sw.children], nu = secItem(ci); secI = ci;
+    sPrev.disabled = ci === 0; sNext.disabled = ci === CHAPTERS.length - 1;
+    sw.append(nu); const w = nu.offsetWidth;
+    if (!d || matchMedia('(prefers-reduced-motion: reduce)').matches) { old.forEach(o => o.remove()); sw.style.width = w + 'px'; return; }
+    sw.style.width = w + 'px';
+    // (the new name comes from the side the move goes to, the old one leaves by the other: soft, with a little blur)
+    const ez = 'cubic-bezier(.33, 0, .15, 1)';
+    nu.animate([{ translate: `${d * 40}px 0`, opacity: 0, filter: 'blur(4px)' }, { translate: '0 0', opacity: 1, filter: 'blur(0)' }], { duration: 600, easing: ez });
+    old.forEach(o => { o.getAnimations().forEach(a => a.cancel()); o.animate([{ translate: '0 0', opacity: 1, filter: 'blur(0)' }, { translate: `${-d * 40}px 0`, opacity: 0, filter: 'blur(4px)' }], { duration: 450, easing: ez, fill: 'forwards' }).onfinish = () => o.remove(); });
+  };
+  // (while the page scrolls there, the slides it passes do not turn the name back)
+  let secLock = -1, secLockT = 0;
+  const secGo = ci => { if (ci < 0 || ci >= CHAPTERS.length) return; secTo(ci); secLock = ci; clearTimeout(secLockT); secLockT = setTimeout(() => secLock = -1, 2500); document.getElementById(CHAPTERS[ci].id).scrollIntoView({ behavior: 'smooth' }); };
+  const secSpy = ci => { if (secLock >= 0) { if (ci !== secLock) return; secLock = -1; } secTo(ci); };
+  secs.addEventListener('click', e => { const b = e.target.closest('button[data-d]'); if (b) secGo(secI + +b.dataset.d); else if (e.target.closest('.si')) secGo(secI); });
+  secTo(0);
 
   // a chapter's title jumps to it and opens its list; the arrow (or a second click) folds it
   const chs = [...document.querySelectorAll('.ch')];
@@ -542,7 +591,8 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     if (!e.isIntersecting || e.target.id === cur) return;
     cur = e.target.id; links.forEach(a => a.classList.remove('on')); const a = links.get(cur); a?.classList.add('on');
     // (a cover has no entry in the index: its chapter opens, nothing is marked)
-    const ch = a ? a.closest('.ch') : document.querySelector(`.ch[data-ch="${CHAPTERS.find(c => c.s.some(([f]) => f === cur))?.id}"]`); if (!ch) return; chs.forEach(c => { c.classList.toggle('on', c === ch); if (c !== ch && c.classList.contains('on-was')) openCh(c, false); c.classList.toggle('on-was', c === ch); }); openCh(ch, true);
+    const ch = a ? a.closest('.ch') : document.querySelector(`.ch[data-ch="${CHAPTERS.find(c => c.s.some(([f]) => f === cur))?.id}"]`); if (!ch) return;
+    secSpy(chs.indexOf(ch)); chs.forEach(c => { c.classList.toggle('on', c === ch); if (c !== ch && c.classList.contains('on-was')) openCh(c, false); c.classList.toggle('on-was', c === ch); }); openCh(ch, true);
     (a || ch).scrollIntoView({ block: 'nearest' });
   }), { rootMargin: '-45% 0px -50% 0px' });
   document.querySelectorAll('.slide').forEach(s => spy.observe(s));
