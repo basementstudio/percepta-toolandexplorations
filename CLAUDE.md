@@ -368,7 +368,14 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   industria** (`photography-04`, "By industry"; a pedido: "son 4 categorías con el mismo componente, q no se repita"): las
   pestañas de abajo cambian Healthcare / Finance / Government / Supply Chain, cada una su fondo y sus textos de Figma
   (`photography-04` a `-07` en `slides/` y `texts.js`) en una capa que entra por opacidad (`.ind`); los nombres sobre las
-  fotos de Industries llevan ahí con esa industria elegida. En la B se ven como en la A. Se borraron Color modes de la paleta (`palette-05`) y Lifestyle
+  fotos de Industries llevan ahí con esa industria elegida.
+  **Píldoras y stagger** (23/12, a pedido): toda píldora que marca una elección se mueve como la del toggle de formato
+  de la paleta (3.1): estirada entre los dos botones y asentándose con un rebote (`slidePill`; la usan `pillGo`,
+  `pillTo`, las pestañas de Logo Mark y de la paleta de la B, que antes iban con una transición de CSS). En By industry
+  la barra de pestañas es HTML (`.mbar.ibar`; la del fondo se borró: `slides/photography-ind.webp` es la slide sin fotos
+  ni barra) y cada industria son sus textos y sus fotos, cada foto un recorte de su slide de Figma (`PHOTOS`): la
+  elegida entra con el stagger (`rise`), primero los textos y después las fotos de izquierda a derecha y de arriba
+  abajo; también al llegar a la slide. En la B se ven como en la A. Se borraron Color modes de la paleta (`palette-05`) y Lifestyle
   photography (`photography-02`): ya no están en Figma. En Figma hay una segunda Portrait photography (7400:3684), casi
   igual a la primera: no entró.
 - `toolbar.js` — compartido: **barra de arriba** (Percepta · Pixel · Halftone; sumar una herramienta: `EXPLORATIONS`;

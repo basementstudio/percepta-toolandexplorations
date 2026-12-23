@@ -154,7 +154,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 /* the palette (Figma 7137:918, 7137:1012): tabs, the table of the open one, the format toggle floating at the foot */
 .pb .ptabs { position: absolute; left: 32px; top: 218px; display: flex; gap: 36px; transition: left .6s cubic-bezier(.65,0,.35,1); }
 .pb[data-p="shd"] .ptabs, .pb[data-p="neu"] .ptabs { left: 111px; }
-.pb .ptabs i { position: absolute; left: 0; top: 0; height: 41px; border-radius: 999px; background: #111; box-shadow: inset 0 0 0 1.8px #282828; transition: left .45s cubic-bezier(.3,.7,.2,1), width .45s cubic-bezier(.3,.7,.2,1); }
+.pb .ptabs i { position: absolute; left: 0; top: 0; height: 41px; border-radius: 999px; background: #111; box-shadow: inset 0 0 0 1.8px #282828; }
 .pb .ptabs button { position: relative; height: 41px; padding: 0 14px; border: 0; background: none; cursor: pointer; font: 400 12px/16px var(--font); color: #9d9d9d; white-space: nowrap; transition: color .3s; }
 .pb .ptabs button:hover { color: #111; }
 .pb .ptabs button.on { color: #fafafa; }
@@ -197,7 +197,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
 .lgb .grid.on line { stroke-dashoffset: 0; }
 .lgb .grid.reset line { transition: none; }
 .lgb .tabs { position: absolute; left: 24px; top: 24px; display: flex; gap: 24px; z-index: 1; }
-.lgb .tabs i { position: absolute; left: 0; top: 0; height: 41px; border-radius: 999px; background: #111; box-shadow: inset 0 0 0 1.8px #282828; transition: left .45s cubic-bezier(.3,.7,.2,1), width .45s cubic-bezier(.3,.7,.2,1), background .5s, box-shadow .5s; }
+.lgb .tabs i { position: absolute; left: 0; top: 0; height: 41px; border-radius: 999px; background: #111; box-shadow: inset 0 0 0 1.8px #282828; transition: background .5s, box-shadow .5s; }
 .lgb .tabs button { position: relative; height: 41px; padding: 0 14px; border: 0; background: none; cursor: pointer; font: 400 12px/16px var(--font); color: #9d9d9d; white-space: nowrap; transition: color .3s; }
 .lgb .tabs button:hover { color: #111; }
 .lgb .tabs button.on { color: #fafafa; }
@@ -301,8 +301,11 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   box-shadow: 0 0 16px rgba(0,0,0,.05), inset 1px 1px 1px rgba(255,255,255,.9), inset -1px -1px 1px rgba(255,255,255,.5); }
 .gfill { position: absolute; background: url(slides/graphic-system-13-gv.webp) 0 0 / 100% 100%; transition: opacity .5s cubic-bezier(.65, 0, .35, 1); }
 .gfill.off { opacity: 0; }
-.ind { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .5s cubic-bezier(.65, 0, .35, 1); }
-.ind.on { opacity: 1; pointer-events: auto; }
+.ind { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform: scale(var(--k, .5)); transform-origin: 0 0; visibility: hidden; pointer-events: none; }
+.ind.on { visibility: visible; }
+.ind .tl { transform: none; }
+.ind .ph { position: absolute; background-size: 1920px 1080px; background-repeat: no-repeat; }
+.ibar button { font-size: 12px; }
 .ctl.ictl { z-index: 2; }
 .plink { all: unset; position: absolute; pointer-events: auto; cursor: pointer; border-radius: 40px; }
 .plink:focus-visible { outline: 2px solid rgba(123,82,212,.5); }
@@ -425,6 +428,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   <section class="log">
     <h2>Changelog</h2>
     <ul>
+      <li><time>2026-12-23</time>Every choice pill (the mode bars, the Light / Dark toggle, the Logo Mark and palette tabs, the industries) moves as the palette's format toggle: stretched across, then settling with a little give. By industry: its tab bar is HTML, and the industry chosen comes in with the stagger, its texts first and then its photos from left to right, top to bottom.</li>
       <li><time>2026-12-23</time>Option A: each slide in its own frame again (in light mode too, 24 px apart). 1.1 Logomark: the copy and download icons centred under the mark. 4.4 Following the shape, as Figma has it now: three columns of the same city block in Particles, Follow shape 1, 0.5 and 0, each turned by dragging, with its name in a pill and dashed dividers; 4.5 Built environments gets its pills and dashed dividers too. 4.6 Color modes changes colour again (each mode is drawn the moment it is asked for). 4.11 Grids: "Turn off Grids" hides the violet columns and rows and shows them again. Photography: Industries and By industry (one slide, its tabs switch Healthcare, Finance, Government and Supply Chain; the names on Industries' photos open it on theirs); Portrait photography up to date. Color modes (Palette) and Lifestyle photography, gone from Figma, are gone here too.</li>
       <li><time>2026-12-23</time>New cover (both options), and under its description a quiet "Look closer.": clicked, Particles' loupe opens over the cover (it follows the pointer, a click sets it down, the wheel changes its magnification; Esc or the next slide puts it away). Graphic System 4.11, 4.12 and 4.14 up to date with Figma.</li>
       <li><time>2026-12-23</time>Up to date with Figma's new layout: the header is one component (Percepta · Brand Guidelines · number · chapter · © 2026), the dashed line sits at y 139, the left column's title and text start at y 156, and every panel is the same frame (white, Neutral 200 border, radius 8) with its top at y 156. The tools, the grids, the wordmark and the Replay and copy / download buttons moved up with their panels; what they do is the same.</li>
@@ -830,6 +834,21 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     // (one keyframe, at the start (offset 0): it comes in to the text's own opacity, some are set lighter)
     return els.map((el, i) => el.animate([{ opacity: 0, translate: '0 12px', offset: 0 }], { duration: 1000, delay: d0 + i * step, easing: 'cubic-bezier(.2, .7, .2, 1)', fill: 'backwards' })); };
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Every pill that marks a choice moves as the palette's format toggle (3.1; 23/12, asked for): it travels to its
+  // button stretched between the two (a drop of ink pulled across), then settles with a little give.
+  const slidePill = (pill, b, animate) => {
+    const to = { l: b.offsetLeft, w: b.offsetWidth }, from = pill._at || to; pill._at = to;
+    pill.getAnimations().forEach(a => a.cancel());
+    pill.style.left = to.l + 'px'; pill.style.width = to.w + 'px';
+    if (!animate || calm || from.l === to.l) return;
+    const l0 = Math.min(from.l, to.l), r0 = Math.max(from.l + from.w, to.l + to.w), dir = Math.sign(to.l - from.l);
+    pill.animate([
+      { left: from.l + 'px', width: from.w + 'px', transform: 'scaleY(1)' },
+      { left: (dir > 0 ? from.l + from.w * .2 : l0) + 'px', width: (r0 - l0) * .78 + 'px', transform: 'scaleY(.84)', offset: .42 },
+      { left: (to.l + dir * 3) + 'px', width: to.w + 'px', transform: 'scaleY(1.04)', offset: .78 },
+      { left: to.l + 'px', width: to.w + 'px', transform: 'scaleY(1)' },
+    ], { duration: 620, easing: 'cubic-bezier(.3,.7,.2,1)' });
+  };
   // A slide comes in once 30 % of it is on screen and stays there a moment (150 ms). The observer also reports a slide
   // that is in view only a little (at load, the one peeking under the first; isIntersecting is true for any part of
   // it), and a jump from the index scrolls past slides in a blink: both used to play the slide where nobody saw it.
@@ -1179,7 +1198,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     const go = (k, first) => {
       const was = box.dataset.tab; box.dataset.tab = k;
       tabs.forEach(b => { b.classList.toggle('on', b.dataset.t === k); b.setAttribute('aria-selected', b.dataset.t === k); });
-      const b = tabs.find(b => b.dataset.t === k); pill.style.left = b.offsetLeft + 'px'; pill.style.width = b.offsetWidth + 'px';
+      const b = tabs.find(b => b.dataset.t === k); slidePill(pill, b, !first && was !== k);
       if (first) return;
       if (k !== was) animate();
       if (TXT[k] !== TXT[was]) { p.style.opacity = 0; setTimeout(() => { setText(k); p.style.opacity = 1; }, 250); } else setText(k);
@@ -1381,29 +1400,50 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   });
 
   // Photography by industry: one slide for the four industries (Figma draws the same component four times, one per
-  // tab: 7362:16379, 16450, 16507, 16562). The tabs at its foot switch Healthcare, Finance, Government and Supply Chain:
-  // each industry is its Figma slide's picture and texts, one layer over the other, the chosen one fading in. The names
-  // on the overview's photos (Industries) take you there with that industry chosen. Places: each label's [x, y], from Figma.
-  { const K = ['Healthcare', 'Finance', 'Government', 'Supply Chain'], W = [60, 44, 67, 72], FILE = ['photography-04', 'photography-05', 'photography-06', 'photography-07'];
-    const TABX = [[1129.8, 1253.61, 1347.61, 1464.61], [1116, 1239.8, 1347.61, 1464.61], [1116, 1226, 1333.8, 1464.61], [1116, 1226, 1320, 1450.8]]; // (by the tab chosen: its pill is wider)
+  // tab: 7362:16379, 16450, 16507, 16562). The tab bar at its foot (HTML, its pill moving as the palette's format toggle)
+  // switches Healthcare, Finance, Government and Supply Chain. Each industry is its texts and its photos, every photo a
+  // piece of its Figma slide's picture (PHOTOS: [x, y, w, h]); the background is only the page (header, dividers). The
+  // chosen one comes in with the stagger, texts first and then the photos from left to right, top to bottom; the one
+  // before goes at once. It plays too when the slide comes into view. The names on the overview's photos (Industries)
+  // take you there with that industry chosen.
+  { const K = ['Healthcare', 'Finance', 'Government', 'Supply Chain'], FILE = ['photography-04', 'photography-05', 'photography-06', 'photography-07'];
+    const PHOTOS = [
+      [[661, 286, 283, 377], [976, 286, 283, 377], [1288, 286, 285, 639], [1605, 286, 283, 246], [1605, 548, 283, 377], [661, 679, 598, 246]],
+      [[661, 286, 598, 639], [1291, 286, 282, 246], [1605, 286, 283, 246], [1291, 548, 597, 377]],
+      [[661, 286, 598, 639], [1291, 286, 597, 377], [1291, 679, 282, 246], [1605, 679, 283, 246]],
+      [[661, 286, 598, 377], [661, 679, 283, 246], [976, 679, 597, 246], [1291, 286, 597, 377], [1605, 679, 283, 246]],
+    ].map(L => L.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]));
     const fig = document.getElementById('photography-04'), img = fig && fig.querySelector('.img');
     if (img) {
-      img.classList.add('txt');
-      const T = window.SLIDE_TEXT || {};
-      // (Healthcare is the slide itself; the other three lie over it, hidden)
-      const layers = [null, ...FILE.slice(1).map(f => { const d = document.createElement('div'); d.className = 'ind';
-        d.innerHTML = `<img src="slides/${f}.webp" alt="" decoding="async"><div class="tl">${textLayer(T[f] || [])}</div>`; img.append(d); return d; })];
-      img.insertAdjacentHTML('beforeend', '<div class="ctl ictl">' + K.map((n, i) => `<button class="plink" type="button" data-i="${i}" aria-label="${n}" aria-pressed="${!i}"></button>`).join('') + '</div>');
-      const tabs = [...img.querySelectorAll('.ictl .plink')];
+      img.classList.add('txt'); img.querySelector(':scope > img').src = 'slides/photography-ind.webp';
+      const T = window.SLIDE_TEXT || {}, own = t => t[1] > 260 && t[1] < 600 && t[0] < 640; // (the industry's title and text; the header and footer are the slide's)
+      img.querySelectorAll(':scope > .tl > div').forEach((d, i) => { const t = (T['photography-04'] || [])[i]; if (t && own(t)) d.remove(); });
+      const sets = FILE.map((f, i) => { const d = document.createElement('div'); d.className = 'ind';
+        d.innerHTML = PHOTOS[i].map(([x, y, w, h]) => `<i class="ph" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;background-image:url(slides/${f}.webp);background-position:${-x}px ${-y}px"></i>`).join('')
+          + `<div class="tl">${textLayer((T[f] || []).filter(own))}</div>`;
+        img.append(d); return d; });
+      img.insertAdjacentHTML('beforeend', `<div class="ctl ictl"><div class="mbar ibar" role="group" aria-label="Industry" style="left:1326.3px;top:945px"><i class="pill"></i>`
+        + K.map((n, i) => `<button type="button" data-i="${i}" aria-pressed="${!i}">${n}</button>`).join('') + '</div></div>');
+      const bar = img.querySelector('.ibar'), tabs = [...bar.querySelectorAll('button')];
       let cur = 0;
-      const place = () => tabs.forEach((t, i) => Object.assign(t.style, { left: TABX[cur][i] - 14 + 'px', top: 970.8 - 12 + 'px', width: W[i] + 28 + 'px', height: '37px' }));
-      const pick = i => { cur = i; layers.forEach((l, j) => l && l.classList.toggle('on', j === i)); tabs.forEach((t, j) => t.setAttribute('aria-pressed', j === i)); place(); };
-      place(); tabs.forEach((t, i) => t.addEventListener('click', () => pick(i)));
+      const show = (i, animate) => {
+        sets.forEach((d, j) => { d.classList.toggle('on', j === i); if (j !== i) d.querySelectorAll('*').forEach(e => e.getAnimations().forEach(a => a.cancel())); });
+        if (animate && !calm) rise([...sets[i].querySelectorAll('.tl > div'), ...sets[i].querySelectorAll('.ph')]);
+      };
+      const pick = (i, animate = true) => { const was = cur; cur = i; pillGo(bar, tabs[i], animate && was !== i); if (was !== i || !animate) show(i, animate && was !== i); };
+      show(0, false);
+      requestAnimationFrame(() => pillGo(bar, tabs[0], false));
+      document.fonts?.ready.then(() => { bar.querySelector('.pill')._at = null; pillGo(bar, tabs[cur], false); });
+      tabs.forEach((t, i) => t.addEventListener('click', () => pick(i)));
+      // (in view: 30 % of it for 150 ms, as the other slides that come in)
+      let tm = 0; new IntersectionObserver(es => es.forEach(e => { clearTimeout(tm);
+        if (e.intersectionRatio >= .3) { if (!fig.dataset.seen) tm = setTimeout(() => { fig.dataset.seen = 1; show(cur, true); }, 150); } else if (!e.isIntersecting) delete fig.dataset.seen; }), { threshold: [0, .3] }).observe(fig);
       const ov = document.querySelector('#photography-03 .img');
       if (ov) { ov.classList.add('txt');
+        const W = [60, 44, 67, 72];
         ov.insertAdjacentHTML('beforeend', '<div class="ctl">' + [[0, 778, 892], [1, 1101, 892], [2, 1089.5, 499], [3, 1402, 892]].map(([i, x, y]) =>
           `<button class="plink" type="button" data-i="${i}" aria-label="${K[i]}" style="left:${x - 14}px;top:${y - 12}px;width:${W[i] + 28}px;height:37px"></button>`).join('') + '</div>');
-        ov.querySelectorAll('.plink').forEach(b => b.addEventListener('click', () => { pick(+b.dataset.i); fig.scrollIntoView(); }));
+        ov.querySelectorAll('.plink').forEach(b => b.addEventListener('click', () => { pick(+b.dataset.i, false); fig.scrollIntoView(); }));
       }
     }
   }
@@ -1441,17 +1481,8 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     'graphic-system-07': { kind: 'loupe', opts: [['p', 'Particles'], ['h', 'Halftone']] },
   };
   const pillGo = (bar, b, animate) => {
-    const pill = bar.querySelector('.pill'), to = { l: b.offsetLeft, w: b.offsetWidth }, from = pill._at || to; pill._at = to;
-    pill.style.left = to.l + 'px'; pill.style.width = to.w + 'px';
     bar.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-    if (!animate || still.matches || from.l === to.l) return;
-    const l0 = Math.min(from.l, to.l), r0 = Math.max(from.l + from.w, to.l + to.w), dir = Math.sign(to.l - from.l);
-    pill.animate([
-      { left: from.l + 'px', width: from.w + 'px', transform: 'scaleY(1)' },
-      { left: (dir > 0 ? from.l + from.w * .2 : l0) + 'px', width: (r0 - l0) * .78 + 'px', transform: 'scaleY(.84)', offset: .42 },
-      { left: (to.l + dir * 3) + 'px', width: to.w + 'px', transform: 'scaleY(1.04)', offset: .78 },
-      { left: to.l + 'px', width: to.w + 'px', transform: 'scaleY(1)' },
-    ], { duration: 620, easing: 'cubic-bezier(.3,.7,.2,1)' });
+    slidePill(bar.querySelector('.pill'), b, animate);
   };
   // (Option B's Color Combinations: its Light / Dark Mode toggle)
   document.querySelectorAll('#palette-04 .pm').forEach(pm => {
@@ -1561,18 +1592,9 @@ body.folded main { margin-left: 0; padding-left: 72px; }
   // The toggle's pill travels to its button stretched between the two (a drop of ink pulled across), then settles
   // with a little give; all the toggles move together, since the format is one choice for the whole palette.
   const pillTo = (tg, animate) => {
-    const pill = tg.querySelector('.pill'), b = tg.querySelector(`[data-f="${fmt}"]`), to = { l: b.offsetLeft, w: b.offsetWidth };
-    const from = pill._at || to; pill._at = to;
-    pill.style.left = to.l + 'px'; pill.style.width = to.w + 'px';
+    const b = tg.querySelector(`[data-f="${fmt}"]`);
     tg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
-    if (!animate || still.matches || from.l === to.l) return;
-    const l0 = Math.min(from.l, to.l), r0 = Math.max(from.l + from.w, to.l + to.w), dir = Math.sign(to.l - from.l);
-    pill.animate([
-      { left: from.l + 'px', width: from.w + 'px', transform: 'scaleY(1)' },
-      { left: (dir > 0 ? from.l + from.w * .2 : l0) + 'px', width: (r0 - l0) * .78 + 'px', transform: 'scaleY(.84)', offset: .42 },
-      { left: (to.l + dir * 3) + 'px', width: to.w + 'px', transform: 'scaleY(1.04)', offset: .78 },
-      { left: to.l + 'px', width: to.w + 'px', transform: 'scaleY(1)' },
-    ], { duration: 620, easing: 'cubic-bezier(.3,.7,.2,1)' });
+    slidePill(tg.querySelector('.pill'), b, animate);
   };
   // A value changes format as one piece: the old text drifts up and blurs out while the new one rises in from just
   // below and sharpens, overlapping, and the box eases from the old width to the new one so nothing beside it jumps.
@@ -1642,7 +1664,7 @@ body.folded main { margin-left: 0; padding-left: 72px; }
     const pgo = (k, first) => {
       const was = pb.dataset.p; pb.dataset.p = k;
       pts.forEach(b => { b.classList.toggle('on', b.dataset.p === k); b.setAttribute('aria-selected', b.dataset.p === k); });
-      const b = pts.find(b => b.dataset.p === k); pi.style.left = b.offsetLeft + 'px'; pi.style.width = b.offsetWidth + 'px';
+      const b = pts.find(b => b.dataset.p === k); slidePill(pi, b, !first && was !== k);
       pb.querySelectorAll('.tb').forEach(t => t.classList.toggle('on', t.dataset.p === k));
       if (first || PT[k] === PT[was]) return;
       [h3, pp].forEach(x => x.style.opacity = 0);
