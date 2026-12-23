@@ -366,6 +366,11 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   build). Cada portada lista sus slides (números y nombres de `CHAPTERS`; antes varias repetían la de Logotype). En Figma,
   Graphic System 4.10–4.14 pasaron a 4.9–4.13. Al clonar en Figma: una copia recién hecha no trae todavía el interior
   de sus instancias ni algunas imágenes; ocultar los textos en una segunda llamada y por posición, no por índice.
+  **Logotype y Graphic System al día** (23/12, a pedido): vuelve 1.11 Logo on photography (`logotype-10`); al final de
+  Logotype, cuatro mockups de imagen sola (`logotype-25` a `-28`, Figma 7402:4627, 7118, 7400, 6884); Covers
+  (`logotype-17`) pasó a Graphic System, después de los afiches, con Taxi, Book y LinkedIn (`graphic-system-19` a `-21`);
+  Stationery (`-16`) y App icon, alone (`-18`) ya no están en la sección y se borraron. Headers y listas de portadas se
+  rehacen con `renum.js` (del scratchpad; la regla está arriba, en Headers).
   **Section Slider** (23/12, a pedido; Figma 7464:19181, en Mission, Vision & Positioning): una píldora de vidrio fija
   abajo al medio de la columna de las slides (`.secs`; relleno #FAFAFA, desenfoque, sombra 12 px al 15 %, radio
   48; 23/12: el relleno al 50 %, al 5 % no se veía sobre las portadas negras), siempre a la vista, en A y en B: el capítulo que se ve ("0. Introduction", "1. Logotype"…) con su miniatura y las
