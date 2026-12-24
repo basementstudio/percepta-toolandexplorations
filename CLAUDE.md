@@ -396,6 +396,7 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   derecha; Frame 2329 × 1130) con el arte de la A escalado ×1,255 (o lo que entre) y centrado, sin el borde de su panel.
   El plugin de Figma no puede cargar las ABC (ni editar textos con ellas): los títulos y textos se crean con
   `html_to_figma` (HTML con las fuentes embebidas: así quedan en Arizona / Areal) y se mueven a su lugar.
+  **1.13 y Graphic System 4.13 en adelante** (24/12, a pedido): en 1.13 Tagline se sacó el "3X" suelto (un texto de Figma fuera de lugar); 4.13 Expressive use, los afiches, Covers, Taxi, Book y LinkedIn se volvieron a cargar de Figma (Covers, imagen sola).
   **Slides con la herramienta adentro** (18/12, a pedido: "que no sea mp4, que la tool esté embebida"): donde la slide de
   Figma tiene un video de la herramienta, va la herramienta misma: Particles en **modo bare** (`pixel-model/?bare`: solo
   el cuadro, sin barras ni panel, llenando la ventana; la dirección da fuente, proporción y vista: `preset`, `aspect`,
