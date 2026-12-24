@@ -399,7 +399,9 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   **1.13 y Graphic System 4.13 en adelante** (24/12, a pedido): en 1.13 Tagline se sacó el "3X" suelto (un texto de Figma fuera de lugar); 4.13 Expressive use, los afiches, Covers, Taxi, Book y LinkedIn se volvieron a cargar de Figma (Covers, imagen sola).
   **4.14 Diagrams** (24/12, a pedido; Figma 7544:4524): nueva, `graphic-system-22`, después de Expressive use. Fondo = la
   captura de Figma con los textos de la columna, el header y el pie pintados del papel (#FAFAFA: no hizo falta copia
-  temporal en Figma); los rótulos del arte (Research, Product, Value creation) quedan en la imagen. La portada de Graphic
+  temporal en Figma). 24/12, la persona la cambió en Figma: seis cuadros (fila oscura y fila clara) y los rótulos
+  Research / Product / Value creation arriba, sobre el papel (#595959): son HTML; en Figma quedan unos rótulos blancos
+  viejos casi invisibles sobre los cuadros claros, que siguen en la imagen. La portada de Graphic
   System lista lo de Figma (4.9 Grids, 4.12 A custom typeface, 4.14 Diagrams) más los afiches, Covers, Taxi, Book y
   LinkedIn (4.15–4.19, solo en el sitio); con 19 filas, la lista arranca en y 596,2 (termina en 1056, como en Figma).
   El artifact acepta `publish_files` y `edit_version` (no es de la persona, pero puede editarlo).
