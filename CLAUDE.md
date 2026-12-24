@@ -403,6 +403,7 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   System lista lo de Figma (4.9 Grids, 4.12 A custom typeface, 4.14 Diagrams) más los afiches, Covers, Taxi, Book y
   LinkedIn (4.15–4.19, solo en el sitio); con 19 filas, la lista arranca en y 596,2 (termina en 1056, como en Figma).
   El artifact acepta `publish_files` y `edit_version` (no es de la persona, pero puede editarlo).
+  **2.4 y 1.6 copiadas 1:1** (24/12, a pedido): 2.4 Type scale con las líneas punteadas de Figma (una entre fila y fila; el fondo es la captura con los textos borrados y las líneas repuestas: copiarla en Figma la desarma, sin las ABC el auto layout achica las filas); 1.6 Clearspace con el texto nuevo, una sola medida "1X" y los dos módulos grises (en la imagen), y las líneas animadas en su lugar nuevo (`GRIDS['logotype-05']`).
   **Slides con la herramienta adentro** (18/12, a pedido: "que no sea mp4, que la tool esté embebida"): donde la slide de
   Figma tiene un video de la herramienta, va la herramienta misma: Particles en **modo bare** (`pixel-model/?bare`: solo
   el cuadro, sin barras ni panel, llenando la ventana; la dirección da fuente, proporción y vista: `preset`, `aspect`,
