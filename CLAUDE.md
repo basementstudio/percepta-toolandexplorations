@@ -404,6 +404,7 @@ tomadas hasta ahora: respetalas salvo que la persona pida otra cosa explícitame
   LinkedIn (4.15–4.19, solo en el sitio); con 19 filas, la lista arranca en y 596,2 (termina en 1056, como en Figma).
   El artifact acepta `publish_files` y `edit_version` (no es de la persona, pero puede editarlo).
   **2.4 y 1.6 copiadas 1:1** (24/12, a pedido): 2.4 Type scale con las líneas punteadas de Figma (una entre fila y fila; el fondo es la captura con los textos borrados y las líneas repuestas: copiarla en Figma la desarma, sin las ABC el auto layout achica las filas); 1.6 Clearspace con el texto nuevo, una sola medida "1X" y los dos módulos grises (en la imagen), y las líneas animadas en su lugar nuevo (`GRIDS['logotype-05']`).
+  **2.5 Layout examples** (24/12, a pedido: "textos superpuestos"): el arte (las tarjetas, sus logos y sus textos) es la captura de Figma tal cual; solo el header, la columna izquierda y el pie son HTML. Antes los textos de las tarjetas eran HTML sobre un fondo con restos viejos, sin el logo de la segunda.
   **Slides con la herramienta adentro** (18/12, a pedido: "que no sea mp4, que la tool esté embebida"): donde la slide de
   Figma tiene un video de la herramienta, va la herramienta misma: Particles en **modo bare** (`pixel-model/?bare`: solo
   el cuadro, sin barras ni panel, llenando la ventana; la dirección da fuente, proporción y vista: `preset`, `aspect`,
